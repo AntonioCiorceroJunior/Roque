@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="home.css">
     <link rel="stylesheet" href="insights.css">
     <link rel="stylesheet" href="live-eval.css">
+    <link rel="stylesheet" href="duel.css">
+    <link rel="stylesheet" href="duel-clock.css">
 </head>
 <body>
     <header>
@@ -24,6 +26,7 @@
         <nav aria-label="Navegação principal">
             <button aria-label="Início" id="homeNav"><svg aria-hidden="true" class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="word">Início</span></button>
             <button aria-label="Jogar" id="play"><svg aria-hidden="true" class="lucide lucide-gamepad-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5"/></svg><span class="word">Jogar</span></button>
+            <button aria-label="Duelo de mestres" id="duelNav"><svg aria-hidden="true" class="lucide lucide-swords" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="11" y1="13" y2="19"/><line x1="8" x2="4" y1="16" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg><span class="word">Duelo</span></button>
             <button aria-label="Amigos LAN" id="friends"><svg aria-hidden="true" class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span class="word">Amigos LAN</span></button>
             <button aria-label="Internet" id="online"><svg aria-hidden="true" class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="word">Internet</span></button>
             <button aria-label="Professores" id="teachers"><svg aria-hidden="true" class="lucide lucide-graduation-cap" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg><span class="word">Professores</span></button>
@@ -107,9 +110,118 @@
         <div id="content"></div>
         <button id="close">Fechar</button>
     </dialog>
+    <dialog id="duelDialog" aria-labelledby="duelTitle">
+        <div class="duel-shell">
+            <div class="duel-head">
+                <div class="duel-head-title">
+                    <span class="duel-eyebrow">Simulação autônoma</span>
+                    <div class="duel-title-row">
+                        <h2 id="duelTitle">Duelo de mestres</h2>
+                        <span class="duel-disclaimer-pill" title="Os ratings exibidos são referências históricas/FIDE; o duelo simula estilos e repertórios com força aproximada offline.">Força aproximada · simulação</span>
+                    </div>
+                </div>
+                <button type="button" id="duelClose" class="duel-close-btn" aria-label="Fechar duelo">Fechar</button>
+            </div>
+            <div class="duel-body">
+                <section class="duel-stage" aria-label="Tabuleiro do duelo">
+                    <div id="duelBlackCard" class="duel-player-card" data-side="b">
+                        <div class="duel-portrait" id="duelBlackPortrait" aria-hidden="true"></div>
+                        <div class="duel-player-meta">
+                            <span class="duel-color-tag"><i class="duel-dot duel-dot-b" aria-hidden="true"></i>Pretas</span>
+                            <strong id="duelBlackName" class="duel-player-name">Luis Paulo Supi</strong>
+                        </div>
+                        <div class="duel-player-rating" id="duelBlackRating"></div>
+                    </div>
+                    <div class="duel-board-frame">
+                <div id="duelEval" class="live-eval" data-side="w" data-adv="w" data-state="idle" data-tone="even" data-busy="false" style="--edge: 50%" role="meter" aria-label="Avaliação da posição" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Posição inicial equilibrada, 50 por cento para cada lado" tabindex="0" title="Avaliação da posição · Início 50/50 · Atualiza após o primeiro lance">
+                    <span class="live-eval-track" aria-hidden="true">
+                        <span class="live-eval-white"></span>
+                        <span class="live-eval-mid"></span>
+                    </span>
+                    <span id="duelEvalValue" class="live-eval-value" aria-hidden="true"></span>
+                </div>
+                        <div id="duelBoard" aria-label="Tabuleiro de visualização do duelo"></div>
+                    </div>
+                    <div id="duelWhiteCard" class="duel-player-card" data-side="w">
+                        <div class="duel-portrait" id="duelWhitePortrait" aria-hidden="true"></div>
+                        <div class="duel-player-meta">
+                            <span class="duel-color-tag"><i class="duel-dot duel-dot-w" aria-hidden="true"></i>Brancas</span>
+                            <strong id="duelWhiteName" class="duel-player-name">Magnus Carlsen</strong>
+                        </div>
+                        <div class="duel-player-rating" id="duelWhiteRating"></div>
+                    </div>
+                </section>
+                <div class="duel-panel" aria-label="Controles e andamento do duelo">
+                    <div class="duel-card duel-setup-card">
+                        <div class="duel-matchup-grid">
+                            <label class="duel-field">
+                                <span>Brancas</span>
+                                <select id="duelWhite" aria-label="Mestre das brancas"></select>
+                            </label>
+                            <button type="button" id="duelSwap" class="duel-swap-btn" title="Trocar cores entre os mestres" aria-label="Trocar cores">
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                            </button>
+                            <label class="duel-field">
+                                <span>Pretas</span>
+                                <select id="duelBlack" aria-label="Mestre das pretas"></select>
+                            </label>
+                        </div>
+                        <div class="duel-options-grid">
+                            <label class="duel-field">
+                                <span>Repertório</span>
+                                <select id="duelMode" aria-label="Política de escolha de lances">
+                                    <option value="frequent" selected>Mais frequentes</option>
+                                    <option value="best">Mais fortes do repertório</option>
+                                    <option value="varied">Variar por frequência</option>
+                                </select>
+                            </label>
+                            <label class="duel-field">
+                                <span>Ritmo</span>
+                                <select id="duelSpeed" aria-label="Ritmo da reflexão entre lances">
+                                    <option value="220">Rápido (0,4×)</option>
+                                    <option value="650" selected>Normal (1×)</option>
+                                    <option value="1250">Calmo (1,4×)</option>
+                                    <option value="2100">Didático (1,8×)</option>
+                                    <option value="tournament">Torneio · pelo relógio</option>
+                                </select>
+                            </label>
+                        </div>
+                        <p id="duelModeLegend" class="duel-legend">Simulação de repertório: prioriza os lances mais jogados da base histórica. Ratings são apenas referência aproximada.</p>
+                    </div>
+                    <div id="duelClock" class="duel-clock-slot" aria-label="Relógio do duelo"></div>
+                    <div class="duel-actions" role="group" aria-label="Controles da partida">
+                        <div class="duel-actions-main">
+                            <button type="button" id="duelStart" class="duel-btn-primary">Iniciar</button>
+                            <button type="button" id="duelPause" class="duel-btn">Pausar</button>
+                            <button type="button" id="duelStep" class="duel-btn" title="Executar um lance enquanto pausado">1 lance</button>
+                        </div>
+                        <div class="duel-actions-sub">
+                            <button type="button" id="duelReset" class="duel-btn">Reiniciar</button>
+                            <button type="button" id="duelPgn" class="duel-btn">Baixar PGN</button>
+                        </div>
+                    </div>
+                    <div class="duel-card duel-live-card">
+                        <div class="duel-status-row">
+                            <strong id="duelStatus" role="status" aria-live="polite">Pronto para iniciar</strong>
+                            <span id="duelPlyCount" class="duel-ply-count">0 lances</span>
+                        </div>
+                        <div id="duelOpening" class="duel-opening">Posição inicial</div>
+                        <div id="duelSource" class="duel-source" data-source="idle" aria-live="polite"></div>
+                    </div>
+                    <div class="duel-moves-wrap">
+                        <div class="duel-moves-head">
+                            <span>Notação da partida</span>
+                        </div>
+                        <div id="duelMoves" class="duel-moves" aria-label="Lances do duelo"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
     <script type="module" src="app.mjs"></script>
     <script type="module" src="learn.mjs"></script>
     <script type="module" src="mentor.mjs"></script>
     <script type="module" src="cafe.mjs"></script>
+    <script type="module" src="duel.mjs"></script>
 </body>
 </html>

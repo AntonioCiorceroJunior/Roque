@@ -10,7 +10,8 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
-| `3.6.1` · local | Barra do Stockfish ao lado do tabuleiro contra bots e na revisão. Começa no meio, sem número. Desde o primeiro lance, valores positivos favorecem as brancas e negativos favorecem as pretas, em unidades de peão. |
+| `3.7.0` · local | Duelo de mestres offline com repertórios individuais, acompanhamento lance a lance e exportação PGN. |
+| `3.6.1` | Barra do Stockfish ao lado do tabuleiro contra bots e na revisão. Começa no meio, sem número. Desde o primeiro lance, valores positivos favorecem as brancas e negativos favorecem as pretas, em unidades de peão. |
 | `3.6.0` | Revisão com exploração livre de posição e retorno à partida, professores com continuação jogável após a linha, novos perfis de mestres e Napoleão além dos 53 bots originais, opções diretas de Stockfish 17.1 Lite e Maia-3, e aberturas por contagens de partidas em `players-book.json` com fallback curado em `style-book.mjs`. |
 | `3.5.0` · local | Painel offline de **Estatísticas** pessoais (`#insights`, acessível pela barra lateral e pelo cartão de perfil no **Início**), baseado nos dados salvos no perfil local (`localStorage`). |
 | `3.3.0` · local | Nova galeria com retratos originais para os 53 bots e 4 professores, notação didática em 3 modos e tema claro **Névoa** reequilibrado (cinza claro/pérola neutro, cartões brancos, barra lateral cinza grafite, tipografia antracite, detalhes bronze sutis e botões azul petróleo) no desktop e no portal web, preservando o tema **Escuro** alternativo e as cores do tabuleiro e das peças. |
@@ -58,6 +59,20 @@ Usar ajuda ou voltar uma jogada transforma a partida em **treino sem pontos**. O
 
 ### Escolher um adversário
 
+### Duelo de mestres
+
+Em **Duelo**, escolha quem conduz cada cor. O exemplo inicial é Magnus Carlsen contra Luis Paulo Supi. O duelo usa um tabuleiro separado e não altera o rating nem o histórico pessoal. Baixe o PGN para guardar a partida simulada.
+
+- **Mais frequentes** segue a resposta mais frequente do jogador naquela posição. O banco de aberturas cobre até os primeiros 18 meios-lances.
+- **Mais fortes** compara as opções do repertório com Stockfish. Uma jogada calculada pode substituir a escolha histórica.
+- **Variar por frequência** sorteia entre opções do repertório, dando mais peso às mais usadas.
+
+A contagem indica quantas vezes o jogador fez aquele lance entre as respostas registradas na posição. A base do Supi usa 823 partidas do [BrasilBase](https://brasilbase.pro.br/jsupi.php). Com as pretas após `1.e4`, 195 de 205 respostas foram `…c5`. As jogadas dos dois lados vêm de partidas diferentes. Fora da base, o motor calcula a continuação com preferências de estilo.
+
+**Reflexão natural** simula o tempo de decisão conforme a posição. Os tempos são estimativas do Roque. O relógio de cada lado corre durante a reflexão e o cálculo. O incremento é creditado após o lance. Pause para observar sem gastar tempo. Para esperas mais longas em partidas com relógio, selecione **Torneio**. A simulação ajusta o tempo de reflexão ao saldo, ao incremento e à fase da partida. Para ver só o tempo de cálculo, desative a reflexão antes de iniciar.
+
+### Galeria
+
 A galeria offline mantém os **53 bots originais** (5 com Stockfish e 48 com Maia-3, com preferências e níveis de variação diferentes; os perfis iniciais também podem escolher lances aleatórios) e acrescenta **perfis de mestres**, **Napoleão** e opções diretas de **Stockfish 17.1 Lite** e **Maia-3**.
 
 Clique em **Galeria** (ou no avatar do adversário) para abrir a galeria interativa com avatares locais e 26 retratos ilustrados gerados com IA, busca por nome/estilo/motor/rating, filtros e recomendações calculadas para o seu rating (**Treino tranquilo**, **Na sua faixa** e **Desafio leve**). A seleção fica sincronizada com o seletor rápido da tela de jogo.
@@ -76,7 +91,7 @@ O [arquivo de ratings](fide.json) registra mês, valor e fonte do pico de rating
 
 A barra usa avaliação rápida na partida contra bots. A revisão calcula por mais tempo, então os valores podem variar. A posição inicial aparece neutra por convenção visual, sem modificar a avaliação usada para classificar a primeira jogada.
 
-Nos perfis de mestres, a abertura consulta contagens de partidas por jogador em `players-book.json` — compiladas a partir do [PGN Mentor](https://www.pgnmentor.com/files.html) e do [TWIC](https://theweekinchess.com/twic) — quando houver amostra disponível. Sem amostra ou ao sair do livro, o perfil usa o fallback curado em `style-book.mjs` e depois simulação baseada em motores. **Napoleão** é uma interpretação livre, diante das lacunas históricas documentadas sobre suas partidas ([Chess Notes / Edward Winter](https://chesshistory.com/winter/extra/napoleon.html)).
+Nos perfis de mestres, a abertura consulta contagens de partidas por jogador em `players-book.json` — compiladas a partir do [PGN Mentor](https://www.pgnmentor.com/files.html), do [TWIC](https://theweekinchess.com/twic) e do [BrasilBase](https://brasilbase.pro.br/jsupi.php) — quando houver amostra disponível. Sem amostra ou ao sair do livro, o perfil usa o fallback curado em `style-book.mjs` e depois simulação baseada em motores. **Napoleão** é uma interpretação livre, diante das lacunas históricas documentadas sobre suas partidas ([Chess Notes / Edward Winter](https://chesshistory.com/winter/extra/napoleon.html)).
 
 > **Estimativas internas.** Estilos e níveis internos são aproximações próprias do Roque, sem equivalência verificada com rating de site ou FIDE. Os perfis não representam identidade real nem qualquer endosso.
 
@@ -236,7 +251,7 @@ flowchart TD
 | `insights.mjs` e `insights.css` | Painel offline de **Estatísticas** pessoais (`#insights`), consolidando o histórico e os resumos de revisão salvos no perfil local. |
 | `online/server.cjs` | Servidor web separado iniciado com `npm run online`, aberto no navegador padrão via botão **Internet**. |
 | [openings/](openings/), [openings.json](openings.json) e [lines.json](lines.json) | Dados de origem, nomes traduzidos, índice por posição e sequências de estudo. |
-| [lessons.json](lessons.json), [puzzles.json](puzzles.json), [rivals.json](rivals.json) e `players-book.json` | Conteúdo das lições, exercícios táticos, parâmetros dos 48 perfis adicionais do Maia-3 e contagens de abertura por jogador (PGN Mentor e TWIC). |
+| [lessons.json](lessons.json), [puzzles.json](puzzles.json), [rivals.json](rivals.json) e `players-book.json` | Conteúdo das lições, exercícios táticos, parâmetros dos 48 perfis adicionais do Maia-3 e contagens de abertura por jogador (PGN Mentor, TWIC e BrasilBase). |
 | [room.cjs](room.cjs) e [match.cjs](match.cjs) | Servidor HTTP, credenciais por vaga, estado da sala, regras de turno, desistência e revanche. |
 | [table.html](table.html), [table.css](table.css), [board.mjs](board.mjs) e [lib.js](lib.js) | Tela compartilhada entre o anfitrião e o navegador convidado, com as bibliotecas do tabuleiro empacotadas. |
 
@@ -269,11 +284,12 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm run test:strength` | Exercita os perfis de força e motores (`strength-test.cjs`). |
 | `npm run test:style` | Exercita o livro de abertura por jogador e o fallback curado de estilos (`style-book-test.cjs`). |
 | `npm run test:insights` | Exercita o painel offline de Estatísticas (`insights-test.cjs`). |
+| `npm run test:duel` | Exercita a escolha de lances e os controles de espectador no Electron. |
 | `npm run test:evaluation` | Verifica a barra na partida, ao desfazer e na revisão. |
 | `npm run test:grading` | Exercita o modelo heurístico de classificação de lances (`grading-test.cjs`). |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.6.1/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.6.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.7/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.7/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -367,4 +383,4 @@ O código do Roque está sob [GPL-3.0-only](LICENSE). As bibliotecas, modelos, f
 - [Stockfish.js](https://github.com/nmrugg/stockfish.js) e [Stockfish](https://github.com/official-stockfish/Stockfish) para análise e jogo.
 - [Maia-3](https://github.com/CSSLab/maia3), [maia3-js](https://www.npmjs.com/package/maia3-js) e [ONNX Runtime](https://github.com/microsoft/onnxruntime) para a previsão local de lances. Consulte os avisos em [ai/](ai/).
 - [Aberturas](https://github.com/lichess-org/chess-openings) e [problemas táticos do Lichess](https://database.lichess.org/#puzzles), disponibilizados sob CC0.
-- Contagens de abertura por jogador em `players-book.json` compiladas a partir do [PGN Mentor](https://www.pgnmentor.com/files.html) e do [TWIC](https://theweekinchess.com/twic); referência histórica sobre lacunas nas partidas atribuídas a Napoleão em [Chess Notes / Edward Winter](https://chesshistory.com/winter/extra/napoleon.html) (sem endosso ou vínculo).
+- Contagens de abertura por jogador em `players-book.json` compiladas a partir do [PGN Mentor](https://www.pgnmentor.com/files.html), do [TWIC](https://theweekinchess.com/twic) e do [BrasilBase](https://brasilbase.pro.br/jsupi.php); referência histórica sobre lacunas nas partidas atribuídas a Napoleão em [Chess Notes / Edward Winter](https://chesshistory.com/winter/extra/napoleon.html) (sem endosso ou vínculo).

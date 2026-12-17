@@ -1,0 +1,365 @@
+/* Roque — Painel compacto de relógios e reflexão natural para Duelo de Mestres
+ * Escopo exclusivo .dc-* · Tema padrão Névoa claro + html[data-ui-theme="dark"]
+ * Layout compacto para larguras de 300px a 600px e altura aproximada de 100px.
+ */
+
+.dc-panel {
+  /* Paleta padrão: Tema Névoa claro */
+  --dc-bg: #ffffff;
+  --dc-surface: #f4f6f8;
+  --dc-control-bg: #f1f3f5;
+  --dc-control-hover: #e7ebef;
+  --dc-border: rgba(30, 36, 43, 0.13);
+  --dc-border-strong: rgba(30, 36, 43, 0.24);
+  --dc-ink: #1e242b;
+  --dc-ink-soft: #3b4551;
+  --dc-muted: #5a6572;
+  --dc-accent: #1a5f6d;
+  --dc-accent-ink: #10424d;
+  --dc-accent-bg: rgba(26, 95, 109, 0.11);
+  --dc-accent-border: rgba(26, 95, 109, 0.48);
+  --dc-low-ink: #8f470c;
+  --dc-low-bg: rgba(199, 119, 34, 0.12);
+  --dc-low-border: rgba(180, 95, 18, 0.52);
+  --dc-flag-ink: #9e1c1c;
+  --dc-flag-bg: rgba(210, 48, 48, 0.12);
+  --dc-flag-border: rgba(196, 38, 38, 0.58);
+  --dc-dot-white: #fafaf7;
+  --dc-dot-white-border: rgba(30, 36, 43, 0.45);
+  --dc-dot-black: #232930;
+  --dc-dot-black-border: rgba(30, 36, 43, 0.45);
+  --dc-shadow: 0 2px 8px rgba(24, 32, 40, 0.06);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: var(--dc-bg);
+  border: 1px solid var(--dc-border);
+  box-shadow: var(--dc-shadow);
+  color: var(--dc-ink);
+  font-family: "Nunito Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Tema escuro (html[data-ui-theme="dark"]) */
+html[data-ui-theme="dark"] .dc-panel {
+  --dc-bg: #202428;
+  --dc-surface: #181c20;
+  --dc-control-bg: #282d32;
+  --dc-control-hover: #32383e;
+  --dc-border: rgba(255, 255, 255, 0.10);
+  --dc-border-strong: rgba(255, 255, 255, 0.20);
+  --dc-ink: #f1f4f0;
+  --dc-ink-soft: #cfd7d2;
+  --dc-muted: #aeb7b2;
+  --dc-accent: #b7db7c;
+  --dc-accent-ink: #f2f8ea;
+  --dc-accent-bg: rgba(183, 219, 124, 0.14);
+  --dc-accent-border: rgba(183, 219, 124, 0.56);
+  --dc-low-ink: #f2d590;
+  --dc-low-bg: rgba(233, 201, 131, 0.14);
+  --dc-low-border: rgba(233, 201, 131, 0.54);
+  --dc-flag-ink: #ffd0cc;
+  --dc-flag-bg: rgba(242, 139, 130, 0.16);
+  --dc-flag-border: rgba(242, 139, 130, 0.62);
+  --dc-dot-white: #f2f0ea;
+  --dc-dot-white-border: rgba(255, 255, 255, 0.42);
+  --dc-dot-black: #121518;
+  --dc-dot-black-border: rgba(255, 255, 255, 0.36);
+  --dc-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+}
+
+.dc-panel *,
+.dc-panel *::before,
+.dc-panel *::after {
+  box-sizing: border-box;
+}
+
+/* Linha 1: seletor de controle de tempo + alternador de reflexão natural */
+.dc-config {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-width: 0;
+  min-height: 26px;
+}
+
+.dc-select-wrap {
+  flex: 1 1 118px;
+  min-width: 0;
+}
+
+html .dc-panel .dc-select {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--dc-border-strong);
+  background: var(--dc-control-bg);
+  color: var(--dc-ink);
+  font: 700 12px/1 "Nunito Sans", system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html .dc-panel .dc-select:hover:not(:disabled) {
+  background: var(--dc-control-hover);
+  border-color: var(--dc-accent);
+}
+
+html .dc-panel .dc-select:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.dc-think {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 3px 6px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--dc-ink-soft);
+  font: 600 11.5px/1.1 "Nunito Sans", system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dc-think:hover {
+  background: var(--dc-control-bg);
+  color: var(--dc-ink);
+}
+
+.dc-panel[data-locked="true"] .dc-think {
+  opacity: 0.68;
+  cursor: default;
+}
+
+.dc-panel[data-locked="true"] .dc-think:hover {
+  background: transparent;
+}
+
+.dc-check {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--dc-accent);
+  cursor: pointer;
+  flex: none;
+}
+
+.dc-check:disabled {
+  cursor: default;
+}
+
+.dc-think-label {
+  letter-spacing: -0.01em;
+}
+
+/* Linha opcional: tempo personalizado (revelada apenas quando #duelTime === "custom") */
+.dc-custom {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.dc-custom[hidden] {
+  display: none;
+}
+
+.dc-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: var(--dc-control-bg);
+  border: 1px solid var(--dc-border);
+}
+
+.dc-field-label {
+  flex: none;
+  font: 700 10.5px/1 "Nunito Sans", system-ui, -apple-system, sans-serif;
+  color: var(--dc-muted);
+  white-space: nowrap;
+}
+
+html .dc-panel .dc-input {
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dc-ink);
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+html .dc-panel .dc-input:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.dc-panel .dc-select:focus-visible,
+.dc-panel .dc-input:focus-visible,
+.dc-panel .dc-check:focus-visible {
+  outline: 2px solid var(--dc-accent);
+  outline-offset: 1px;
+}
+
+/* Linha 2: dois relógios lado a lado */
+.dc-clocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.dc-clock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--dc-surface);
+  border: 1px solid var(--dc-border);
+  color: var(--dc-ink-soft);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dc-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dc-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dc-dot-white {
+  background: var(--dc-dot-white);
+  border: 1.5px solid var(--dc-dot-white-border);
+}
+
+.dc-dot-black {
+  background: var(--dc-dot-black);
+  border: 1.5px solid var(--dc-dot-black-border);
+}
+
+.dc-side-name {
+  font: 700 11.5px/1 "Nunito Sans", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dc-time {
+  flex: none;
+  font: 800 14.5px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--dc-ink);
+}
+
+.dc-clock[data-enabled="false"] .dc-time {
+  font-size: 16px;
+  color: var(--dc-muted);
+}
+
+/* Lado ativo claro, estável e sem piscar */
+.dc-clock[data-active="true"] {
+  background: var(--dc-accent-bg);
+  border-color: var(--dc-accent-border);
+  box-shadow: inset 3px 0 0 var(--dc-accent);
+  color: var(--dc-accent-ink);
+}
+
+.dc-clock[data-active="true"] .dc-time {
+  color: var(--dc-accent-ink);
+}
+
+/* Lado pausado (retém destaque sutil do lado da vez, congelado) */
+.dc-clock[data-paused="true"] {
+  border-color: var(--dc-border-strong);
+  box-shadow: inset 3px 0 0 var(--dc-muted);
+}
+
+/* Apuro de tempo: destaque estável, sem piscar */
+.dc-clock[data-low="true"] {
+  background: var(--dc-low-bg);
+  border-color: var(--dc-low-border);
+  color: var(--dc-low-ink);
+}
+
+.dc-clock[data-low="true"] .dc-time {
+  color: var(--dc-low-ink);
+}
+
+.dc-clock[data-low="true"][data-active="true"] {
+  box-shadow: inset 3px 0 0 var(--dc-low-border);
+}
+
+/* Tempo esgotado (flag): destaque firme, sem piscar */
+.dc-clock[data-flagged="true"] {
+  background: var(--dc-flag-bg);
+  border-color: var(--dc-flag-border);
+  box-shadow: inset 3px 0 0 var(--dc-flag-border);
+  color: var(--dc-flag-ink);
+}
+
+.dc-clock[data-flagged="true"] .dc-time {
+  color: var(--dc-flag-ink);
+}
+
+/* Linha 3: indicação curta de complexidade / motivo de reflexão */
+.dc-reason {
+  min-width: 0;
+  height: 15px;
+  font: 600 11px/15px "Nunito Sans", system-ui, -apple-system, sans-serif;
+  color: var(--dc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dc-panel[data-phase="flagged"] .dc-reason {
+  color: var(--dc-flag-ink);
+}
+
+.dc-panel[data-phase="paused"] .dc-reason {
+  color: var(--dc-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-panel .dc-select,
+  .dc-think,
+  .dc-clock {
+    transition: none;
+  }
+}
