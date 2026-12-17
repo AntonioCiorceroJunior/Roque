@@ -1,3 +1,4 @@
+import {dueTasks} from './spacing.mjs';
 import {markKings} from './marks.mjs';
 import book from './openings.json' with {type:'json'};
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
@@ -223,9 +224,9 @@ $('stats').onclick=()=>{
 window.addEventListener('reviewed',()=>localStorage.games=JSON.stringify(historyList));
 $('puzzles').onclick=async()=> (await import('./tactics.mjs')).practice();
 $('errors').onclick=async()=>{
-  const pool=Object.values(JSON.parse(localStorage.missed||'{}')).reverse();
-  if(pool.length) return (await import('./tactics.mjs')).practice(pool);
-  $('content').textContent='Ainda sem erros para treinar. Revise uma partida até o fim para guardar as posições que merecem outra tentativa.';
+  const queue=JSON.parse(localStorage.missed||'{}'),pool=dueTasks(queue,JSON.parse(localStorage.intervals||'{}'));
+  if(pool.length) return (await import('./tactics.mjs')).practice(pool,'review');
+  $('content').textContent=Object.keys(queue).length?'Tudo em dia! As posições voltam automaticamente na próxima data de revisão.':'Ainda sem erros para treinar. Revise uma partida até o fim para guardar as posições que merecem outra tentativa.';
   $('modal').showModal();
 };
 

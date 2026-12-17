@@ -1,3 +1,4 @@
+import {compareMoves} from './compare-moves.mjs';
 import {Chess} from './node_modules/chess.js/dist/esm/chess.js';
 import {Chessground} from './node_modules/@lichess-org/chessground/dist/chessground.js';
 import book from './openings.json' with {type:'json'};
@@ -22,7 +23,7 @@ export async function review(entry){
     <div id="grade"><div id="scores"></div><div id="classes"></div><button class="primary" id="begin">Rever a partida →</button></div>
     <div id="numbers" hidden></div><div id="walk" hidden>
     <div class="review-head"><strong id="verdict"></strong><span id="eval"></span></div>
-    <div id="reason"></div><div id="suggest"></div>
+    <div id="reason"></div><div id="suggest"></div><div id="compareMoves" class="controls"></div>
     <div class="controls"><button id="first" title="Início">|‹</button><button id="back" title="Anterior">←</button><button id="step" title="Próximo">→</button><button id="last" title="Fim">›|</button></div>
     <div class="controls"><button id="worst">Maior erro</button><button id="mistake">Próximo erro</button></div><button id="retry" class="primary">Refazer este lance</button><div id="notation"></div></div></div></div>`;
   $('outcome').textContent=(ending==='draw'?'Empate':!ending?'Revisão':ending===side?'Vitória':'Derrota')+(game.isCheckmate()?' por xeque-mate':game.isStalemate()?' por afogamento':game.isThreefoldRepetition()?' por repetição':game.isInsufficientMaterial()?' por material insuficiente':entry.cause?' por '+entry.cause:'');
@@ -49,6 +50,7 @@ export async function review(entry){
       '<p>* Estimativa pouco confiável com menos de oito lances fora da teoria. Sem esses lances, o rating fica em branco.</p><p>A precisão usa as perdas avaliadas pelo Stockfish. O rating é uma estimativa interna de desempenho e não altera seus pontos. As fases usam os primeiros 8 pares de lances, os 22 seguintes e o restante.</p>';
   }
   function tab(name){
+    if($('compareMoves').querySelector('[data-preview]'))show(index);
     for(const button of $('tabs').children){
       const active=button.dataset.pane===name;
       $(button.dataset.pane).hidden=!active;
@@ -117,8 +119,11 @@ export async function review(entry){
       else if(reply.san.endsWith('+'))$('reason').textContent='A resposta '+reply.san+' dá xeque e força uma defesa.';
     }
     $('suggest').textContent='';
+    compareMoves(board,m,null);
     if(r && scores[index-1].move!==m.lan){
       const alt=new Chess(m.before).move(scores[index-1].move);
+      const reply=scores[index].move && new Chess(m.after).move(scores[index].move);
+      compareMoves(board,m,alt,reply,()=>show(index));
       $('suggest').textContent='Melhor opção · '+alt.san+'  ('+alt.from+' → '+alt.to+')';
     }
     $('first').disabled=$('back').disabled=index===0;
@@ -130,7 +135,7 @@ export async function review(entry){
     const {practice}=await import('./tactics.mjs');
     if(closed)return;
     const task=[positions[index-1],scores[index-1].move,600,'Encontre uma opção melhor'];
-    modal.addEventListener('close',()=>practice([task]),{once:true});
+    modal.addEventListener('close',()=>practice([task],'review'),{once:true});
     modal.close();
   };
   $('first').onclick=()=>show(0);
@@ -160,14 +165,17 @@ export async function review(entry){
         $('notation').children[i-1].innerHTML+=' '+icon(results[i].label);
         scorecard();
       }
-      show(index);
+      if(!$('compareMoves').querySelector('[data-preview]'))show(index);
     }
     const mine=summary(moves,scores,results,side);
     entry.accuracy=mine.accuracy;
     entry.opening=names.at(-1);
     const queue=JSON.parse(localStorage.missed||'{}');
     for(const i of mistakes())queue[positions[i-1]]=[positions[i-1],scores[i-1].move,600,'Revisão · '+results[i].label];
-    localStorage.missed=JSON.stringify(Object.fromEntries(Object.entries(queue).slice(-250)));
+    const saved=Object.fromEntries(Object.entries(queue).slice(-250));
+    localStorage.missed=JSON.stringify(saved);
+    const records=JSON.parse(localStorage.intervals||'{}');
+    localStorage.intervals=JSON.stringify(Object.fromEntries(Object.entries(records).filter(([key])=>saved[key])));
     window.dispatchEvent(new Event('reviewed'));
     $('progress').textContent='Concluída · '+mistakes().length+' a rever';
   }catch(error){if(!closed) $('progress').textContent='Análise interrompida';console.error(error)}

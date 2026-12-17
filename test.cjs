@@ -28,11 +28,21 @@ async function run(){
     assert.equal(await p.locator('#bot option').count(),53);
     const click=async(id,square)=>{
       const b=await p.locator(id).boundingBox();
-      await p.mouse.click(b.x+b.width*(square.charCodeAt(0)-96.5)/8,b.y+b.height*(8.5-Number(square[1]))/8);
+      const flipped=await p.locator(id).evaluate(el=>el.classList.contains('orientation-black'));
+      const x=(square.charCodeAt(0)-96.5)/8,y=(8.5-Number(square[1]))/8;
+      await p.mouse.click(b.x+b.width*(flipped?1-x:x),b.y+b.height*(flipped?1-y:y));
     };
     for(let i=0;i<3;i++){await checkSquares(p);await p.click('#theme')}
+    await p.evaluate(async()=>{
+      const {schedule,dueTasks}=await import('./spacing.mjs');
+      const a=schedule(null,false,10), q={a:['a','e2e4']};
+      if(schedule(a,true,10)!==a || dueTasks(q,{a},10).length || dueTasks(q,{a},11).length!==1 || schedule(a,true,11).due!==13)throw Error('Agenda incorreta');
+    });
     await p.click('#learn');
-    for(const [i,[title,,fen,move]] of require('./lessons.json').entries()){
+    await p.click('#demo');
+    assert.equal(await p.evaluate(()=>localStorage.lesson0),undefined);
+    await p.click('#demo');
+    for(const [i,[title,,fen,move]] of require('./lessons.json').concat(require('./extra.json')).entries()){
       assert(new Chess(fen).move(move));
       if(i) await p.click('#next');
       await p.waitForTimeout(270);
@@ -95,6 +105,14 @@ async function run(){
     assert.equal(await p.locator('#replay .kingMark').count(),0);
     await p.click('#worst');
     assert.match(await p.textContent('#verdict'),/Capivarada/);
+    await p.click('#compareMoves button:first-child');
+    await p.waitForFunction(()=>document.querySelectorAll('#replay svg line').length===2);
+    await p.click('#compareMoves button:last-child');
+    await p.waitForFunction(()=>!document.querySelector('#replay svg line'));
+    assert.equal(await p.locator('#badge').isVisible(),true);
+    await p.click('#compareMoves button:nth-child(2)');
+    await p.waitForFunction(()=>document.querySelectorAll('#replay svg line').length===1);
+    await p.click('#compareMoves button:last-child');
     await p.click('#retry');
     await p.click('#solveHint');
     for(const square of (await p.textContent('#feedback')).match(/[a-h][1-8]/g))await click('#drill',square);

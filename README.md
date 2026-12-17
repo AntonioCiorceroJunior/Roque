@@ -10,6 +10,7 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
+| `feature/academia` · 3.0 local | Academia, comparação de lances e revisão espaçada. |
 | Plataformas | macOS com Apple Silicon testado. Pacote Windows x64 gerado e conferido, ainda sem teste de execução no Windows. |
 | Internet | O código está público no GitHub. As partidas entre amigos ainda exigem a mesma rede local. |
 
@@ -66,10 +67,10 @@ O Stockfish procura lances fortes. O Maia-3 estima quais lances uma pessoa escol
 
 | Área | Como usar |
 |---|---|
-| **Aprender** | Oito lições interativas sobre centro, cavalo, bispo, roque curto, captura de passagem, garfo e dois padrões de mate. |
+| **Aprender** | 20 lições em cinco módulos. A última série vira o tabuleiro para treinar com as pretas. |
 | **Aberturas** | Pesquise pelo nome ou pelo código ECO, como `C50`. Pratique uma das 3.732 linhas com qualquer cor. O exercício pede a sequência escolhida, mesmo quando existem outras jogadas válidas. |
 | **Táticas** | Resolva posições entre 7.568 exercícios locais. O app procura problemas próximos da sua pontuação e executa as respostas do adversário. |
-| **Meus erros** | Refaça até 250 posições selecionadas em revisões concluídas. Acertar de primeira, sem dica, retira a posição da fila. Revisar o mesmo jogo pode incluí-la novamente. |
+| **Meus erros** | Refaça até 250 posições selecionadas em revisões concluídas. O treino do dia inclui as novas posições e aquelas cuja data de revisão chegou. |
 | **Histórico** | Consulte resultados, variações de rating, vitórias por cor, treinos e precisão das partidas revisadas. Clique em uma partida para reabri-la. |
 
 ![Exercício O salto do cavalo, com instruções e tabuleiro interativo](docs/img/aprender.png)
@@ -223,8 +224,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3 e repetição de um erro. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v2.2.1/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v2.2.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -251,6 +252,19 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 <a name="retomada"></a>
 ## Onde paramos e como retomar
 
+### Academia Roque · 3.0 local
+
+![Aula da Academia com tabuleiro e trilha de progresso](docs/img/academia.png)
+
+1. Abra **Aprender**. A primeira aula pendente aparece automaticamente. Escolha outro módulo ou um dos quatro números para voltar a uma posição. **Ver ideia** desenha uma seta. Só jogar o lance solicitado registra a conclusão, inclusive se você usou a dica.
+2. **Praticar tema** abre exercícios da mesma categoria sem alterar o rating tático. Os temas são amplos e podem exigir outra solução.
+3. Na revisão de uma partida, abra um lance com alternativa. **Comparar** volta à posição anterior, com o lance jogado em vermelho e a sugestão do Stockfish em verde. **Resposta** mostra o que o adversário poderia jogar depois do lance real. **Voltar** restaura o tabuleiro da partida.
+4. Ao concluir a análise, as posições críticas entram em **Meus erros**. A primeira tentativa do dia define a próxima revisão. Erro ou dica trazem a posição de volta amanhã. Acertos consecutivos sem ajuda espaçam as revisões em 2, 5, 12 e 30 dias. O intervalo máximo se repete. A agenda usa a data local e a posição completa em FEN. Não há notificações externas.
+
+![Duas opções antes de um mate, no mesmo tabuleiro](docs/img/comparacao.png)
+
+A pesquisa incluiu a [revisão do RuruChess](https://github.com/RuruChess/ruru-chess/blob/main/src/core/review.ts), a [calibração do Chess Review](https://github.com/T-Julsgaard/Chess-Review/blob/main/lib/calibrated-review.js), [exercícios pessoais do Patzer](https://github.com/SikamikanikoBG/patzer/blob/main/server/src/chess/gamePuzzles.ts), [prática no En Croissant](https://github.com/franciscoBSalgueiro/en-croissant/blob/HEAD/src/components/panels/practice/PracticePanel.tsx), [sessões do Lichess](https://github.com/lichess-org/lila/blob/HEAD/ui/puzzle/src/session.ts) e [temas do Knight Mare](https://github.com/sam-shabbir/knight-mare-chess/blob/HEAD/puzzles.js). A agenda do Roque usa intervalos próprios em [spacing.mjs](spacing.mjs).
+
 Na versão 2.2 a aba **Resumo** apresenta as dez categorias dos dois jogadores. **Ótimo** corresponde a Excelente e **Capivarada** a Erro grave. Os símbolos também aparecem na posição revisada e na lista de lances. O troféu marca o rei vencedor, a bandeira indica derrota e os sinais de igualdade mostram empate. O xeque tem destaque vermelho. Os indicadores também aparecem nas salas, que continuam sem análise pós-partida.
 
 A interface usa [Lucide](https://github.com/lucide-icons/lucide) e Nunito Sans, com licenças em [ui/](ui/). As próximas verificações incluem o uso no Windows e a calibração da estimativa de desempenho com partidas de diferentes durações.
@@ -259,7 +273,7 @@ A interface usa [Lucide](https://github.com/lucide-icons/lucide) e Nunito Sans, 
 
 - Salas privadas pela internet com convites revogáveis, transporte criptografado e retomada entre redes diferentes.
 - Histórico entre amigos, placar do grupo, espectadores e torneios particulares.
-- Mais lições, treinos por dificuldade, revisão espaçada e acompanhamento da evolução por abertura.
+- Mais lições, treinos por dificuldade e acompanhamento da evolução por abertura.
 
 Esses itens estão em planejamento. Não há serviço público de partidas ativo.
 
