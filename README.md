@@ -1,61 +1,286 @@
-# Roque
+# ♞ Roque
 
-Xadrez de uso pessoal, em português, sem conta. As partidas, o rating e as lições concluídas ficam no perfil local do aplicativo. O histórico registra partidas encerradas. Fechar a janela descarta a partida em andamento.
+**Xadrez em português para jogar, rever a partida e treinar os próprios erros.** Jogue contra bots sem internet ou convide alguém da mesma rede para uma partida pelo navegador. Não é preciso criar conta.
 
-## Como jogar
+[Como instalar](#instalar) · [Primeira partida](#jogar) · [Jogar com amigos](#amigos) · [Análise](#analise) · [História](#historia) · [Arquitetura](#arquitetura) · [Onde paramos](#retomada)
 
-- No Mac com Apple Silicon, abra `dist/v2/Roque-darwin-arm64/Roque.app`.
-- No Windows x64, extraia o ZIP inteiro antes de abrir `Roque.exe`. Mantenha os arquivos juntos.
-- Escolha adversário e cor, depois clique em **Nova partida**. Clique na peça e no destino ou arraste a peça.
-- O rating começa em 800. Usar **Dica**, **Voltar** ou **Explicar com Ollama** transforma a partida em treino sem pontos. Partidas sem ajuda usam Elo com K de 32. Os números dos bots são estimativas internas. Os cinco primeiros perfis usam Stockfish. Outros 48 usam Maia-3 com preferências de jogo. Perfis iniciantes também fazem lances aleatórios.
-- **Aprender** contém oito exercícios. As aberturas são reconhecidas pela posição, inclusive por transposição. Quando a partida sai do livro, permanece o último nome conhecido. Algumas variantes conservam o nome em inglês.
-- Para explicações opcionais, rode o Ollama com um modelo de texto local. O aplicativo prefere Qwen e usa o primeiro modelo disponível se necessário. O pedido é feito ao endereço de loopback na porta 11434. A explicação pode errar. Os lances e a análise usam o Stockfish local.
+![Roque 2.1 com o tabuleiro inicial, a adversária Luna e os controles de partida](docs/img/partida.png)
 
-## Treino na versão 2
-
-- **Aberturas** busca por nome ou ECO em 3.732 linhas para praticar com qualquer cor. Cada exercício acompanha uma sequência específica. Uma alternativa pode ser válida mesmo quando o treino pede outra resposta.
-- **Táticas** seleciona entre 7.568 exercícios do [Lichess](https://database.lichess.org/#puzzles), sob CC0. A pontuação tática começa em 600. Resolver sem ajuda vale 10 pontos. Resolver com dica ou após errar desconta 5.
-- **Meus erros** guarda até 250 posições de revisões concluídas. Resolver uma posição de primeira sem dicas a remove da fila. Uma nova revisão da mesma partida pode incluí-la novamente.
-- Escolha o adversário, a cor e o relógio e clique em **Nova partida**. O relógio continua durante consultas. As opções de som e de cores ficam no topo.
-
-## Revisão
-
-Abra **Revisar partida** no fim do jogo ou escolha uma partida no **Histórico**. Use ← e →, Home e End. **Maior erro** e **Próximo erro** consideram seus lances. A avaliação positiva favorece as brancas. Uma unidade equivale a um peão.
-
-O gráfico permite ir diretamente a um lance. A precisão é a média dos valores arredondados de 100 × exp(−perda/300), com perda limitada a 1.000 centésimos. Início, meio e fim usam os intervalos de lances individuais 1–16, 17–60 e 61 em diante. Este indicador é aproximado. As estatísticas de precisão consideram revisões completas.
-
-O Stockfish analisa cada posição em profundidade 11. O Roque compara as duas primeiras opções para detectar um grande lance. Uma transição reconhecida no repertório com perda menor que 50 pode receber a classificação de livro. **Melhor lance** é a primeira escolha do motor. **Genial** indica um possível sacrifício entre essas escolhas, com compensação estimada. **Chance perdida** sinaliza um mate desperdiçado ou uma vantagem recém-oferecida que escapou. Os demais lances são classificados pela perda estimada em centésimos de peão.
-
-| Perda | Classificação |
+| Estado do projeto | O que você encontra |
 |---|---|
-| 0–19 | Excelente |
-| 20–49 | Bom |
-| 50–99 | Imprecisão |
-| 100–199 | Erro |
-| 200 ou mais | Erro grave |
+| [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
+| [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Rascunho incompleto da nova interface. Há módulos e estilos pendentes. |
+| Plataformas | macOS com Apple Silicon testado. Pacote Windows x64 gerado e conferido, ainda sem teste de execução no Windows. |
+| Internet | O código está público no GitHub. As partidas entre amigos ainda exigem a mesma rede local. |
 
-Essas regras são próprias e aproximadas. Uma análise mais profunda pode mudar a conclusão.
+## Por que o Roque existe?
 
-## Desenvolvimento
+O projeto nasceu de uma conversa entre pessoas que gostam de xadrez e ainda estão aprendendo. A ideia inicial era ter, no Mac e no Windows, um lugar para jogar contra adversários de vários níveis e estudar sem depender de uma assinatura. Depois surgiu a vontade de reunir irmãos e amigos do Discord na mesma mesa.
 
-Com Node 22.23 ou compatível, execute `npm ci`, depois `npm start`. Use `npm test` para testar em um perfil temporário. Os comandos `npm run mac` e `npm run win` geram pacotes locais sem assinatura comercial.
+A principal referência foi a experiência de jogar e revisar partidas do Chess.com Diamond. A pergunta que orienta o Roque é simples. **Depois de perder, consigo descobrir onde errei, entender a ameaça e tentar de novo?** Por isso a revisão mostra uma alternativa por vez, mantém o tabuleiro à vista e permite transformar uma posição da própria partida em exercício.
 
-O projeto usa [chess.js](https://github.com/jhlywa/chess.js), [Chessground](https://github.com/lichess-org/chessground) com peças Cburnett, [Stockfish.js](https://github.com/nmrugg/stockfish.js) e os [dados de aberturas do Lichess](https://github.com/lichess-org/chess-openings) sob CC0. O índice openings.json usa as quatro primeiras partes da FEN e inclui traduções de openings/pt.json. Código sob GPLv3. Os pacotes são para uso pessoal local.
+O Roque é um projeto independente. Os bots, as classificações e as estimativas seguem critérios próprios. Não há vínculo com o Chess.com nem equivalência garantida entre as pontuações.
 
-### Motor de comportamento humano
+<a name="instalar"></a>
+## Instalar e abrir
 
-A pasta ai contém o modelo Maia-3 5M e o runtime WebAssembly para uso local. O modelo já vem no pacote [maia3-js](https://www.npmjs.com/package/maia3-js). O wrapper de inferência é gerado de human.mjs via esbuild usando o alias onnxruntime-web/wasm. Consulte [Maia-3](https://github.com/CSSLab/maia3) e as licenças em ai antes de qualquer distribuição. Os perfis não têm equivalência garantida com ratings de plataformas de terceiros.
+O repositório contém o código e os dados do jogo. Os aplicativos empacotados em `dist/` ficam fora do Git. Para executar a partir do código, use Git, Node.js e npm. O ambiente testado usou Node.js 22.23.5 em um Mac com Apple Silicon.
 
-Os pacotes da versão 2 ficam em dist/v2. O app não inclui servidor e não publica partidas na internet.
+```sh
+git clone --branch main https://github.com/AntonioCiorceroJunior/Roque.git
+cd Roque
+npm ci
+npm start
+```
 
-## Roque 2.1 · Amigos
+A primeira instalação precisa de internet para baixar dependências e o Electron. Com os arquivos instalados, bots, revisão e exercícios funcionam localmente. **Ollama é opcional.** Nenhuma chave de API é necessária para jogar.
 
-Os pacotes novos ficam em `dist/v2.1`. O modo de bots continua offline. Apenas **Amigos → Abrir sala** inicia o servidor temporário.
+Se você já recebeu um pacote pronto, abra `Roque.app` no Mac. No Windows, extraia a pasta inteira e abra `Roque.exe` mantendo os arquivos auxiliares ao lado dele. Os pacotes locais não têm assinatura comercial.
 
-1. Na mesma rede privada, selecione o IP do computador ligado ao Wi-Fi. Para testar com um segundo navegador no próprio computador, escolha **Só neste computador**.
-2. Clique em **Copiar convite** e compartilhe o link completo em privado. A outra pessoa pode abrir pelo navegador, sem instalar o app. Não compartilhe o endereço da janela do anfitrião.
-3. O anfitrião começa de brancas. Após o resultado, ambos podem pedir revanche para trocar as cores.
+<a name="jogar"></a>
+## Primeira partida
 
-Quem possui o convite controla a mesma vaga de convidado. O link também permite voltar à partida enquanto a janela do anfitrião continuar aberta. A conexão HTTP local não tem criptografia. Use uma rede confiável, sem redirecionar portas para a internet. Redes de visitantes podem bloquear conexões entre aparelhos.
+1. Em **Jogar**, escolha **Pingo** para começar ou **Luna** para um desafio um pouco maior.
+2. Selecione **Brancas** e **Sem relógio**. Clique em **Nova partida**. Também há controles de 1, 3, 5, 10 e 15 minutos por jogador.
+3. Clique na peça e no destino ou arraste a peça. Experimente levar o peão de e2 para e4 e observe o nome da abertura.
+4. Use **Dica** se travar. **Voltar** desfaz a sequência até chegar à sua vez. **Explicar com Ollama** pede uma explicação curta sobre a sugestão do motor.
+5. Ao terminar, abra **Revisar partida**. Depois da análise, vá a **Maior erro** e experimente **Refazer este lance**.
 
-A sala não usa relógio, dicas, histórico permanente ou ranking. Fechar a janela da sala encerra o servidor e apaga a partida. Não há publicação automática nem integração com Discord.
+Usar ajuda ou voltar uma jogada transforma a partida em **treino sem pontos**. O relógio continua correndo durante consultas. Iniciar outra partida após já ter jogado pede confirmação de desistência. O histórico guarda jogos encerrados. Fechar o aplicativo durante uma partida contra bot descarta o jogo em curso.
+
+### Escolher um adversário
+
+Há **53 perfis**. Os cinco primeiros usam o Stockfish. Os outros 48 usam o Maia-3, com preferências e níveis de variação diferentes. Os perfis iniciais também podem escolher lances aleatórios.
+
+| Adversário | Rating interno | Perfil |
+|---|---:|---|
+| Pingo | 400 | Primeiros passos |
+| Luna | 800 | Casual |
+| Bento | 1.200 | Intermediário |
+| Iara | 1.600 | Avançado |
+| Atlas | 2.100 | Especialista |
+
+O Stockfish procura lances fortes. O Maia-3 estima quais lances uma pessoa escolheria a partir da posição, das jogadas recentes e dos níveis dos dois jogadores. O Roque ajusta essas probabilidades de acordo com o estilo do perfil, como buscar xeques, capturar, disputar o centro ou desenvolver as peças. São perfis de um mesmo modelo, cada um com parâmetros diferentes.
+
+### Aprender e praticar
+
+| Área | Como usar |
+|---|---|
+| **Aprender** | Oito lições interativas sobre centro, cavalo, bispo, roque curto, captura de passagem, garfo e dois padrões de mate. |
+| **Aberturas** | Pesquise pelo nome ou pelo código ECO, como `C50`. Pratique uma das 3.732 linhas com qualquer cor. O exercício pede a sequência escolhida, mesmo quando existem outras jogadas válidas. |
+| **Táticas** | Resolva posições entre 7.568 exercícios locais. O app procura problemas próximos da sua pontuação e executa as respostas do adversário. |
+| **Meus erros** | Refaça até 250 posições selecionadas em revisões concluídas. Acertar de primeira, sem dica, retira a posição da fila. Revisar o mesmo jogo pode incluí-la novamente. |
+| **Histórico** | Consulte resultados, variações de rating, vitórias por cor, treinos e precisão das partidas revisadas. Clique em uma partida para reabri-la. |
+
+![Exercício O salto do cavalo, com instruções e tabuleiro interativo](docs/img/aprender.png)
+
+O reconhecimento de aberturas consulta **3.865 posições**. A diferença em relação às 3.732 linhas é intencional. Uma base identifica a posição no tabuleiro, enquanto a outra fornece sequências para praticar. O jogo pode reconhecer uma abertura alcançada por outra ordem de lances. Ao sair da teoria, mantém o último nome reconhecido. Algumas variantes ainda aparecem em inglês.
+
+<a name="amigos"></a>
+## Jogar com amigos
+
+O anfitrião usa o app e o convidado precisa apenas de um navegador. É possível testar a conexão sozinho com duas janelas.
+
+1. Conecte os aparelhos à mesma rede privada. No Roque, abra **Amigos**.
+2. Escolha o endereço da rede do computador e clique em **Abrir sala**. Para testar no mesmo computador, escolha **Só neste computador**.
+3. Use **Copiar convite** e envie o link completo em particular. O convidado deve abrir o link no navegador. O endereço do anfitrião é diferente e deve ficar com ele.
+4. O anfitrião começa de brancas. A sala indica a conexão e de quem é a vez. Se o convidado recarregar a página, o mesmo link recupera a posição enquanto a sala existir.
+5. Ao final, os dois podem escolher **Revanche**. Depois do segundo voto, o tabuleiro é reiniciado e as cores são trocadas.
+
+> **Privacidade da sala.** O link dá acesso à vaga do convidado. Quem o receber poderá jogar nessa vaga. A conexão usa HTTP sem criptografia. Use uma rede de confiança e não exponha a porta à internet. Fechar a janela da sala encerra o servidor e apaga a partida.
+
+As salas atuais são para duas pessoas, sem relógio, dicas, ranking, revisão pós-jogo ou histórico permanente. O Discord pode servir para enviar o convite, mas não há integração com ele. Pessoas em casas diferentes ainda não conseguem entrar pela internet apenas com esse link.
+
+<a name="analise"></a>
+## Como interpretar a revisão
+
+![Revisão do mate do pastor com avaliação, gráfico e opção de refazer o lance](docs/img/revisao.png)
+
+Na posição acima, as pretas acabaram de jogar **3...Cf6**. A dama branca já ataca f7 com apoio do bispo de c4. A revisão aponta o mate em f7 e permite voltar ao momento da decisão. O tabuleiro usa a notação internacional em inglês, por isso o cavalo aparece como `N` e a dama como `Q`.
+
+| Controle | Ação |
+|---|---|
+| ← e → | Voltar ou avançar um lance individual. |
+| Home e End | Ir à posição inicial ou final. |
+| Gráfico | Clicar em um ponto para ir àquela posição. |
+| **Maior erro** e **Próximo erro** | Percorrer seus lances com perda relevante e chances perdidas. |
+| **Refazer este lance** | Tentar a primeira escolha do motor a partir da posição anterior. |
+
+O Stockfish analisa as posições em sequência, com profundidade 11 e até duas opções para comparação. O painel mostra uma sugestão de cada vez. Na avaliação numérica, valores positivos favorecem as brancas e negativos favorecem as pretas. Uma unidade corresponde aproximadamente ao valor de um peão. Uma sequência de mate recebe tratamento próprio.
+
+### Classificações da versão 2.1
+
+O motor avalia a posição antes e depois da jogada. O Roque calcula a perda do ponto de vista de quem jogou e verifica primeiro os casos especiais.
+
+| Categoria | Critério resumido |
+|---|---|
+| Lance de livro | A nova posição tem uma identificação de abertura diferente da anterior e a perda fica abaixo de 50 centésimos de peão. |
+| Genial | A primeira escolha do motor oferece material e passa pelas verificações de captura, compensação e equilíbrio. É uma heurística de sacrifício. |
+| Grande lance | A primeira opção supera a segunda em pelo menos 150 centésimos e atende aos critérios de equilíbrio da posição. |
+| Melhor lance | O lance coincide com a primeira opção do motor e não recebeu uma classificação mais específica. |
+| Chance perdida | O jogador deixa escapar um mate detectado ou uma vantagem recém-oferecida pelo adversário. |
+| Excelente, bom, imprecisão, erro ou erro grave | A perda fica, respectivamente, abaixo de 20, de 20 a 49, de 50 a 99, de 100 a 199 ou a partir de 200 centésimos. |
+
+Os detalhes estão em [analysis.mjs](analysis.mjs). Uma análise mais profunda pode chegar a outra conclusão.
+
+### Três números diferentes
+
+- **Rating pessoal** começa em 800. Partidas contra bots sem ajuda usam uma atualização Elo com fator 32. Contra um adversário do mesmo rating, uma vitória vale 16 pontos, uma derrota tira 16 e um empate mantém o valor.
+- **Rating tático** começa em 600. Resolver de primeira soma 10. Resolver depois de errar ou pedir dica desconta 5. Os limites são 300 e 2.400.
+- **Precisão** estima a qualidade das escolhas naquela partida. A versão estável mostra a precisão dos dois lados e uma divisão por trechos do jogo. O rating de desempenho por partida está em desenvolvimento.
+
+<details>
+<summary>Como a precisão é calculada</summary>
+
+Para cada lance classificado, o Roque aplica a fórmula abaixo à perda em centésimos de peão, já ajustada pela classificação.
+
+```text
+pontos do lance = arredondar(100 × exp(−mínimo(perda, 1000) / 300))
+precisão da cor = arredondar(média(pontos dos lances daquela cor))
+```
+
+O cálculo é separado por cor. A divisão por fase usa uma aproximação por duração. O início cobre os lances individuais 1 a 16, o meio vai de 17 a 60 e o fim começa no 61º. Cada jogada de uma cor conta como um lance individual. Trechos sem lances ficam sem valor. Veja [metrics.mjs](metrics.mjs).
+
+</details>
+
+<a name="historia"></a>
+## Da primeira ideia à versão atual
+
+| Etapa | O que mudou e por quê |
+|---|---|
+| [Primeira versão · 280891b](https://github.com/AntonioCiorceroJunior/Roque/commit/280891b) | O objetivo inicial era jogar e aprender offline em dois sistemas operacionais. O Electron permitiu manter a mesma interface no Mac e no Windows. A primeira versão reuniu cinco adversários, oito lições, histórico e revisão local. |
+| [Treino e bots · 0e24d7c](https://github.com/AntonioCiorceroJunior/Roque/commit/0e24d7c) | Reduzir a força de um motor não basta para imitar o jeito humano de jogar. O Maia-3 passou a orientar os novos perfis, enquanto o Stockfish continuou responsável pela análise. Chegaram relógio, táticas, treino de aberturas e repetição dos próprios erros. |
+| [Amigos · ac885ec](https://github.com/AntonioCiorceroJunior/Roque/commit/ac885ec) | Para jogar com irmãos e amigos sem pedir que todos instalassem o app, o Roque passou a abrir uma mesa temporária no computador do anfitrião. A primeira entrega de multiplayer foi limitada à rede local. |
+| [Revisão visual · 0a3eea0](https://github.com/AntonioCiorceroJunior/Roque/commit/0a3eea0) e [marcas dos reis · 701d554](https://github.com/AntonioCiorceroJunior/Roque/commit/701d554) | A próxima prioridade passou a ser a leitura do resultado. A ideia é mostrar os dois jogadores lado a lado, deixar os momentos importantes visíveis no tabuleiro e abrir os detalhes só quando o jogador quiser. O trabalho ficou em uma branch separada. |
+
+### Referências que influenciaram o desenho
+
+Na pesquisa de projetos públicos, cada referência ajudou a responder uma pergunta diferente. Estes são projetos estudados, não dependências obrigatórias.
+
+| Pergunta | Referência |
+|---|---|
+| Como organizar repertórios e motores em um aplicativo de mesa? | [En Croissant](https://github.com/franciscoBSalgueiro/en-croissant) |
+| Como transformar uma partida em material de treino? | [Ruru Chess](https://github.com/RuruChess/ruru-chess) e [Knight’Mare Chess](https://github.com/sam-shabbir/knight-mare-chess) |
+| Como explicar um lance sem lotar a tela de variantes? | [What’s This Position](https://github.com/acunli/whatsthisposition) e [Chess Review](https://github.com/T-Julsgaard/Chess-Review) |
+| Como combinar análise de xadrez com um assistente local? | [Patzer](https://github.com/SikamikanikoBG/patzer) |
+
+A experiência anterior com o projeto de tabuleiro *Ilhas do Império* também inspirou a validação dos turnos pelo anfitrião, a indicação de presença e a retomada de partidas. Na construção do Roque, o Ollama com Qwen ajudou a gerar e revisar código. O Gemini 4 Neon pelo Antigravity e o GPT-6.2 Sol contribuíram com revisões do multiplayer e dos testes. Essas ferramentas de desenvolvimento não são necessárias para jogar.
+
+<a name="arquitetura"></a>
+## Como o projeto funciona por dentro
+
+```mermaid
+flowchart TD
+    App["Roque · Electron"] --> Jogo["Partida local"]
+    Jogo --> Regras["chess.js · regras e posição"]
+    Jogo --> Tela["Chessground · tabuleiro"]
+    Jogo --> Bot["Stockfish ou Maia-3"]
+    Jogo --> Historico["Histórico local"]
+    Historico --> Analise["Stockfish · revisão"]
+    Analise --> Treino["Meus erros"]
+    Jogo -. "Explicação opcional" .-> Ollama["Ollama local"]
+    App --> Sala["Amigos · servidor temporário"]
+    Sala --> Regras
+    Convidado["Navegador do convidado"] <-->|"HTTP na rede local"| Sala
+```
+
+| Arquivos | Responsabilidade |
+|---|---|
+| [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, comunicação com o Ollama, seleção de rede e abertura da sala. |
+| [index.html](index.html), [style.css](style.css) e [app.mjs](app.mjs) | Interface principal, partida, escolha de bot, controles, pontos e histórico. |
+| [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs) e [ai/](ai/) | Relógio, escolha ponderada de lances e execução local do modelo Maia-3 5M com ONNX Runtime Web. |
+| [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico e navegação. |
+| [learn.mjs](learn.mjs) e [tactics.mjs](tactics.mjs) | Lições, exercícios, dicas e repetição de posições. |
+| [openings/](openings/), [openings.json](openings.json) e [lines.json](lines.json) | Dados de origem, nomes traduzidos, índice por posição e sequências de estudo. |
+| [lessons.json](lessons.json), [puzzles.json](puzzles.json) e [rivals.json](rivals.json) | Conteúdo das lições, exercícios táticos e parâmetros dos 48 perfis adicionais. |
+| [room.cjs](room.cjs) e [match.cjs](match.cjs) | Servidor HTTP, credenciais por vaga, estado da sala, regras de turno, desistência e revanche. |
+| [table.html](table.html), [table.css](table.css), [board.mjs](board.mjs) e [lib.js](lib.js) | Tela compartilhada entre o anfitrião e o navegador convidado, com as bibliotecas do tabuleiro empacotadas. |
+
+**Posições e partidas.** O histórico usa PGN para reconstruir os lances. Cada posição pode ser representada em FEN. As quatro primeiras partes da FEN identificam a posição no índice de aberturas. O motor recebe jogadas em formato UCI, como `e2e4`, e a interface exibe a notação de xadrez, como `e4`.
+
+**Sincronização da sala.** O navegador consulta `/sync` aproximadamente a cada 1,1 segundo. Cada ação leva a credencial da vaga e a revisão da partida. O servidor do anfitrião valida o turno, a revisão e a legalidade do lance. Se duas ações chegarem para a mesma revisão, a primeira válida altera a posição e a outra recebe o estado atualizado. O cliente pode se reconectar sem reconstruir a partida do zero.
+
+**Dados pessoais.** O perfil do aplicativo usa `localStorage` para jogos encerrados, pontuações, lições, erros e preferências de som e tabuleiro. Não há sincronização de contas ou backup automático em nuvem. Limpar os dados do perfil pode apagar esse progresso. A sala de amigos mantém o estado apenas na memória do anfitrião.
+
+### Explicações opcionais com Ollama
+
+Com o Ollama em execução e um modelo de texto instalado, use **Explicar com Ollama**. O app consulta `http://127.0.0.1:11434/api/`, prefere um modelo cujo nome comece com `qwen` e usa o primeiro disponível como alternativa. O Stockfish fornece a sugestão. O modelo de linguagem recebe a posição e o contexto dos lances para explicá-la em português.
+
+O texto pode conter erros. Confira a posição no tabuleiro. Se o serviço estiver desligado, as regras, os bots, a dica do motor e a revisão continuam disponíveis.
+
+## Desenvolvimento e testes
+
+Execute os comandos na raiz do projeto após `npm ci`.
+
+| Comando | Resultado |
+|---|---|
+| `npm start` | Abre o aplicativo desktop. |
+| `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3 e repetição de um erro. |
+| `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
+| `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
+| `npm run mac` | Gera `dist/v2.1/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v2.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+
+O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
+
+```sh
+npx esbuild human.mjs --bundle --alias:onnxruntime-web=onnxruntime-web/wasm --format=esm --minify --outfile=ai/human.js
+```
+
+Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comando de Windows produz uma pasta. A criação do ZIP é uma etapa separada. Os scripts foram usados no macOS.
+
+**Validação da 2.1.** Os dois testes automatizados passaram em uma cópia limpa da `main` no Mac. O teste da sala usa dois clientes no mesmo computador, com o navegador em dimensões de celular. Também foram exercitados turnos inválidos, revisão desatualizada, reconexão, lances simultâneos e votos de revanche. A integridade do ZIP do Windows e a igualdade do conteúdo `app.asar` entre os pacotes foram verificadas. Ainda faltam testes em Windows real e em aparelhos físicos distintos.
+
+<details>
+<summary>Problemas comuns</summary>
+
+- **O convite não abre em outro aparelho.** Confira se o anfitrião selecionou o IP da rede e manteve a janela aberta. Um link com `127.0.0.1` serve apenas para o próprio computador. Uma rede de convidados pode isolar os aparelhos.
+- **O rating não mudou.** Confira se usou ajuda, desfez uma jogada ou entrou em uma sala de amigos. Esses modos não pontuam.
+- **A análise apareceu no jogo, mas não nas estatísticas.** Aguarde a indicação de conclusão da revisão antes de fechar a janela.
+- **A revisão não abre no código em desenvolvimento.** Confira a branch com `git branch --show-current`. Para jogar sem misturar seus arquivos locais, faça uma cópia limpa da `main` em outra pasta.
+
+</details>
+
+<a name="retomada"></a>
+## Onde paramos e como retomar
+
+**A última entrega funcional é a versão 2.1.0.** O passo seguinte é terminar a experiência pós-partida. A publicação do código no GitHub não colocou o jogo em um servidor público.
+
+### O que está em andamento
+
+A branch [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) contém mudanças na navegação, ícones Lucide, a fonte Nunito Sans, um rascunho de cálculo de desempenho, abas de revisão e um primeiro módulo de indicadores dos reis. **As capturas deste README são da versão 2.1.**
+
+| Experiência pretendida | Situação na pausa |
+|---|---|
+| **Resumo** | Comparar precisão, rating estimado da partida e contagem por categoria dos dois lados. A 2.1 já mostra as duas precisões, mas a contagem detalhada é do jogador. |
+| **Lances** | Clicar em uma categoria, ir à posição, ler uma explicação e refazer a jogada. Preservar as setas, a navegação pelo gráfico e uma sugestão por vez. |
+| **Estatísticas** | Comparar fases, quantidade de lances, capturas, xeques e decisões fora da teoria. Sinalizar amostras pequenas e separar o desempenho da partida do rating pessoal. |
+| **Tabuleiro** | Reforçar o destaque de xeque, marcar vitória e derrota nos reis e mostrar igualdade nos dois reis em caso de empate. |
+| **Organização visual** | Agrupar navegação, controles da partida e preferências. Testar contraste, legibilidade e tamanhos menores de janela. |
+
+A legenda desejada inclui **!!** verde para genial, **!** azul para grande lance ou única boa resposta, **★** verde para melhor lance, um polegar para ótimo, **!?** amarelo para imprecisão, **?** laranja para erro, **×** para chance perdida e **??** vermelho para capivarada. A revisão deve manter também as categorias de lance bom e de teoria, com texto visível além das cores.
+
+### Checklist para continuar o desenvolvimento
+
+1. Conferir a [diferença entre as branches](https://github.com/AntonioCiorceroJunior/Roque/compare/main...wip/revisao-visual). No ponto de pausa `701d554`, o GitHub ainda não continha `report.mjs`, `studio.css` nem `review.css`, embora houvesse referências a esses arquivos. Verificar os rascunhos locais antes de recriá-los.
+2. Integrar a montagem do placar em `replay.mjs`. A função `scorecard()` foi iniciada, mas falta ligá-la ao fluxo de análise e validar as abas e a seleção de categorias.
+3. Revisar a fórmula experimental de desempenho por cor. Validar partidas curtas, lances de livro, posições forçadas e casos sem dados suficientes. Não apresentar a estimativa como rating oficial.
+4. Integrar e testar `marks.mjs` nas duas orientações. Conferir xeque, mate, empate, desistência, tempo esgotado e limpeza dos indicadores ao navegar ou iniciar outra partida.
+5. Atualizar os testes para os novos textos e abas. Rodar as duas suítes, testar os pacotes e conferir que a revisão não afetou o modo offline nem as salas antes de integrar à `main`.
+
+### Ideias para etapas posteriores
+
+- Salas privadas pela internet com convites revogáveis, transporte criptografado e retomada entre redes diferentes.
+- Histórico entre amigos, placar do grupo, espectadores e torneios particulares.
+- Mais lições, treinos por dificuldade, revisão espaçada e acompanhamento da evolução por abertura.
+
+Esses itens estão em planejamento. Não há serviço público de partidas ativo.
+
+## Créditos e licença
+
+O código do Roque está sob [GPL-3.0-only](LICENSE). As bibliotecas, modelos, fontes, peças e bases de dados mantêm suas respectivas licenças.
+
+- [chess.js](https://github.com/jhlywa/chess.js) para regras, [Chessground](https://github.com/lichess-org/chessground) para o tabuleiro e peças Cburnett, [Electron](https://github.com/electron/electron) para o desktop e [Playwright](https://github.com/microsoft/playwright) para testes.
+- [Stockfish.js](https://github.com/nmrugg/stockfish.js) e [Stockfish](https://github.com/official-stockfish/Stockfish) para análise e jogo.
+- [Maia-3](https://github.com/CSSLab/maia3), [maia3-js](https://www.npmjs.com/package/maia3-js) e [ONNX Runtime](https://github.com/microsoft/onnxruntime) para a previsão local de lances. Consulte os avisos em [ai/](ai/).
+- [Aberturas](https://github.com/lichess-org/chess-openings) e [problemas táticos do Lichess](https://database.lichess.org/#puzzles), disponibilizados sob CC0.
