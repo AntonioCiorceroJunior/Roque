@@ -14,7 +14,7 @@ async function run(){
     p.setDefaultTimeout(12000);
     await p.waitForSelector('#board cg-board piece');
     assert.equal(await p.locator('#board cg-board piece').count(),32);
-    assert.equal(await p.locator('#bot option').count(),5);
+    assert.equal(await p.locator('#bot option').count(),53);
     const click=async(id,square)=>{
       const b=await p.locator(id).boundingBox();
       await p.mouse.click(b.x+b.width*(square.charCodeAt(0)-96.5)/8,b.y+b.height*(8.5-Number(square[1]))/8);
@@ -57,6 +57,21 @@ async function run(){
     await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('Sugestão'));
     await p.click('#give');
     assert.equal(await p.evaluate(()=>localStorage.rating),'784');
+    await p.context().setOffline(true);
+    await p.selectOption('#bot','25');
+    await p.selectOption('#time','180');
+    await p.click('#new');
+    await p.waitForFunction(()=>document.querySelector('#moves').textContent.includes('1.'));
+    assert(!/Treino/.test(await p.textContent('#bottom')));
+    assert.match(await p.textContent('#clockb'),/^0[23]:/);
+    await p.click('#give');
+    await p.evaluate(async()=>{const {review}=await import('./replay.mjs');await review({pgn:'1. f3 e5 2. g4 Qh4#',side:'w'})});
+    await p.click('#worst');
+    assert.match(await p.textContent('#verdict'),/Erro grave/);
+    await p.click('#retry');
+    await p.click('#solveHint');
+    for(const square of (await p.textContent('#feedback')).match(/[a-h][1-8]/g))await click('#drill',square);
+    await p.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('Resolvido'));
     assert.deepEqual(errors,[]);
     console.log('OK');
   }finally{await app.close();fs.rmSync(profile,{recursive:true,force:true})}

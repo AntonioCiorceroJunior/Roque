@@ -1,13 +1,13 @@
 {
   "name": "roque",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Xadrez offline com treino e revisão de partidas",
   "main": "main.cjs",
   "scripts": {
     "test": "node test.cjs",
     "start": "electron .",
-    "mac": "electron-packager . Roque --platform=darwin --arch=arm64 --out=dist --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'",
-    "win": "electron-packager . Roque --platform=win32 --arch=x64 --out=dist --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'"
+    "mac": "electron-packager . Roque --platform=darwin --arch=arm64 --out=dist/v2 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'",
+    "win": "electron-packager . Roque --platform=win32 --arch=x64 --out=dist/v2 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +20,9 @@
   "devDependencies": {
     "@electron/packager": "^20.3.1",
     "electron": "^45.8.0",
+    "esbuild": "^0.28.2",
+    "maia3-js": "^0.2.0",
+    "onnxruntime-web": "^1.24.3",
     "playwright": "^1.66.0"
   },
   "productName": "Roque"

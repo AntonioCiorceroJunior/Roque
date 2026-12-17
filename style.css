@@ -165,9 +165,9 @@ header span {white-space:nowrap;align-self:center;color:var(--mint);font:600 14p
 #content button {margin-top:5px}
 .player {justify-content:flex-start; font-weight:600; gap:10px}
 .player::before {content:"";width:12px;height:12px;border-radius:100%;border:1px solid #789393;background:#0a0e0e}
-#bottom::before {background:#efdfc3}
-body:has(#board.orientation-black) #bottom::before {background:#0a0e0e}
-body:has(#board.orientation-black) #top::before {background:#efdfc3}
+.player:has(#bottom)::before {background:#efdfc3}
+body:has(#board.orientation-black) .player:has(#bottom)::before {background:#0a0e0e}
+body:has(#board.orientation-black) .player:has(#top)::before {background:#efdfc3}
 button:disabled {opacity:.45;cursor:default}
 .review-head {display:flex;justify-content:space-between;align-items:center;gap:8px}
 #progress,#reason,#line {font-size:14px;color:#c3d2d4}
@@ -175,3 +175,42 @@ button:disabled {opacity:.45;cursor:default}
 #reason {min-height:40px}
 #replay {width:min(40vh,400px)}
 #eval {white-space:nowrap}
+#modal:has(#reviewGrid) {width:min(92vw,894px)}
+#reviewGrid {display:grid;grid-template-columns: 1.12fr 1fr;gap:28px;white-space:normal;align-items:center}
+#reviewGrid #replay {width:min(100%,55vh);margin:12px auto}
+#curve {height:48px;position:relative;cursor:crosshair;background:#0d161c;border-radius:6px}
+#curve svg {width:100%;height:100%}
+#curve::after {content:'';position:absolute;left:var(--cursor);top:0;bottom:0;border-left:1px solid #ede4cc}
+.insight {display:grid;gap:10px}
+#grade {border-radius:12px;padding:14px;background:#20353d;color:#cddede;font-size:14px}
+#grade small, #feedback {color:#efbe72} #grade h2 {margin:4px 0;color:white}
+#grade details {margin-top:8px;cursor:pointer;max-height:124px;overflow:auto}
+.player span+span {margin-left:auto;font:600 18px ui-monospace,monospace;color:#efbe72}
+#bio {color:#a6d8ca;font-size:14px}
+.controls select {flex:1;min-width:0}
+aside {gap:10px}
+nav {gap:4px} nav button {white-space:nowrap}
+nav span {margin-left:15px}
+#board cg-board {border-radius:6px}
+#feedback,#task {line-height:1.5}
+#matches {max-height:51vh;overflow:auto}
+#matches button {text-align:left;font-size:13px}
+#query {background:#14232a;color:white;padding:12px;border:1px solid #5d7f87;width:60%;border-radius:8px;margin:12px 8px 6px 0}
+body[data-palette="1"] cg-board {background-image:conic-gradient(from 90deg,#967051 25%,#ecd7bc 0 50%,#967051 0 75%,#ecd7bc 0)}
+body[data-palette="2"] cg-board {background-image:conic-gradient(from 90deg,#6481a1 25%,#ddecf0 0 50%,#6481a1 0 75%,#ddecf0 0)}
+nav button{padding:9px 11px} nav {align-items:center}
+@media(max-width:1080px){nav button{padding:8px 6px;font-size:13px}header{padding:0 2vw}nav span{margin-left:2px}}
+#modal:has(#reviewGrid) {max-width:min(92vw,894px)}
+#modal:has(#drill) {white-space:normal}
+#drill {width:min(50vh,405px)}
+#replay cg-board,#drill cg-board{border-radius:5px}
+#content:has(#reviewGrid){white-space:normal}
+#reviewGrid {padding-top:8px}
+#reviewGrid .insight button {margin-top:0}
+#reviewGrid .review-head {flex-wrap:wrap}
+#reviewGrid #eval {font-variant-numeric:tabular-nums}
+#position {width:min(100% - 18px,55vh);position:relative;margin:12px auto}
+#position #replay {width:100%;margin:0}
+#badge {position:absolute;z-index:12;padding:3px 5px;border-radius:15px;color:white;font:bold 15px system-ui;transform:translate(-50%,-50%);border:2px solid #12232a;pointer-events:none}
+#balance {position:absolute;top:0;bottom:0;left:-12px;width:7px;border-radius:5px;background:linear-gradient(to top,#f8ece0 var(--edge),#060b10 var(--edge))}
+#position:has(.orientation-black) #balance {transform:rotate(180deg)}

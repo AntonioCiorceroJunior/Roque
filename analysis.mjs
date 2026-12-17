@@ -1,3 +1,4 @@
+import book from './openings.json' with {type:'json'};
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { best } from './engine.mjs';
 
@@ -11,13 +12,15 @@ export async function evaluate(fen) {
     }
   }
   const result = await best(fen, 20, 11, true);
-  return { cp: result.cp, move: result.move };
+  return result;
 }
 
 export function classify(m, before, after, prior) {
   const sign = m.color === 'w' ? 1 : -1;
   const loss = Math.max(0, sign * (before.cp - after.cp));
 
+  if(loss<50 && book[m.after.split(' ').slice(0,4).join(' ')] && book[m.after.split(' ').slice(0,4).join(' ')]!==book[m.before.split(' ').slice(0,4).join(' ')])
+    return {label:'Lance de livro',reason:'A posição aparece no repertório de aberturas.',loss:0};
   if(m.lan===before.move){
     const values={p:1,n:3,b:3,r:5,q:9,k:0};
     const position=new Chess(m.after);
@@ -29,6 +32,8 @@ export function classify(m, before, after, prior) {
     });
     if(sacrifice && sign*after.cp>=-30 && sign*before.cp<400 && loss<50)
       return {label:'Genial',reason:'O lance oferece material e mantém uma posição pelo menos equilibrada.',loss:0};
+    if(sign*(before.cp-before.second)>=150 && sign*before.second<=50 && sign*before.cp>=-50)
+      return {label:'Grande lance',reason:'A segunda opção avaliada deixaria uma posição bem pior.',loss:0};
     return {label:'Melhor lance',reason:'Primeira escolha do Stockfish nesta posição.',loss:0};
   }
   if(sign*before.cp>9000 && sign*after.cp<9000 || prior && sign*(before.cp-prior.cp)>=120 && sign*before.cp>=150 && sign*after.cp<60)

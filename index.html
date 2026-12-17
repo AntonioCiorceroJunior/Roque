@@ -13,23 +13,28 @@
         <nav>
             <button id="play">Jogar</button>
             <button id="learn">Aprender</button>
+            <button id="repertoire">Aberturas</button>
+            <button id="puzzles">Táticas</button>
+            <button id="errors">Meus erros</button>
             <button id="stats">Histórico</button>
-            <span>● Offline</span>
+            <span>● Offline</span><button id="sound" title="Alternar som" aria-label="Alternar som">Som</button><button id="theme" title="Cores do tabuleiro" aria-label="Cores do tabuleiro">◩</button>
         </nav>
     </header>
     <main>
         <section>
-            <div id="top" class="player"></div>
+            <div class="player"><span id="top"></span><span id="opponentClock"></span></div>
             <div id="board"></div>
-            <div id="bottom" class="player"></div>
+            <div class="player"><span id="bottom"></span><span id="playerClock"></span></div>
         </section>
         <aside>
-            <h2>Partida contra bot</h2>
+            <h2>Escolha o desafio</h2>
             <select id="bot" aria-label="Adversário para a próxima partida"></select>
-            <select id="side" aria-label="Sua cor na próxima partida">
+            <div id="bio"></div>
+            <div class="controls"><select id="side" aria-label="Sua cor na próxima partida">
                 <option value="w">Brancas</option>
                 <option value="b">Pretas</option>
             </select>
+            <select id="time" aria-label="Tempo por jogador"><option value="0">Sem relógio</option><option value="60">1 min</option><option value="180">3 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option></select></div>
             <button id="new" class="primary">Nova partida</button>
             <h3 id="status"></h3>
             <button id="review" hidden>Revisar partida</button>
