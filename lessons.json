@@ -1,0 +1,10 @@
+[
+ ["O centro","Na primeira jogada, um peão pode andar duas casas. Leve o peão do rei até e4 para controlar d5 e abrir caminho para o bispo.","rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","e2e4","Clique em e2 e depois em e4."],
+ ["O salto do cavalo","O cavalo salta em L, duas casas numa direção e uma de lado. Desenvolva o cavalo do rei atacando o peão de e5.","rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2","g1f3","O cavalo de g1 pode ir a f3."],
+ ["O bispo","Bispos andam pelas diagonais. Leve o bispo de f1 até a casa de onde ele mira o peão de f7.","r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3","f1c4","Siga a diagonal até c4."],
+ ["Roque curto","Proteja o rei. Sem xeque e com o caminho livre de ataques, mova o rei duas casas para a direita. A torre se move junto. Ambos devem estar no lugar inicial e nunca ter se movido.","r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4","e1g1","Mova o rei de e1 para g1."],
+ ["Peão de passagem","O peão preto acabou de avançar duas casas até d5. Só agora você pode capturá-lo como se tivesse parado em d6. Essa captura é o en passant.","4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 18","e5d6","Leve o peão de e5 para d6."],
+ ["Garfo de cavalo","Ataque o rei e a dama ao mesmo tempo. Ao responder ao xeque, o adversário terá de deixar a dama para trás.","3q3k/8/8/4N3/8/8/8/K7 w - - 0 1","e5f7","O cavalo em f7 ataca h8 e d8."],
+ ["Mate na última fileira","A torre anda em linha reta. Os peões pretos bloqueiam a fuga do rei. Dê xeque-mate em um lance.","6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1","a1a8","Suba com a torre até a8."],
+ ["Dama protegida","A dama combina os movimentos da torre e do bispo. Use a proteção do rei branco para dar mate com a dama ao lado do rei preto.","7k/8/5KQ1/8/8/8/8/8 w - - 0 1","g6g7","O rei branco protege g7."]
+]

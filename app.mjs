@@ -1,0 +1,154 @@
+import book from './openings.json' with {type:'json'};
+import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
+import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
+import { best } from './engine.mjs';
+
+const $ = id => document.getElementById(id);
+const bots = [['Pingo', 400, 0, 3, 0.7], ['Luna', 800, 1, 5, 0.32], ['Bento', 1200, 4, 8, 0.12], ['Iara', 1600, 9, 10, 0], ['Atlas', 2100, 20, 13, 0]];
+let game = new Chess(), side = 'w', bot = 1, finished = false, assisted = false, epoch = 0, rating = Number(localStorage.rating || 800), historyList = JSON.parse(localStorage.games || '[]');
+let ground = Chessground($('board'), { movable: { free: false, events: { after: human } }, premovable: { enabled: false } });
+
+function render() {
+  const color=c=>c==='w'?'white':'black', dests=new Map(), moves=game.history({verbose:true}), last=moves.at(-1);
+  for(const m of game.moves({verbose:true})) dests.set(m.from,[...(dests.get(m.from)||[]),m.to]);
+  ground.setAutoShapes([]);
+  ground.set({fen:game.fen(),orientation:color(side),turnColor:color(game.turn()),check:game.inCheck(),
+    lastMove:last?[last.from,last.to]:undefined,movable:{color:game.turn()===side&&!finished?color(side):undefined,dests}});
+  $('top').textContent=bots[bot][0]+'  ·  '+bots[bot][1];
+  $('bottom').textContent='Você  ·  '+rating+(assisted?'  ·  Treino sem pontos':'');
+  $('status').textContent=(game.inCheck()?'Xeque!  ':'')+(game.turn()===side?'Sua vez':bots[bot][0]+' está pensando…');
+  $('moves').textContent=moves.map((m,i)=>(i%2?'':(1+i/2)+'. ')+m.san).join('  ');
+  $('moves').scrollTop=$('moves').scrollHeight;
+  $('opening').textContent=moves.map(m=>book[m.after.split(' ').slice(0,4).join(' ')]).filter(Boolean).at(-1)||'';
+  $('review').hidden=!finished;
+  for(const id of ['hint','coach']) $(id).disabled=finished || game.turn()!==side;
+  $('undo').disabled=finished || moves.length<=(side==='w'?0:1);
+  $('give').disabled=finished || !moves.length;
+  $('board').closest('section').setAttribute('aria-label','Tabuleiro de xadrez');
+}
+
+function human(from, to) {
+  if(game.get(from)?.type==='p' && /[18]$/.test(to)){
+    const dialog=$('promote');
+    dialog.returnValue='';
+    dialog.onclose=()=>{
+      if(!dialog.returnValue) return render();
+      game.move({from,to,promotion:dialog.returnValue});
+      advance();
+    };
+    return dialog.showModal();
+  }
+  game.move({from,to});
+  advance();
+}
+
+async function advance() {
+  const ticket=++epoch;
+  $('message').textContent='';
+  render();
+  if (game.isGameOver()) {
+    finish(game.isCheckmate() ? (side === game.turn() ? 0 : 1) : 0.5);
+  } else if (game.turn() !== side) {
+    await new Promise(resolve => setTimeout(resolve, 400));
+    if(ticket!==epoch || finished) return;
+    let move;
+    if (Math.random() < bots[bot][4]) {
+      move = game.moves()[Math.floor(Math.random() * game.moves().length)];
+    } else {
+      move = await best(game.fen(), bots[bot][2], bots[bot][3]).catch(()=>null);
+      if(!move && ticket===epoch) {
+        assisted=true;
+        move=game.moves()[0];
+      }
+    }
+    if (ticket===epoch && !finished) {
+      game.move(move);
+      advance();
+    }
+  }
+}
+
+function finish(score) {
+  if(finished) return;
+  finished = true;
+  const initial=rating;
+  if (!assisted) {
+    const K = 32;
+    const expected = 1 / (1 + Math.pow(10, (bots[bot][1] - rating) / 400));
+    rating += Math.round(K * (score - expected));
+  }
+  historyList.unshift({ pgn: game.pgn(), bot, side, score, assisted, date: Date.now(), delta: rating-initial });
+  localStorage.rating = rating;
+  localStorage.games = JSON.stringify(historyList);
+  render();
+  const delta=rating-initial;
+  $('status').textContent=(score===1?'Vitória':score===0.5?'Empate':'Derrota')+(assisted?' · Treino':' · '+(delta>0?'+':'')+delta+' pontos');
+}
+advance();
+
+bots.forEach(([name,elo],i)=>$('bot').add(new Option(name+' · '+elo,i,false,i===bot)));
+$('play').onclick=()=>$('bot').focus();
+$('close').onclick=()=>$('modal').close();
+$('new').onclick=()=>{
+  if(!finished && game.history().length){
+    if(!confirm('Encerrar a partida atual como desistência?')) return;
+    finish(0);
+  }
+  side=$('side').value;
+  bot=Number($('bot').value);
+  game=new Chess();
+  assisted=finished=false;
+  advance();
+};
+$('give').onclick=()=>{
+  if(!finished && game.history().length && confirm('Desistir desta partida?')){
+    epoch++;
+    finish(0);
+  }
+};
+$('undo').onclick=()=>{
+  if(finished || !game.history().some((_,i)=>i%2===(side==='w'?0:1))) return;
+  do { game.undo() } while(game.turn()!==side && game.history().length);
+  assisted=true;
+  advance();
+};
+for(const id of ['hint','coach']) $(id).onclick=async()=>{
+  if(finished || game.turn()!==side) return;
+  const ticket=++epoch, msg=$('message');
+  assisted=true;
+  render();
+  msg.textContent='Calculando…';
+  let hint='';
+  try{
+    const move=await best(game.fen());
+    if(ticket!==epoch) return;
+    const from=move.slice(0,2),to=move.slice(2,4);
+    ground.setAutoShapes([{orig:from,dest:to,brush:'green'}]);
+    hint='Sugestão · '+from+' → '+to;
+    msg.textContent=hint+' · Treino sem pontos';
+    if(id==='coach'){
+      msg.textContent=hint+' · Consultando o Ollama…';
+      const explanation=await window.coach.explain(game.fen(),game.history().slice(-8).join(' '),move);
+      if(ticket===epoch) msg.textContent=hint+' · '+explanation;
+    }
+  }catch{
+    if(ticket===epoch) msg.textContent=hint?hint+' · Abra o Ollama com um modelo local para ler a explicação.':'Motor indisponível. Tente novamente.';
+  }
+};
+async function openReview(entry){
+  const {review}=await import('./replay.mjs');
+  review(entry);
+}
+$('review').onclick=()=>openReview(historyList[0]);
+$('stats').onclick=()=>{
+  const count=score=>historyList.filter(g=>g.score===score).length;
+  const content=$('content');
+  content.textContent='Rating pessoal · '+rating+'\n'+count(1)+' vitórias · '+count(.5)+' empates · '+count(0)+' derrotas\n';
+  for(const entry of historyList){
+    const row=document.createElement('button');
+    row.textContent=new Date(entry.date).toLocaleDateString('pt-BR')+' · '+bots[entry.bot][0]+' · '+['Derrota','Empate','Vitória'][entry.score*2]+' · '+(entry.assisted?'Treino':(entry.delta>0?'+':'')+entry.delta)+'  ›';
+    row.onclick=()=>openReview(entry);
+    content.append(row);
+  }
+  $('modal').showModal();
+};

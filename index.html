@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Roque</title>
+    <link rel="stylesheet" href="node_modules/@lichess-org/chessground/assets/chessground.base.css">
+    <link rel="stylesheet" href="node_modules/@lichess-org/chessground/assets/chessground.cburnett.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <strong>♞ Roque</strong>
+        <nav>
+            <button id="play">Jogar</button>
+            <button id="learn">Aprender</button>
+            <button id="stats">Histórico</button>
+            <span>● Offline</span>
+        </nav>
+    </header>
+    <main>
+        <section>
+            <div id="top" class="player"></div>
+            <div id="board"></div>
+            <div id="bottom" class="player"></div>
+        </section>
+        <aside>
+            <h2>Partida contra bot</h2>
+            <select id="bot" aria-label="Adversário para a próxima partida"></select>
+            <select id="side" aria-label="Sua cor na próxima partida">
+                <option value="w">Brancas</option>
+                <option value="b">Pretas</option>
+            </select>
+            <button id="new" class="primary">Nova partida</button>
+            <h3 id="status"></h3>
+            <button id="review" hidden>Revisar partida</button>
+            <div id="opening"></div>
+            <div id="moves"></div>
+            <div class="controls">
+                <button id="hint" title="Usar ajuda transforma a partida em treino sem pontos">Dica</button>
+                <button id="undo" title="Voltar transforma a partida em treino sem pontos">Voltar</button>
+                <button id="give">Desistir</button>
+            </div>
+            <button id="coach" title="Ativa o treino sem pontos. A explicação da IA pode conter erros.">Explicar com Ollama</button>
+            <p id="message"></p>
+        </aside>
+    </main>
+    <dialog id="promote"><h2>Promover peão</h2><form method="dialog"><button value="q">Dama</button><button value="r">Torre</button><button value="b">Bispo</button><button value="n">Cavalo</button></form></dialog>
+    <dialog id="modal">
+        <div id="content"></div>
+        <button id="close">Fechar</button>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+    <script type="module" src="learn.mjs"></script>
+</body>
+</html>
