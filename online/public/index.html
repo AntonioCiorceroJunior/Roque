@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roque Online · Xadrez com amigos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%233b2a21%27%2F%3E%3Cpath%20d%3D%27M18%2014h6v6h5v-6h6v6h5v-6h6v13l-5%204v14l5%205v4H18v-4l5-5V31l-5-4V14z%27%20fill%3D%27%23dca76b%27%2F%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="/assets/chessground.base.css">
+  <link rel="stylesheet" href="/assets/chessground.cburnett.css">
+  <link rel="stylesheet" href="/public/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" id="brandLink" class="brand" aria-label="Roque Online — Início">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/>
+        <path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"/>
+        <path d="m15 5 1.425-1.425"/><path d="m17 8 1.53-1.53"/><path d="M9.713 12.185 7 18"/>
+      </svg>
+      <span>Roque <em>Online</em></span>
+    </a>
+
+    <div id="topbarUser" class="topbar-user" hidden>
+      <button type="button" id="openProfileBtn" class="user-chip" aria-label="Editar meu perfil">
+        <span id="topAvatar" class="avatar-circle sm"></span>
+        <span class="user-chip-meta">
+          <strong id="topName"></strong>
+          <small id="topRating"></small>
+        </span>
+      </button>
+      <button type="button" id="logoutBtn" class="btn ghost sm">Sair</button>
+    </div>
+  </header>
+
+  <main id="app" class="container">
+    <div id="globalToast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- VIEW 1: AUTENTICAÇÃO -->
+    <section id="viewAuth" class="view auth-view" hidden>
+      <div class="auth-hero">
+        <span class="pill-badge">Salas privadas · Sem anúncios</span>
+        <h1>Jogue xadrez com amigos pela internet</h1>
+        <p class="lead">
+          Crie sua conta em segundos, gere um link privado de convite e jogue do computador ou celular com validação oficial de lances.
+        </p>
+        <ul class="feature-list">
+          <li><strong>Fácil para iniciantes:</strong> escolha seu nível inicial e jogue sem pressão de pontos.</li>
+          <li><strong>Salas 100% privadas:</strong> só entra quem recebe o seu link exclusivo.</li>
+          <li><strong>Reconexão automática:</strong> caiu o sinal? Volte para a mesma posição na hora.</li>
+        </ul>
+      </div>
+
+      <div class="card auth-card">
+        <div id="authInviteBanner" class="callout info" hidden>
+          <strong>Convite de partida detectado!</strong>
+          <span>Entre ou crie sua conta para aceitar o convite e abrir o tabuleiro.</span>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Modo de acesso">
+          <button type="button" id="tabLogin" class="tab active" role="tab" aria-selected="true">Entrar</button>
+          <button type="button" id="tabRegister" class="tab" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+
+        <form id="authForm" class="stack" novalidate>
+          <div class="field">
+            <label for="authUsername">Nome de usuário</label>
+            <input id="authUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" placeholder="ex.: ana.silva" required>
+            <small id="authUsernameHint" class="hint" hidden>3 a 24 caracteres: letras sem acento, números, ponto, traço ou _.</small>
+          </div>
+
+          <div class="field">
+            <label for="authPassword">Senha</label>
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres" required>
+          </div>
+
+          <p id="authError" class="form-error" role="alert" hidden></p>
+
+          <button type="submit" id="authSubmitBtn" class="btn primary full">Entrar</button>
+        </form>
+
+        <div id="oauthDivider" class="divider" hidden><span>ou</span></div>
+        <a id="googleLoginBtn" class="btn google full" href="/auth/google" hidden>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          </svg>
+          <span>Continuar com Google</span>
+        </a>
+        <p id="oauthDisabledNote" class="hint center" hidden>Login com Google não configurado neste servidor local.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CRIAÇÃO DE PERFIL (PRIMEIRO ACESSO) -->
+    <section id="viewProfile" class="view narrow-view" hidden>
+      <div class="card">
+        <span class="pill-badge">Passo único · Perfil</span>
+        <h1>Configure seu perfil de jogador</h1>
+        <p class="muted">Essas informações aparecem apenas para quem jogar com você em uma sala privada.</p>
+
+        <div id="onboardingInviteNote" class="callout info" hidden>
+          Assim que salvar seu perfil, você será levado direto para a partida do convite.
+        </div>
+
+        <form id="onboardingForm" class="stack" novalidate>
+          <div class="avatar-editor">
+            <div id="onbAvatarPreview" class="avatar-circle lg"></div>
+            <div class="avatar-actions">
+              <label class="btn secondary sm file-btn">
+                Escolher foto
+                <input id="onbAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              </label>
+              <button type="button" id="onbAvatarRemove" class="btn ghost sm" hidden>Remover</button>
+              <small class="hint">Opcional · JPG, PNG ou WebP (comprimida automaticamente, sem SVG).</small>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="onbDisplayName">Nome no tabuleiro</label>
+            <input id="onbDisplayName" type="text" minlength="2" maxlength="40" placeholder="Como seus amigos vão ver você" required>
+          </div>
+
+          <div class="field">
+            <label for="onbCountrySearch">País / Nacionalidade</label>
+            <input id="onbCountrySearch" type="search" placeholder="Filtrar país (ex.: Brasil, Portugal...)" aria-label="Filtrar país">
+            <select id="onbCountry" aria-label="Selecionar país" required></select>
+          </div>
+
+          <div class="field rating-box">
+            <div class="field-head">
+              <label for="onbRating">Rating inicial (200 a 2500)</label>
+              <span class="pill-provisional">Provisório · sem pontuação por ora</span>
+            </div>
+            <p class="hint">Escolha o nível que melhor descreve sua experiência. <strong>Só pode ser definido agora ao criar o perfil.</strong></p>
+            <div class="preset-row" role="group" aria-label="Sugestões de rating inicial">
+              <button type="button" class="chip" data-rating="400">Iniciante · 400</button>
+              <button type="button" class="chip" data-rating="800">Casual · 800</button>
+              <button type="button" class="chip" data-rating="1200">Intermediário · 1200</button>
+              <button type="button" class="chip" data-rating="1600">Clube · 1600</button>
+              <button type="button" class="chip" data-rating="2000">Avançado · 2000</button>
+            </div>
+            <div class="rating-inputs">
+              <input id="onbRatingRange" type="range" min="200" max="2500" step="50" value="800" aria-label="Ajustar rating inicial">
+              <input id="onbRating" type="number" min="200" max="2500" step="1" value="800" required>
+            </div>
+          </div>
+
+          <p id="onbError" class="form-error" role="alert" hidden></p>
+          <button type="submit" id="onbSubmitBtn" class="btn primary full">Salvar perfil e começar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: LOBBY -->
+    <section id="viewLobby" class="view lobby-view" hidden>
+      <div class="lobby-grid">
+        <div class="card create-room-card">
+          <span class="pill-badge">Nova partida privada</span>
+          <h1>Jogar com um amigo</h1>
+          <p class="muted">Crie uma sala privada e envie o link por WhatsApp, e-mail ou chat. Só quem tiver o link pode entrar.</p>
+
+          <form id="createRoomForm" class="stack">
+            <div class="field">
+              <label>Sua cor</label>
+              <div class="segmented" role="radiogroup" aria-label="Escolher sua cor">
+                <label class="seg-option"><input type="radio" name="color" value="w"><span>♔ Brancas</span></label>
+                <label class="seg-option"><input type="radio" name="color" value="random" checked><span>🎲 Aleatório</span></label>
+                <label class="seg-option"><input type="radio" name="color" value="b"><span>♚ Pretas</span></label>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="roomTime">Tempo por jogador</label>
+                <select id="roomTime">
+                  <option value="0">Sem relógio</option>
+                  <option value="180">3 minutos (Blitz)</option>
+                  <option value="300">5 minutos (Blitz)</option>
+                  <option value="600" selected>10 minutos (Rápida)</option>
+                  <option value="900">15 minutos (Rápida)</option>
+                  <option value="1800">30 minutos (Clássica)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="roomInc">Acréscimo por lance</label>
+                <select id="roomInc">
+                  <option value="0" selected>Sem acréscimo</option>
+                  <option value="2">+2 segundos</option>
+                  <option value="3">+3 segundos</option>
+                  <option value="5">+5 segundos</option>
+                  <option value="10">+10 segundos</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="createRoomBtn" class="btn primary full">Criar sala e gerar link de convite</button>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h2>Entrar com link de convite</h2>
+            <p class="muted">Recebeu um convite de um amigo? Cole o link ou o código abaixo.</p>
+            <form id="joinByLinkForm" class="inline-form">
+              <input id="joinLinkInput" type="text" placeholder="Cole o link da sala aqui..." aria-label="Link ou código da sala" required>
+              <button type="submit" class="btn secondary">Abrir sala</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Suas partidas</h2>
+              <button type="button" id="refreshRoomsBtn" class="btn ghost sm">Atualizar</button>
+            </div>
+            <div id="myRoomsList" class="rooms-list">
+              <p class="muted">Nenhuma partida ainda. Crie uma sala privada para começar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SALA DE PARTIDA -->
+    <section id="viewRoom" class="view room-view" hidden>
+      <!-- Prévia de convite antes de clicar em entrar -->
+      <div id="invitePreviewCard" class="card narrow-card" hidden>
+        <span class="pill-badge">Convite privado</span>
+        <h1>Você foi convidado para jogar xadrez</h1>
+        <div id="inviteHostSummary" class="invite-host"></div>
+        <p id="inviteMatchMeta" class="muted"></p>
+        <div class="btn-row">
+          <button type="button" id="acceptInviteBtn" class="btn primary">Aceitar convite e jogar</button>
+          <button type="button" id="cancelInviteBtn" class="btn ghost">Voltar ao início</button>
+        </div>
+      </div>
+
+      <!-- Tabuleiro + painel lateral -->
+      <div id="roomArena" class="room-layout" hidden>
+        <div class="board-column">
+          <div class="room-toolbar">
+            <button type="button" id="backToLobbyBtn" class="btn ghost sm">← Minhas salas</button>
+            <div class="toolbar-right">
+              <span id="connStatus" class="conn-pill">● Conectado</span>
+              <button type="button" id="flipBoardBtn" class="btn ghost sm" title="Girar tabuleiro">⇅ Girar</button>
+              <button type="button" id="soundToggleBtn" class="btn ghost sm" title="Ativar ou silenciar sons">🔊 Som</button>
+            </div>
+          </div>
+
+          <div id="waitingInviteBox" class="callout invite-box" hidden>
+            <div>
+              <strong>Aguardando seu amigo entrar</strong>
+              <p class="muted">Compartilhe este link privado. Assim que seu amigo entrar, a partida começa na hora.</p>
+            </div>
+            <div class="invite-link-row">
+              <input id="inviteUrlField" type="text" readonly aria-label="Link de convite da sala">
+              <button type="button" id="copyInviteBtn" class="btn primary sm">Copiar link</button>
+              <button type="button" id="shareInviteBtn" class="btn secondary sm" hidden>Compartilhar</button>
+            </div>
+          </div>
+
+          <div class="player-bar" id="topPlayerBar">
+            <div class="player-info">
+              <div id="topPlayerAvatar" class="avatar-circle sm"></div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="topPlayerFlag" class="flag"></span>
+                  <strong id="topPlayerName">Aguardando amigo...</strong>
+                  <span id="topOnlineDot" class="online-dot" hidden></span>
+                </div>
+                <small id="topPlayerRating" class="muted"></small>
+              </div>
+            </div>
+            <div id="topClock" class="clock" hidden>--:--</div>
+          </div>
+
+          <div class="board-shell">
+            <div id="chessboard" class="chessboard" aria-label="Tabuleiro de xadrez"></div>
+          </div>
+
+          <div class="player-bar" id="bottomPlayerBar">
+            <div class="player-info">
+              <div id="bottomPlayerAvatar" class="avatar-circle sm"></div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="bottomPlayerFlag" class="flag"></span>
+                  <strong id="bottomPlayerName">Você</strong>
+                  <span id="bottomOnlineDot" class="online-dot" hidden></span>
+                </div>
+                <small id="bottomPlayerRating" class="muted"></small>
+              </div>
+            </div>
+            <div id="bottomClock" class="clock" hidden>--:--</div>
+          </div>
+        </div>
+
+        <aside class="room-sidebar card">
+          <div id="matchStatusBox" class="status-box">
+            <h2 id="matchStatusTitle">Carregando sala...</h2>
+            <p id="matchStatusSub" class="muted"></p>
+            <div id="matchMaterialBox" class="material-summary" title="Contagem de peças restantes no tabuleiro (Peão 1, Cavalo/Bispo 3, Torre 5, Dama 9)" hidden>
+              <div class="material-summary-row">
+                <span class="material-label">Material</span>
+                <strong id="matchMaterialBadge" class="material-badge"></strong>
+              </div>
+              <small id="matchMaterialDetail" class="material-detail"></small>
+            </div>
+          </div>
+
+          <div id="drawOfferBanner" class="callout warn" hidden>
+            <strong>Seu adversário ofereceu empate.</strong>
+            <div class="btn-row">
+              <button type="button" id="acceptDrawBtn" class="btn primary sm">Aceitar empate</button>
+              <button type="button" id="declineDrawBtn" class="btn ghost sm">Recusar</button>
+            </div>
+          </div>
+
+          <div id="rematchBanner" class="callout info" hidden>
+            <strong id="rematchBannerText">Seu adversário pediu revanche!</strong>
+            <button type="button" id="acceptRematchBtn" class="btn primary sm">Aceitar revanche (trocar cores)</button>
+          </div>
+
+          <div class="moves-section">
+            <div class="moves-head">
+              <h3>Lances</h3>
+              <small id="matchMetaLabel" class="muted"></small>
+            </div>
+            <div id="movesList" class="moves-list" aria-label="Histórico de lances"></div>
+          </div>
+
+          <div id="activeControls" class="action-panel" hidden>
+            <button type="button" id="offerDrawBtn" class="btn secondary">Oferecer empate</button>
+            <button type="button" id="resignBtn" class="btn danger">Desistir</button>
+          </div>
+
+          <div id="resignConfirmBox" class="callout danger-box" hidden>
+            <strong>Tem certeza que deseja desistir desta partida?</strong>
+            <div class="btn-row">
+              <button type="button" id="confirmResignBtn" class="btn danger sm">Sim, desistir</button>
+              <button type="button" id="cancelResignBtn" class="btn ghost sm">Cancelar</button>
+            </div>
+          </div>
+
+          <div id="finishedControls" class="action-panel" hidden>
+            <button type="button" id="rematchBtn" class="btn primary">Pedir revanche</button>
+            <button type="button" id="newRoomAfterBtn" class="btn secondary">Nova sala</button>
+          </div>
+
+          <p class="privacy-footnote">
+            Rating exibido é provisório e não sofre alteração ao fim das partidas por enquanto.
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE PROMOÇÃO DE PEÃO -->
+  <dialog id="promoteDialog" class="dialog">
+    <h2>Promover peão para:</h2>
+    <div class="promo-grid">
+      <button type="button" class="btn secondary" data-promo="q">♕ Dama</button>
+      <button type="button" class="btn secondary" data-promo="r">♖ Torre</button>
+      <button type="button" class="btn secondary" data-promo="b">♗ Bispo</button>
+      <button type="button" class="btn secondary" data-promo="n">♘ Cavalo</button>
+    </div>
+    <button type="button" id="promoCancelBtn" class="btn ghost full">Cancelar</button>
+  </dialog>
+
+  <!-- MODAL DE EDIÇÃO DE PERFIL -->
+  <dialog id="profileModal" class="dialog dialog-wide">
+    <div class="dialog-head">
+      <h2>Meu perfil</h2>
+      <button type="button" id="closeProfileModalBtn" class="btn ghost sm" aria-label="Fechar">✕</button>
+    </div>
+    <form id="editProfileForm" class="stack" novalidate>
+      <div class="avatar-editor">
+        <div id="editAvatarPreview" class="avatar-circle lg"></div>
+        <div class="avatar-actions">
+          <label class="btn secondary sm file-btn">
+            Trocar foto
+            <input id="editAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </label>
+          <button type="button" id="editAvatarRemove" class="btn ghost sm" hidden>Remover</button>
+          <small class="hint">JPG, PNG ou WebP · comprimida automaticamente (sem SVG).</small>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="editDisplayName">Nome no tabuleiro</label>
+        <input id="editDisplayName" type="text" minlength="2" maxlength="40" required>
+      </div>
+
+      <div class="field">
+        <label for="editCountrySearch">País / Nacionalidade</label>
+        <input id="editCountrySearch" type="search" placeholder="Filtrar país..." aria-label="Filtrar país">
+        <select id="editCountry" aria-label="Selecionar país" required></select>
+      </div>
+
+      <div class="locked-rating-box">
+        <div>
+          <strong>Rating inicial: <span id="editLockedRating"></span></strong>
+          <small class="muted">Provisório · bloqueado após a criação do perfil (sem pontuação por ora).</small>
+        </div>
+      </div>
+
+      <p id="editProfileError" class="form-error" role="alert" hidden></p>
+
+      <div class="btn-row">
+        <button type="submit" id="saveProfileBtn" class="btn primary">Salvar alterações</button>
+        <button type="button" id="cancelProfileModalBtn" class="btn ghost">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/public/app.mjs"></script>
+</body>
+</html>

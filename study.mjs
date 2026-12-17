@@ -5,6 +5,168 @@ import extra from './extra.json' with { type: 'json' };
 export const ALL_LESSONS = lessons.concat(extra);
 export const MODULE_NAMES = ['Primeiros passos', 'Tática essencial', 'Defesa', 'Finais', 'De pretas'];
 
+export const ACADEMY_TRACKS = [
+  {
+    id: 'fundamentos',
+    title: 'Trilha 1 · Fundamentos',
+    level: 'Iniciante',
+    summary: 'Centro, movimento das peças, roque e como defender o rei.',
+    lessonIndexes: [0, 1, 2, 3, 8, 9, 10, 11]
+  },
+  {
+    id: 'ataque',
+    title: 'Trilha 2 · Tática e Pretas',
+    level: 'Essencial',
+    summary: 'Garfos, mates básicos e respostas seguras jogando de pretas.',
+    lessonIndexes: [4, 5, 6, 7, 16, 17, 18, 19]
+  },
+  {
+    id: 'finais',
+    title: 'Trilha 3 · Finais',
+    level: 'Conversão',
+    summary: 'Rei ativo, corrida de peões, promoção e mate com torre.',
+    lessonIndexes: [12, 13, 14, 15]
+  }
+];
+
+export function trackForLesson(index) {
+  return ACADEMY_TRACKS.find(t => t.lessonIndexes.includes(index)) || ACADEMY_TRACKS[0];
+}
+
+const PIECE_PT = {
+  p: ['o', 'peão'],
+  n: ['o', 'cavalo'],
+  b: ['o', 'bispo'],
+  r: ['a', 'torre'],
+  q: ['a', 'dama'],
+  k: ['o', 'rei']
+};
+
+export function describeEvalForBeginner(cp, playerSide = 'w') {
+  if (!Number.isFinite(cp)) return '';
+  if (Math.abs(cp) > 9000) {
+    const winner = cp > 0 ? 'brancas' : 'pretas';
+    const yours = (cp > 0 && playerSide === 'w') || (cp < 0 && playerSide === 'b');
+    return yours ? `Xeque-mate forçado a seu favor (${winner}).` : `Sequência de xeque-mate para as ${winner}.`;
+  }
+  const abs = Math.abs(cp);
+  if (abs < 45) return 'Posição equilibrada para os dois lados.';
+  const leader = cp > 0 ? 'brancas' : 'pretas';
+  const yours = (cp > 0 && playerSide === 'w') || (cp < 0 && playerSide === 'b');
+  const who = yours ? `você (${leader})` : `as ${leader}`;
+  if (abs < 140) return `Leve vantagem para ${who}.`;
+  if (abs < 320) return `Vantagem clara para ${who}.`;
+  return `Vantagem decisiva para ${who}.`;
+}
+
+export function explainMoveForBeginner({ move, result, currScore, bestAlt, reply, isPlayerMove, playerSide = 'w' }) {
+  if (!move) {
+    return {
+      headline: 'Posição inicial da partida',
+      body: 'Use as setas ← e → ou clique em Maior erro para revisar os momentos que mais influenciaram o resultado.',
+      evalNote: 'Posição equilibrada para os dois lados.'
+    };
+  }
+  const [art, pieceName] = PIECE_PT[move.piece] || ['a', 'peça'];
+  const actor = isPlayerMove ? `Você jogou ${art} ${pieceName}` : `O adversário jogou ${art} ${pieceName}`;
+  const evalNote = describeEvalForBeginner(currScore, playerSide);
+
+  if (!result) {
+    return {
+      headline: 'Analisando o lance',
+      body: `${actor} de ${move.from} para ${move.to}. Aguarde o Stockfish terminar a leitura da posição.`,
+      evalNote
+    };
+  }
+
+  const label = result.label;
+  let altNote = '';
+  if (bestAlt && bestAlt.lan !== move.lan) {
+    const [aArt, aPiece] = PIECE_PT[bestAlt.piece] || ['a', 'peça'];
+    if (bestAlt.san.endsWith('#')) {
+      altNote = `Em vez disso, ${bestAlt.san} (${aPiece} de ${bestAlt.from} para ${bestAlt.to}) dava xeque-mate imediato.`;
+    } else if (bestAlt.san.startsWith('O-O')) {
+      altNote = `O roque (${bestAlt.san}) era mais seguro para proteger o rei e ativar a torre.`;
+    } else if (bestAlt.captured) {
+      const [cArt, cPiece] = PIECE_PT[bestAlt.captured] || ['a', 'peça'];
+      altNote = `A sugestão ${bestAlt.san} (${aPiece} de ${bestAlt.from} para ${bestAlt.to}) capturava ${cArt} ${cPiece} e mantinha o controle.`;
+    } else if (bestAlt.san.endsWith('+')) {
+      altNote = `A alternativa ${bestAlt.san} (${aPiece} de ${bestAlt.from} para ${bestAlt.to}) criava um xeque forte para ganhar tempo.`;
+    } else {
+      altNote = `A sugestão ${bestAlt.san} levava ${aArt} ${aPiece} de ${bestAlt.from} para ${bestAlt.to}, deixando sua posição mais firme.`;
+    }
+  }
+
+  if (move.san.endsWith('#')) {
+    return {
+      headline: 'Fim de jogo com xeque-mate',
+      body: `${actor} em ${move.to} e fechou todas as saídas do rei.`,
+      evalNote
+    };
+  }
+
+  if (label === 'Lance de livro') {
+    return {
+      headline: 'Lance clássico de abertura',
+      body: `${actor} para ${move.to}, seguindo uma ideia conhecida de abertura para disputar espaço e desenvolver peças.`,
+      evalNote
+    };
+  }
+
+  if (label === 'Genial' || label === 'Grande lance' || label === 'Melhor lance') {
+    const bonus = move.san.startsWith('O-O')
+      ? 'O roque protegeu o rei e conectou as torres.'
+      : move.captured
+        ? 'A captura trouxe ganho real para sua posição.'
+        : 'Foi a escolha mais precisa que o motor encontrou aqui.';
+    return {
+      headline: label === 'Genial' ? 'Sacrifício brilhante' : label === 'Grande lance' ? 'Lance decisivo' : 'Escolha de primeira linha',
+      body: `${actor} para ${move.to}. ${bonus}`,
+      evalNote
+    };
+  }
+
+  if (label === 'Excelente' || label === 'Bom') {
+    return {
+      headline: 'Lance sólido e seguro',
+      body: `${actor} para ${move.to}, mantendo a posição sob controle sem abrir grandes fraquezas.`,
+      evalNote
+    };
+  }
+
+  if (label === 'Chance perdida') {
+    return {
+      headline: 'Oportunidade deixada passar',
+      body: `${actor} para ${move.to}, mas havia uma jogada bem mais forte disponível. ${altNote || 'Antes de mover, confira sempre xeques e capturas forçadas.'}`,
+      evalNote
+    };
+  }
+
+  // Imprecisão, Erro, Erro grave
+  let danger = '';
+  if (reply) {
+    if (reply.san.endsWith('#')) {
+      danger = `Isso permitiu xeque-mate imediato com ${reply.san}.`;
+    } else if (reply.captured) {
+      const [rArt, rPiece] = PIECE_PT[reply.captured] || ['a', 'peça'];
+      danger = `Depois disso, o adversário consegue capturar ${rArt} ${rPiece} com ${reply.san}.`;
+    } else if (reply.san.endsWith('+')) {
+      danger = `Isso abriu espaço para um xeque incômodo (${reply.san}).`;
+    }
+  }
+  const intro = label === 'Erro grave'
+    ? `${actor} para ${move.to}, mas o lance custou caro na posição.`
+    : label === 'Erro'
+      ? `${actor} para ${move.to}, perdendo parte importante da vantagem ou segurança.`
+      : `${actor} para ${move.to}, um lance um pouco passivo nesta posição.`;
+
+  return {
+    headline: label === 'Erro grave' ? 'Momento crítico para revisar' : label === 'Erro' ? 'Ponto de atenção' : 'Pequeno ajuste possível',
+    body: [intro, danger, altNote].filter(Boolean).join(' '),
+    evalNote
+  };
+}
+
 const STORAGE_KEY = 'studyPlan';
 
 const THEME_TIPS = {

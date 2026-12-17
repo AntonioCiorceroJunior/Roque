@@ -1,0 +1,1543 @@
+/* Roque — Tema padrão Café (cinza-claro quente + marrom café/bronze/caramelo)
+ * Aplicado por padrão quando html não possui data-ui-theme="dark".
+ * Preserva tabuleiro, peças, marcações de lance/xeque/rei e cores semânticas de avaliação.
+ */
+
+/* Controle compacto de alternância Café / Escuro (visível em ambos os modos) */
+.nav-utils {
+  row-gap: 5px;
+}
+
+header .nav-utils #uiThemeToggle {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  gap: 6px;
+  min-width: 0;
+  border-radius: 9px;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+header .nav-utils #uiThemeToggle span {
+  margin-left: 0;
+  color: inherit;
+}
+
+header .nav-utils #uiThemeToggle .ui-theme-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+header .nav-utils #uiThemeToggle svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+header .nav-utils #uiThemeToggle .word {
+  font: 800 11.5px "Nunito Sans", sans-serif;
+  letter-spacing: 0.1px;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+header .nav-utils #uiThemeToggle .ui-theme-track {
+  width: 26px;
+  height: 14px;
+  border-radius: 999px;
+  padding: 2px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background-color 0.2s;
+}
+
+header .nav-utils #uiThemeToggle .ui-theme-thumb {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e6ece7;
+  transform: translateX(0);
+  transition: transform 0.2s ease, background-color 0.2s;
+}
+
+header .nav-utils #uiThemeToggle[aria-pressed="true"] .ui-theme-thumb {
+  transform: translateX(12px);
+}
+
+@media (max-width: 1150px) {
+  header .nav-utils #uiThemeToggle {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+
+  header .nav-utils #uiThemeToggle .word {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 860px) {
+  header .nav-utils #uiThemeToggle {
+    justify-content: center;
+    padding: 8px;
+  }
+
+  header .nav-utils #uiThemeToggle .word,
+  header .nav-utils #uiThemeToggle .ui-theme-track {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   TEMA CAFÉ (PADRÃO)
+   ========================================================================== */
+
+html:not([data-ui-theme="dark"]) {
+  /* Paleta Café */
+  --cafe-bg: #e7e3dc;
+  --cafe-bg-top: #f1ede6;
+  --cafe-bg-deep: #dcd6cc;
+  --cafe-pearl: #f4f1ec;
+  --cafe-pearl-hi: #faf8f4;
+  --cafe-pearl-2: #ebe6de;
+  --cafe-pearl-3: #e0d9ce;
+  --cafe-rail-top: #402f26;
+  --cafe-rail: #372820;
+  --cafe-rail-deep: #2e2019;
+  --cafe-espresso: #2c201a;
+  --cafe-espresso-2: #3b2b23;
+
+  --cafe-ink: #231a15;
+  --cafe-ink-2: #44362d;
+  --cafe-muted: #66554a;
+  --cafe-border: rgba(58, 42, 34, 0.14);
+  --cafe-border-strong: rgba(58, 42, 34, 0.25);
+
+  --cafe-brown: #6f472e;
+  --cafe-brown-hi: #7f5336;
+  --cafe-brown-hover: #5e3b25;
+  --cafe-brown-shadow: #472c1b;
+  --cafe-on-brown: #fdf9f3;
+  --cafe-bronze: #8e5a31;
+  --cafe-bronze-ink: #6e4423;
+  --cafe-caramel: #c88d55;
+  --cafe-caramel-soft: rgba(200, 141, 85, 0.16);
+  --cafe-caramel-border: rgba(148, 99, 58, 0.34);
+  --cafe-rail-text: #f3ece4;
+  --cafe-rail-muted: #cbbba9;
+  --cafe-rail-accent: #e6b57e;
+
+  /* Remapeamento coerente das variáveis globais (inclui novos pontos de módulos) */
+  --bg: var(--cafe-bg);
+  --text: var(--cafe-ink);
+  --brand: var(--cafe-caramel);
+  --gold: var(--cafe-bronze);
+  --bg-color: var(--cafe-bg);
+  --header-bg: var(--cafe-rail);
+  --text-color: var(--cafe-ink);
+  --aside-bg: var(--cafe-pearl);
+  --button-bg: var(--cafe-brown);
+  --button-text: var(--cafe-on-brown);
+
+  --v31-bg: var(--cafe-bg);
+  --v31-rail: var(--cafe-rail);
+  --v31-surface: var(--cafe-pearl);
+  --v31-surface-2: var(--cafe-pearl-2);
+  --v31-surface-3: var(--cafe-pearl-3);
+  --v31-border: var(--cafe-border);
+  --v31-border-strong: var(--cafe-border-strong);
+  --v31-text: var(--cafe-ink);
+  --v31-muted: var(--cafe-muted);
+  --v31-accent: var(--cafe-bronze-ink);
+  --v31-accent-dark: var(--cafe-on-brown);
+  --v31-teal: var(--cafe-bronze);
+  --v31-gold: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) body {
+  background: radial-gradient(circle at 26% 10%, var(--cafe-bg-top) 0%, var(--cafe-bg) 56%, var(--cafe-bg-deep) 100%);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) :focus-visible {
+  outline: 2px solid var(--cafe-bronze);
+  outline-offset: 2px;
+}
+
+html:not([data-ui-theme="dark"]) button,
+html:not([data-ui-theme="dark"]) select {
+  background: var(--cafe-pearl-2);
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) button:not(:disabled):hover {
+  background: var(--cafe-pearl-3);
+}
+
+html:not([data-ui-theme="dark"]) select option {
+  background: var(--cafe-pearl-hi);
+  color: var(--cafe-ink);
+}
+
+/* ---------- Barra lateral (Marrom Café) ---------- */
+
+html:not([data-ui-theme="dark"]) body > header {
+  background: linear-gradient(180deg, var(--cafe-rail-top) 0%, var(--cafe-rail) 55%, var(--cafe-rail-deep) 100%);
+  border-right: 1px solid rgba(42, 28, 20, 0.26);
+  box-shadow: 2px 0 14px rgba(42, 28, 20, 0.14);
+  color: var(--cafe-rail-text);
+}
+
+html:not([data-ui-theme="dark"]) header strong .word {
+  color: #faf4ec;
+}
+
+html:not([data-ui-theme="dark"]) header strong svg {
+  color: var(--cafe-rail-accent);
+}
+
+html:not([data-ui-theme="dark"]) header nav button {
+  background: transparent;
+  border: 0;
+  color: #eee5da;
+}
+
+html:not([data-ui-theme="dark"]) header nav button:hover,
+html:not([data-ui-theme="dark"]) header nav #friends:hover {
+  background: rgba(230, 181, 126, 0.15);
+  color: #fff8f0;
+}
+
+html:not([data-ui-theme="dark"]) header nav #play {
+  background: rgba(230, 181, 126, 0.22);
+  border: 1px solid rgba(230, 181, 126, 0.44);
+  color: #fde6c8;
+}
+
+html:not([data-ui-theme="dark"]) header nav #play:hover {
+  background: rgba(230, 181, 126, 0.3);
+  color: #fff5e8;
+}
+
+html:not([data-ui-theme="dark"]) header nav #friends {
+  background: transparent;
+  color: #eee5da;
+}
+
+html:not([data-ui-theme="dark"]) header nav #online svg {
+  color: #dfb27e;
+}
+
+html:not([data-ui-theme="dark"]) header nav #online:hover {
+  background: rgba(230, 181, 126, 0.16);
+  color: #fff6ea;
+}
+
+html:not([data-ui-theme="dark"]) header nav #teachers,
+html:not([data-ui-theme="dark"]) header nav #stats {
+  border-top: 1px solid rgba(250, 240, 228, 0.12);
+}
+
+html:not([data-ui-theme="dark"]) header nav #teachers svg {
+  color: #e9c28b;
+}
+
+html:not([data-ui-theme="dark"]) #planBadge {
+  background: rgba(230, 181, 126, 0.2);
+  color: #fae0be;
+}
+
+html:not([data-ui-theme="dark"]) #planBadge.done {
+  background: rgba(230, 181, 126, 0.34);
+  color: #fff3e2;
+}
+
+html:not([data-ui-theme="dark"]) #live {
+  color: var(--cafe-rail-muted);
+}
+
+html:not([data-ui-theme="dark"]) .nav-utils button {
+  background: rgba(255, 248, 240, 0.08);
+  border: 1px solid rgba(250, 240, 228, 0.16);
+  color: #f3eae0;
+}
+
+html:not([data-ui-theme="dark"]) .nav-utils button:hover {
+  background: rgba(230, 181, 126, 0.22);
+  border-color: rgba(230, 181, 126, 0.42);
+  color: #fff8f0;
+}
+
+html:not([data-ui-theme="dark"]) header .nav-utils #uiThemeToggle {
+  background: rgba(230, 181, 126, 0.18);
+  border-color: rgba(230, 181, 126, 0.38);
+  color: #fce8ce;
+}
+
+html:not([data-ui-theme="dark"]) header .nav-utils #uiThemeToggle:hover {
+  background: rgba(230, 181, 126, 0.28);
+  border-color: rgba(230, 181, 126, 0.56);
+  color: #fff8f0;
+}
+
+html:not([data-ui-theme="dark"]) header .nav-utils #uiThemeToggle .ui-theme-track {
+  background: rgba(230, 181, 126, 0.42);
+}
+
+html:not([data-ui-theme="dark"]) header .nav-utils #uiThemeToggle .ui-theme-thumb {
+  background: #fff6ea;
+}
+
+/* ---------- Palco central, barras de jogadores e painel da partida ---------- */
+
+html:not([data-ui-theme="dark"]) #board {
+  box-shadow: 0 12px 30px rgba(45, 31, 22, 0.18), 0 0 0 1px rgba(58, 42, 34, 0.16);
+}
+
+html:not([data-ui-theme="dark"]) .player {
+  background: var(--cafe-pearl);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+  box-shadow: 0 2px 8px rgba(45, 31, 22, 0.06);
+}
+
+html:not([data-ui-theme="dark"]) .player[data-turn="true"] {
+  border-color: rgba(142, 90, 49, 0.55);
+  box-shadow: 0 0 0 1px rgba(142, 90, 49, 0.2), 0 3px 10px rgba(45, 31, 22, 0.08);
+}
+
+html:not([data-ui-theme="dark"]) .player::before {
+  border-color: #8b796b;
+}
+
+html:not([data-ui-theme="dark"]) .player[data-turn="true"]::before {
+  box-shadow: 0 0 0 2px var(--cafe-pearl), 0 0 0 4px var(--cafe-bronze);
+}
+
+html:not([data-ui-theme="dark"]) .player #top,
+html:not([data-ui-theme="dark"]) .player #bottom {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .player small {
+  color: #5b4a3f;
+}
+
+html:not([data-ui-theme="dark"]) .player #top + span,
+html:not([data-ui-theme="dark"]) .player #bottom + span {
+  background: var(--cafe-espresso);
+  color: #f7dfc0;
+  border: 1px solid rgba(58, 42, 34, 0.24);
+}
+
+html:not([data-ui-theme="dark"]) main aside {
+  background: var(--cafe-pearl);
+  border: 1px solid var(--cafe-border);
+  box-shadow: 0 12px 28px rgba(45, 31, 22, 0.09);
+}
+
+html:not([data-ui-theme="dark"]) .aside-head h2 {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .chip-btn {
+  background: rgba(142, 90, 49, 0.12);
+  border: 1px solid rgba(142, 90, 49, 0.3);
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .chip-btn:hover {
+  background: rgba(142, 90, 49, 0.22);
+  filter: none;
+}
+
+html:not([data-ui-theme="dark"]) .bot-preview {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) .bot-avatar-btn {
+  background: transparent;
+  border: 0;
+}
+
+html:not([data-ui-theme="dark"]) .bot-preview .opponent {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) .bot-preview .opponent #bot {
+  background: transparent;
+  border: 0;
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .bot-preview #bio {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .bot-speech {
+  background: #efe8dd;
+  border: 1px solid rgba(142, 90, 49, 0.24);
+  border-left: 3px solid var(--cafe-bronze);
+  color: #362921;
+}
+
+html:not([data-ui-theme="dark"]) .bot-speech-name {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) main aside .bot-speech-close {
+  background: transparent;
+  border: 0;
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) main aside .bot-speech-close:hover {
+  background: rgba(58, 42, 34, 0.1);
+  color: var(--cafe-ink);
+  filter: none;
+}
+
+html:not([data-ui-theme="dark"]) aside .controls select,
+html:not([data-ui-theme="dark"]) aside .controls button,
+html:not([data-ui-theme="dark"]) aside #coach {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) aside button:not(:disabled):hover {
+  filter: none;
+}
+
+html:not([data-ui-theme="dark"]) aside .controls button:not(:disabled):hover,
+html:not([data-ui-theme="dark"]) aside #coach:not(:disabled):hover {
+  background: var(--cafe-pearl-3);
+  border-color: var(--cafe-caramel-border);
+}
+
+html:not([data-ui-theme="dark"]) button.primary,
+html:not([data-ui-theme="dark"]) #review {
+  background: linear-gradient(180deg, var(--cafe-brown-hi) 0%, var(--cafe-brown) 100%);
+  color: var(--cafe-on-brown);
+  border: 0;
+  box-shadow: 0 3px 0 var(--cafe-brown-shadow);
+}
+
+html:not([data-ui-theme="dark"]) button.primary:not(:disabled):hover,
+html:not([data-ui-theme="dark"]) #review:not(:disabled):hover {
+  background: linear-gradient(180deg, #8b5b3c 0%, var(--cafe-brown-hi) 100%);
+  filter: none;
+}
+
+html:not([data-ui-theme="dark"]) .turn {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) #status {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) #opening {
+  color: #8a5528;
+}
+
+html:not([data-ui-theme="dark"]) #moves {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: #2b211b;
+}
+
+html:not([data-ui-theme="dark"]) #moves:not(:empty) {
+  color: #2b211b;
+}
+
+html:not([data-ui-theme="dark"]) #moves:empty::before {
+  color: #b7a89a;
+}
+
+html:not([data-ui-theme="dark"]) #moves:empty::after {
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) #message {
+  background: rgba(168, 114, 65, 0.12);
+  border-left: 3px solid var(--cafe-bronze);
+  color: #35271f;
+}
+
+html:not([data-ui-theme="dark"]) main aside #dailyStrip {
+  background: linear-gradient(135deg, #efe8dd 0%, #e7dfd3 100%);
+  border: 1px solid var(--cafe-caramel-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) main aside #dailyStrip:hover {
+  background: linear-gradient(135deg, #eae0d2 0%, #e1d6c6 100%);
+  border-color: var(--cafe-bronze);
+}
+
+html:not([data-ui-theme="dark"]) .daily-strip-top strong {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .daily-strip-top em {
+  color: #8a5528;
+}
+
+html:not([data-ui-theme="dark"]) .daily-strip-next {
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) #dailyStrip .daily-strip-bar,
+html:not([data-ui-theme="dark"]) .daily-strip-bar {
+  background: rgba(58, 42, 34, 0.14);
+  box-shadow: none;
+}
+
+html:not([data-ui-theme="dark"]) #dailyStrip .daily-strip-bar i,
+html:not([data-ui-theme="dark"]) .daily-strip-bar i {
+  background: linear-gradient(90deg, var(--cafe-bronze), var(--cafe-caramel));
+}
+
+/* ---------- Modais e diálogos compartilhados ---------- */
+
+html:not([data-ui-theme="dark"]) dialog {
+  background: #f3f0ea;
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border-strong);
+  box-shadow: 0 24px 60px rgba(38, 25, 18, 0.28);
+}
+
+html:not([data-ui-theme="dark"]) dialog::backdrop {
+  background: rgba(34, 24, 18, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+html:not([data-ui-theme="dark"]) dialog h2,
+html:not([data-ui-theme="dark"]) dialog h3 {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #close {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border-strong);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #close:hover {
+  background: var(--cafe-pearl-3);
+}
+
+html:not([data-ui-theme="dark"]) .eyebrow {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .muted-note,
+html:not([data-ui-theme="dark"]) .section-label {
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) #content:has(#network) p {
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) #promote form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------- Galeria de Bots ---------- */
+
+html:not([data-ui-theme="dark"]) .rating-pill {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) .rating-pill strong {
+  color: var(--cafe-brown);
+}
+
+html:not([data-ui-theme="dark"]) .rec-strip {
+  background: rgba(168, 114, 65, 0.1);
+  border: 1px solid rgba(142, 90, 49, 0.24);
+}
+
+html:not([data-ui-theme="dark"]) #content .rec-card,
+html:not([data-ui-theme="dark"]) #content .bot-card {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content .rec-card:hover,
+html:not([data-ui-theme="dark"]) #content .bot-card:hover {
+  background: #f1ebe2;
+  border-color: rgba(142, 90, 49, 0.46);
+}
+
+html:not([data-ui-theme="dark"]) #content .rec-card.active,
+html:not([data-ui-theme="dark"]) #content .bot-card.active {
+  background: var(--cafe-caramel-soft);
+  border-color: var(--cafe-bronze);
+  box-shadow: inset 0 0 0 1px rgba(142, 90, 49, 0.28);
+}
+
+html:not([data-ui-theme="dark"]) #botSearch {
+  background: var(--cafe-pearl-hi);
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) #botSearch::placeholder,
+html:not([data-ui-theme="dark"]) #mentorQuery::placeholder,
+html:not([data-ui-theme="dark"]) #query::placeholder,
+html:not([data-ui-theme="dark"]) .online-host-row input::placeholder {
+  color: #7c6b5f;
+}
+
+html:not([data-ui-theme="dark"]) #content .chip {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+  color: #3a2d25;
+}
+
+html:not([data-ui-theme="dark"]) #content .chip:hover {
+  background: var(--cafe-pearl-3);
+}
+
+html:not([data-ui-theme="dark"]) #content .chip.active {
+  background: var(--cafe-brown);
+  color: var(--cafe-on-brown);
+  border-color: transparent;
+}
+
+html:not([data-ui-theme="dark"]) .tag {
+  background: rgba(58, 42, 34, 0.08);
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) .tag.engine-maia {
+  background: rgba(142, 90, 49, 0.14);
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .tag.engine-stockfish {
+  background: rgba(196, 134, 66, 0.18);
+  color: #7a4818;
+}
+
+html:not([data-ui-theme="dark"]) .tag.tag-archetype {
+  background: rgba(111, 71, 46, 0.11);
+  color: #5b371e;
+}
+
+html:not([data-ui-theme="dark"]) .bot-flag.selected {
+  background: var(--cafe-brown);
+  color: var(--cafe-on-brown);
+}
+
+html:not([data-ui-theme="dark"]) .bot-flag.rec {
+  background: rgba(142, 90, 49, 0.17);
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .gallery-footer {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) .selected-title span,
+html:not([data-ui-theme="dark"]) .bot-elo,
+html:not([data-ui-theme="dark"]) .rec-body strong em {
+  color: #8a5528;
+}
+
+html:not([data-ui-theme="dark"]) .selected-title em,
+html:not([data-ui-theme="dark"]) .rec-tag {
+  color: var(--cafe-bronze-ink);
+}
+
+/* ---------- Professores com IA (Mentor) ---------- */
+
+html:not([data-ui-theme="dark"]) #modal[open]:has(#mentorApp) {
+  background: #f3f0ea;
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) #mentorApp {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-brand-copy h2,
+html:not([data-ui-theme="dark"]) .mentor-line-meta h3,
+html:not([data-ui-theme="dark"]) .mentor-v-title {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-kpi-item {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-kpi-item strong {
+  color: var(--cafe-brown);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-teacher-card {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-teacher-card:hover {
+  background: #f1ebe2;
+  border-color: rgba(142, 90, 49, 0.45);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-teacher-card.active {
+  background: var(--cafe-caramel-soft);
+  border-color: var(--cafe-bronze);
+  box-shadow: inset 0 0 0 1px rgba(142, 90, 49, 0.25);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-t-info em,
+html:not([data-ui-theme="dark"]) .mentor-banner-copy span {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-search-panel {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) #mentorQuery {
+  background: var(--cafe-pearl-hi);
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) #mentorQuery:focus {
+  border-color: var(--cafe-bronze);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-clear-btn {
+  background: rgba(58, 42, 34, 0.12);
+  color: var(--cafe-ink);
+  border: 0;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-color-toggle,
+html:not([data-ui-theme="dark"]) .mentor-session-color {
+  background: #e3dcd1;
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-color-toggle button,
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-session-color button {
+  background: transparent;
+  border: 0;
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-color-toggle button.active,
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-session-color button.active {
+  background: var(--cafe-brown);
+  color: var(--cafe-on-brown);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-topic-pill {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: #362921;
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-topic-pill.featured {
+  background: rgba(142, 90, 49, 0.14);
+  border-color: rgba(142, 90, 49, 0.34);
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-topic-pill:hover {
+  background: #f0e8dd;
+  border-color: rgba(142, 90, 49, 0.48);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-chip {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-chip.active {
+  background: var(--cafe-brown);
+  color: var(--cafe-on-brown);
+  border-color: transparent;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-intent {
+  background: rgba(168, 114, 65, 0.12);
+  border-left-color: var(--cafe-bronze);
+  color: #34261e;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-intent code,
+html:not([data-ui-theme="dark"]) .mentor-fb-sub code {
+  color: #784718;
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-variant-card {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-variant-card:hover {
+  background: #f1ebe2;
+  border-color: rgba(142, 90, 49, 0.48);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-variant-card.is-done {
+  background: rgba(168, 114, 65, 0.1);
+  border-color: rgba(142, 90, 49, 0.38);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-eco-badge {
+  background: rgba(142, 90, 49, 0.16);
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-diff-tag {
+  background: rgba(58, 42, 34, 0.08);
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-diff-tag.diff-essencial {
+  background: rgba(168, 114, 65, 0.16);
+  color: #72451e;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-prog-pill.done {
+  background: rgba(47, 133, 72, 0.15);
+  color: #1f5c31;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-prog-pill.wip {
+  background: rgba(54, 120, 181, 0.15);
+  color: #1c4d7a;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-v-moves {
+  background: var(--cafe-pearl-2);
+  color: #3a2d24;
+  border: 1px solid rgba(58, 42, 34, 0.08);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-v-foot em {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-board {
+  box-shadow: 0 10px 24px rgba(45, 31, 22, 0.18), 0 0 0 1px rgba(58, 42, 34, 0.16);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-progress-strip,
+html:not([data-ui-theme="dark"]) .mentor-teacher-banner {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-saved-badge.done {
+  color: #1f5c31;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-bar {
+  background: rgba(58, 42, 34, 0.14);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-bar span {
+  background: linear-gradient(90deg, var(--cafe-bronze), var(--cafe-caramel));
+}
+
+html:not([data-ui-theme="dark"]) .mentor-move-trail {
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-move-trail .trail-done {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-move-trail .trail-now {
+  color: var(--cafe-bronze-ink);
+  background: rgba(200, 141, 85, 0.24);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-move-trail .trail-todo {
+  color: #8f7e72;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-guide-box {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+  color: #362921;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-guide-box strong {
+  color: var(--cafe-bronze-ink);
+}
+
+/* Feedback semântico do Mentor preservado com contraste AA+ sobre cinza pérola */
+html:not([data-ui-theme="dark"]) .mentor-feedback {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  border-left: 4px solid var(--cafe-bronze);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-feedback.tone-success {
+  border-left-color: #2f8548;
+  background: rgba(47, 133, 72, 0.09);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-feedback.tone-hint {
+  border-left-color: #b77b32;
+  background: rgba(183, 123, 50, 0.11);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-feedback.tone-info {
+  border-left-color: #3678b5;
+  background: rgba(54, 120, 181, 0.09);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-feedback.tone-warn {
+  border-left-color: #c87b22;
+  background: rgba(200, 123, 34, 0.11);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-feedback.tone-danger {
+  border-left-color: #c83e3b;
+  background: rgba(200, 62, 59, 0.1);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-pill.neutral {
+  background: rgba(142, 90, 49, 0.15);
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-pill.success {
+  background: rgba(47, 133, 72, 0.16);
+  color: #1f5c31;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-pill.hint {
+  background: rgba(183, 123, 50, 0.18);
+  color: #7a4c14;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-pill.info {
+  background: rgba(54, 120, 181, 0.16);
+  color: #1c4d7a;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-pill.warn {
+  background: rgba(200, 123, 34, 0.18);
+  color: #7e470b;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-pill.danger {
+  background: rgba(200, 62, 59, 0.16);
+  color: #962220;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-fb-voice {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-threat-box {
+  background: #ede6db;
+  border: 1px solid rgba(58, 42, 34, 0.15);
+  color: #2f221b;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-fb-note {
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-fb-expected {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-eval-pending {
+  color: var(--cafe-bronze);
+}
+
+html:not([data-ui-theme="dark"]) .mentor-ai-box {
+  background: rgba(123, 77, 40, 0.09);
+  border: 1px solid rgba(123, 77, 40, 0.24);
+  color: #36281f;
+}
+
+html:not([data-ui-theme="dark"]) .mentor-ai-box strong {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-back-btn,
+html:not([data-ui-theme="dark"]) #content #mentorApp #mentorShowMore,
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-dev-tools button:not(.primary),
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-complete-tools button:not(.primary),
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-action-bar button:not(.primary) {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border-strong);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-back-btn:hover,
+html:not([data-ui-theme="dark"]) #content #mentorApp #mentorShowMore:hover,
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-dev-tools button:not(.primary):hover,
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-complete-tools button:not(.primary):hover,
+html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-action-bar button:not(.primary):hover {
+  background: var(--cafe-pearl-3);
+  border-color: var(--cafe-bronze);
+}
+
+/* ---------- Academia ---------- */
+
+html:not([data-ui-theme="dark"]) #modal:has(#academy) {
+  background-color: #f3f0ea;
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) #academy .caption {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .academy-progress {
+  background: rgba(58, 42, 34, 0.12);
+}
+
+html:not([data-ui-theme="dark"]) .academy-progress span {
+  background: linear-gradient(90deg, var(--cafe-bronze), var(--cafe-caramel));
+}
+
+html:not([data-ui-theme="dark"]) #content .track-pill {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content .track-pill:hover {
+  background: #f1ebe2;
+  border-color: rgba(142, 90, 49, 0.45);
+}
+
+html:not([data-ui-theme="dark"]) #content .track-pill.active {
+  background: var(--cafe-caramel-soft);
+  border-color: var(--cafe-bronze);
+}
+
+html:not([data-ui-theme="dark"]) #content .track-pill.done {
+  border-color: rgba(111, 71, 46, 0.45);
+}
+
+html:not([data-ui-theme="dark"]) .track-pill-top em {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .track-pill-bar {
+  background: rgba(58, 42, 34, 0.14);
+}
+
+html:not([data-ui-theme="dark"]) .track-pill-bar i {
+  background: linear-gradient(90deg, var(--cafe-bronze), var(--cafe-caramel));
+}
+
+html:not([data-ui-theme="dark"]) .track-banner {
+  background: rgba(168, 114, 65, 0.12);
+  border-left-color: var(--cafe-bronze);
+  color: #382a22;
+}
+
+html:not([data-ui-theme="dark"]) #academy #course {
+  background: var(--cafe-pearl-hi);
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide button {
+  background: var(--cafe-pearl-2);
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide button:enabled:hover {
+  filter: none;
+  background: var(--cafe-pearl-3);
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide button.primary {
+  background: linear-gradient(180deg, var(--cafe-brown-hi) 0%, var(--cafe-brown) 100%);
+  color: var(--cafe-on-brown);
+  border: 0;
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide button.primary:enabled:hover {
+  background: linear-gradient(180deg, #8b5b3c 0%, var(--cafe-brown-hi) 100%);
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide .rail .done {
+  background: rgba(142, 90, 49, 0.16);
+  color: #5b371b;
+  border-color: rgba(142, 90, 49, 0.34);
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide .rail .current {
+  background: var(--cafe-brown);
+  color: var(--cafe-on-brown);
+  border-color: transparent;
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide h2 {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide p {
+  color: #3a2d25;
+}
+
+html:not([data-ui-theme="dark"]) .lesson-tip {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+  color: #3a2d24;
+}
+
+html:not([data-ui-theme="dark"]) #academy .guide div#feedback {
+  background: rgba(168, 114, 65, 0.13);
+  border-left: 4px solid var(--cafe-bronze);
+  color: #5a3619;
+}
+
+html:not([data-ui-theme="dark"]) #academy #due {
+  color: var(--cafe-bronze-ink);
+  background: var(--cafe-caramel-soft);
+  border-color: var(--cafe-caramel-border);
+}
+
+/* ---------- Táticas e Meus Erros ---------- */
+
+html:not([data-ui-theme="dark"]) .drill-head h2 {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .study-tip {
+  background: rgba(168, 114, 65, 0.12);
+  border-left-color: var(--cafe-bronze);
+  color: #382a22;
+}
+
+html:not([data-ui-theme="dark"]) .drill-wrap #feedback {
+  color: var(--cafe-bronze-ink);
+  font-weight: 700;
+}
+
+/* ---------- Roteiro Diário ---------- */
+
+html:not([data-ui-theme="dark"]) .plan-stat,
+html:not([data-ui-theme="dark"]) .plan-progress-wrap,
+html:not([data-ui-theme="dark"]) .plan-card {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) .plan-stat strong,
+html:not([data-ui-theme="dark"]) .plan-ratio {
+  color: var(--cafe-brown);
+}
+
+html:not([data-ui-theme="dark"]) .plan-card.done {
+  background: rgba(200, 141, 85, 0.12);
+  border-color: rgba(142, 90, 49, 0.36);
+}
+
+html:not([data-ui-theme="dark"]) .plan-progress-bar,
+html:not([data-ui-theme="dark"]) .mini-bar {
+  background: rgba(58, 42, 34, 0.13);
+}
+
+html:not([data-ui-theme="dark"]) .plan-progress-bar span,
+html:not([data-ui-theme="dark"]) .mini-bar span {
+  background: linear-gradient(90deg, var(--cafe-bronze), var(--cafe-caramel));
+}
+
+html:not([data-ui-theme="dark"]) .week-dot em {
+  background: rgba(58, 42, 34, 0.15);
+}
+
+html:not([data-ui-theme="dark"]) .week-dot.partial em {
+  background: var(--cafe-caramel);
+}
+
+html:not([data-ui-theme="dark"]) .week-dot.full em {
+  background: var(--cafe-brown);
+}
+
+html:not([data-ui-theme="dark"]) .plan-badge {
+  background: rgba(142, 90, 49, 0.14);
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .plan-tip {
+  background: rgba(168, 114, 65, 0.12);
+  border-left-color: var(--cafe-bronze);
+}
+
+html:not([data-ui-theme="dark"]) .plan-tip strong {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) .plan-tip p {
+  color: var(--cafe-ink-2);
+}
+
+/* ---------- Revisão e Análise Pós-Jogo ---------- */
+
+html:not([data-ui-theme="dark"]) #modal:has(#reviewGrid) {
+  background: #f3f0ea;
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) #modal:has(#reviewGrid) #close {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border-strong);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #modal:has(#reviewGrid) #close:hover {
+  background: var(--cafe-pearl-3);
+}
+
+html:not([data-ui-theme="dark"]) #progress {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) #line {
+  color: var(--cafe-ink-2);
+  font-weight: 700;
+}
+
+/* Áreas secundárias escuras em marrom espresso para alto contraste da curva e veredicto */
+html:not([data-ui-theme="dark"]) #curve {
+  background: var(--cafe-espresso);
+  border: 1px solid rgba(58, 42, 34, 0.28);
+}
+
+html:not([data-ui-theme="dark"]) #balance {
+  box-shadow: 0 0 0 1px rgba(58, 42, 34, 0.24);
+}
+
+html:not([data-ui-theme="dark"]) #position #badge {
+  border-color: var(--cafe-espresso);
+  background: var(--cafe-espresso);
+}
+
+html:not([data-ui-theme="dark"]) .insight {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #tabs button {
+  background: var(--cafe-pearl-2);
+  color: var(--cafe-ink-2);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) #tabs button:hover {
+  background: var(--cafe-pearl-3);
+}
+
+html:not([data-ui-theme="dark"]) #tabs button[aria-pressed="true"] {
+  background: var(--cafe-brown);
+  color: var(--cafe-on-brown);
+  border-color: transparent;
+}
+
+html:not([data-ui-theme="dark"]) #grade,
+html:not([data-ui-theme="dark"]) #numbers {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #grade small {
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) #grade h2 {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .duo span {
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) #scores .duo:nth-child(2) b {
+  color: var(--cafe-brown);
+}
+
+html:not([data-ui-theme="dark"]) #scores small.provisional {
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) #classes {
+  border-top: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) #content button.category {
+  background: transparent;
+  border: 0;
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #classes .category:disabled {
+  color: #8f8075;
+}
+
+html:not([data-ui-theme="dark"]) #classes button.category:not(:disabled):hover,
+html:not([data-ui-theme="dark"]) #content button.category:not(:disabled):hover {
+  background: #ede6dc;
+}
+
+html:not([data-ui-theme="dark"]) .category:not(:disabled) b:hover {
+  background: rgba(142, 90, 49, 0.22);
+}
+
+html:not([data-ui-theme="dark"]) #numbers .duo {
+  border-bottom: 1px solid rgba(58, 42, 34, 0.1);
+}
+
+html:not([data-ui-theme="dark"]) #numbers p {
+  color: var(--cafe-ink-2);
+}
+
+/* Faixa espresso no cabeçalho do lance mantém alto contraste das cores inline de #verdict */
+html:not([data-ui-theme="dark"]) #walk .review-head {
+  background: var(--cafe-espresso);
+  color: #f7efe5;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+html:not([data-ui-theme="dark"]) #walk #eval {
+  color: #f0d7b0;
+  font-weight: 700;
+}
+
+html:not([data-ui-theme="dark"]) #walk #reason {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #suggest {
+  color: var(--cafe-bronze-ink);
+  font-weight: 700;
+}
+
+html:not([data-ui-theme="dark"]) #walkTip.walk-tip {
+  background: #f2ece2;
+  border: 1px solid rgba(142, 90, 49, 0.26);
+  color: #2f231c;
+}
+
+html:not([data-ui-theme="dark"]) #walkTip.walk-tip strong {
+  color: var(--cafe-bronze-ink);
+}
+
+html:not([data-ui-theme="dark"]) #walkTip.walk-tip p {
+  color: #352820;
+}
+
+html:not([data-ui-theme="dark"]) #walkTip.walk-tip small {
+  color: #845224;
+}
+
+html:not([data-ui-theme="dark"]) #walk .controls button:not(.primary),
+html:not([data-ui-theme="dark"]) #compareMoves button {
+  background: var(--cafe-pearl-2);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #walk .controls button:not(.primary):not(:disabled):hover,
+html:not([data-ui-theme="dark"]) #compareMoves button:not(:disabled):hover {
+  background: var(--cafe-pearl-3);
+  border-color: var(--cafe-caramel-border);
+}
+
+html:not([data-ui-theme="dark"]) #walk .walk-bridge #walkOpenTeacher {
+  background: var(--cafe-caramel-soft);
+  border: 1px solid var(--cafe-caramel-border);
+  color: #643c1d;
+}
+
+html:not([data-ui-theme="dark"]) #walk .walk-bridge #walkOpenTeacher:hover {
+  background: rgba(200, 141, 85, 0.26);
+}
+
+html:not([data-ui-theme="dark"]) #content #notation button {
+  background: #efeae2;
+  border: 1px solid rgba(58, 42, 34, 0.1);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content #notation button:hover {
+  background: #e4dbce;
+}
+
+html:not([data-ui-theme="dark"]) #content #notation button.active {
+  background: var(--cafe-brown);
+  color: var(--cafe-on-brown);
+  border-color: transparent;
+}
+
+html:not([data-ui-theme="dark"]) .post-game-study {
+  background: #f2ece2;
+  border: 1px solid rgba(142, 90, 49, 0.28);
+}
+
+html:not([data-ui-theme="dark"]) .post-study-head strong {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .post-game-study p {
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) #content .post-study-actions button {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border-strong);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content .post-study-actions button:hover {
+  background: var(--cafe-pearl-2);
+  border-color: var(--cafe-bronze);
+}
+
+html:not([data-ui-theme="dark"]) #content .post-study-actions #reviewOpenTeacher {
+  border-color: rgba(142, 90, 49, 0.46);
+  color: var(--cafe-bronze-ink);
+}
+
+@media (max-height: 760px) {
+  html:not([data-ui-theme="dark"]) #walk .review-head {
+    padding: 6px 10px;
+  }
+}
+
+/* ---------- Histórico, Aberturas e Portal Internet ---------- */
+
+html:not([data-ui-theme="dark"]) .stat-card,
+html:not([data-ui-theme="dark"]) #content .game-row {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .stat-card strong {
+  color: var(--cafe-brown);
+}
+
+html:not([data-ui-theme="dark"]) .stat-card small {
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) #content .game-row:hover {
+  background: #f0e9df;
+  border-color: rgba(142, 90, 49, 0.45);
+}
+
+html:not([data-ui-theme="dark"]) .repertoire-bar #query,
+html:not([data-ui-theme="dark"]) #query {
+  background: var(--cafe-pearl-hi);
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) #matches button {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #matches button:hover {
+  background: #efe7dc;
+  border-color: var(--cafe-caramel-border);
+}
+
+html:not([data-ui-theme="dark"]) .online-card {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border);
+}
+
+html:not([data-ui-theme="dark"]) .online-card-top strong {
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) .online-alert {
+  background: rgba(196, 108, 38, 0.12);
+  border-color: rgba(196, 108, 38, 0.34);
+  color: #6d3811;
+}
+
+html:not([data-ui-theme="dark"]) .online-status {
+  background: rgba(58, 42, 34, 0.08);
+  color: var(--cafe-muted);
+}
+
+html:not([data-ui-theme="dark"]) .online-status.active {
+  background: rgba(47, 133, 72, 0.15);
+  color: #1f5c31;
+}
+
+html:not([data-ui-theme="dark"]) .online-cmd {
+  background: var(--cafe-espresso);
+  border-color: rgba(58, 42, 34, 0.3);
+  color: #f3d7af;
+}
+
+html:not([data-ui-theme="dark"]) .online-host-row input {
+  background: #ffffff;
+  color: var(--cafe-ink);
+  border: 1px solid var(--cafe-border-strong);
+}
+
+html:not([data-ui-theme="dark"]) .online-feedback {
+  color: #7c4b1e;
+}
+
+html:not([data-ui-theme="dark"]) .online-lan-bridge {
+  background: var(--cafe-pearl-2);
+  border: 1px dashed var(--cafe-border-strong);
+  color: var(--cafe-ink-2);
+}
+
+html:not([data-ui-theme="dark"]) #content .online-lan-bridge button {
+  background: var(--cafe-pearl-hi);
+  border: 1px solid var(--cafe-border-strong);
+  color: var(--cafe-ink);
+}
+
+html:not([data-ui-theme="dark"]) #content .online-lan-bridge button:hover {
+  background: var(--cafe-pearl-3);
+}

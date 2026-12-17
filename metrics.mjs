@@ -34,14 +34,151 @@ export function summary(moves, scores, results, side) {
     count};
 }
 
-export function graph(scores) {
+const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+const MATE_THRESHOLD = 9000;
+const EQUAL_THRESHOLD = 20;
+
+export function materialBalance(fen) {
+  const boardPart = String(fen || '').trim().split(/\s+/)[0] || '';
+  let white = 0;
+  let black = 0;
+  for (const ch of boardPart) {
+    const lower = ch.toLowerCase();
+    const val = PIECE_VALUES[lower];
+    if (!val) continue;
+    if (ch === lower) black += val;
+    else white += val;
+  }
+  const diff = white - black;
+  if (diff === 0) {
+    return {
+      white,
+      black,
+      diff: 0,
+      value: '0',
+      label: 'Igual',
+      tone: 'even',
+      title: `Saldo material igual (${white} × ${black} pts)`
+    };
+  }
+  const side = diff > 0 ? 'Brancas' : 'Pretas';
+  const value = diff > 0 ? `+${diff}` : String(diff);
+  const abs = Math.abs(diff);
+  return {
+    white,
+    black,
+    diff,
+    value,
+    label: side,
+    tone: diff > 0 ? 'white' : 'black',
+    title: `${side} com +${abs} ${abs === 1 ? 'ponto' : 'pontos'} de material (${white} × ${black})`
+  };
+}
+
+export function formatEvaluation(score, { checkmate = false, turn = 'w', draw = false } = {}) {
+  if (checkmate) {
+    const whiteWins = turn === 'b';
+    return {
+      value: 'Mate',
+      shortValue: whiteWins ? 'Xeque-mate · Brancas' : 'Xeque-mate · Pretas',
+      label: whiteWins ? 'Xeque-mate · Brancas' : 'Xeque-mate · Pretas',
+      compact: whiteWins ? 'Xeque-mate · Brancas' : 'Xeque-mate · Pretas',
+      tone: whiteWins ? 'white' : 'black',
+      edge: whiteWins ? 99 : 1,
+      numeric: false,
+      pending: false,
+      terminal: true
+    };
+  }
+
+  if (draw) {
+    return {
+      value: '0,00',
+      shortValue: '0,00',
+      label: 'Empate',
+      compact: '0,00 · Empate',
+      tone: 'draw',
+      edge: 50,
+      numeric: true,
+      pending: false,
+      terminal: true
+    };
+  }
+
+  const cp = typeof score === 'number' ? score : score?.cp;
+  if (!Number.isFinite(cp)) {
+    return {
+      value: '—',
+      shortValue: '',
+      label: 'Análise pendente',
+      compact: 'Análise pendente',
+      tone: 'pending',
+      edge: 50,
+      numeric: false,
+      pending: true,
+      terminal: false
+    };
+  }
+
+  if (Math.abs(cp) > MATE_THRESHOLD) {
+    const whiteWins = cp > 0;
+    return {
+      value: whiteWins ? '+Mate' : '-Mate',
+      shortValue: whiteWins ? '+Mate' : '-Mate',
+      label: whiteWins ? 'Mate forçado · Brancas' : 'Mate forçado · Pretas',
+      compact: whiteWins ? '+Mate · Brancas' : '-Mate · Pretas',
+      tone: whiteWins ? 'white' : 'black',
+      edge: whiteWins ? 99 : 1,
+      numeric: false,
+      pending: false,
+      terminal: false
+    };
+  }
+
+  const roundedCp = Math.round(cp);
+  const absPawns = (Math.abs(roundedCp) / 100).toFixed(2).replace('.', ',');
+  const value = roundedCp === 0 ? '0,00' : (roundedCp > 0 ? '+' : '-') + absPawns;
+  const edge = 50 + 49 * Math.tanh(cp / 350);
+
+  if (Math.abs(roundedCp) < EQUAL_THRESHOLD) {
+    return {
+      value,
+      shortValue: value,
+      label: 'Igualdade',
+      compact: `${value} · Igualdade`,
+      tone: 'even',
+      edge,
+      numeric: true,
+      pending: false,
+      terminal: false
+    };
+  }
+
+  const whiteBetter = roundedCp > 0;
+  return {
+    value,
+    shortValue: value,
+    label: whiteBetter ? 'Brancas em vantagem' : 'Pretas em vantagem',
+    compact: `${value} · ${whiteBetter ? 'Brancas' : 'Pretas'}`,
+    tone: whiteBetter ? 'white' : 'black',
+    edge,
+    numeric: true,
+    pending: false,
+    terminal: false
+  };
+}
+
+export function graph(scores, total) {
   const viewBox = '0 0 400 48';
   const preserveAspectRatio = 'none';
-  const polylinePoints = scores.map((score, i) => `${400*i/Math.max(1,scores.length-1)} ${24 - 22 * Math.tanh(score.cp / 350)}`).join(' ');
-  const horizontalLine = '0 24 400 24';
+  const span = Math.max(1, total ?? (scores.length - 1));
+  const polylinePoints = scores
+    .map((score, i) => score && Number.isFinite(score.cp) ? `${400 * i / span} ${24 - 22 * Math.tanh(score.cp / 350)}` : '')
+    .filter(Boolean)
+    .join(' ');
 
   return `<svg viewBox="${viewBox}" preserveAspectRatio="${preserveAspectRatio}">
-    <polyline points="${polylinePoints}" stroke="#efbe72" stroke-width="2.5" fill="none" />
     <line x1="0" y1="24" x2="400" y2="24" stroke="gray" stroke-width="1" />
+    <polyline points="${polylinePoints}" stroke="#efbe72" stroke-width="2.5" fill="none" />
   </svg>`;
 }

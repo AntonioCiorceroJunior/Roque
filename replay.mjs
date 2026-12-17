@@ -3,10 +3,10 @@ import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
 import book from './openings.json' with { type: 'json' };
 import { evaluate, classify } from './analysis.mjs';
-import { summary, graph } from './metrics.mjs';
+import { summary, graph, formatEvaluation, materialBalance } from './metrics.mjs';
 import { grades, icon, compare } from './report.mjs';
 import { markKings } from './marks.mjs';
-import { recordStudyActivity, recommendPostGameAction } from './study.mjs';
+import { recordStudyActivity, recommendPostGameAction, explainMoveForBeginner } from './study.mjs';
 
 const cache = new Map();
 const $ = id => document.getElementById(id);
@@ -20,20 +20,31 @@ export async function review(entry) {
   const ending = game.isDraw() || entry.score === .5 ? 'draw' : game.isCheckmate() ? (game.turn() === 'w' ? 'b' : 'w') : entry.score === 1 ? side : entry.score === 0 ? them : '';
   const modal = $('modal'), panel = $('content');
   panel.innerHTML = `<div class="review-head"><h2 id="outcome"></h2><span id="progress"></span></div>
-    <div id="reviewGrid"><div class="stage"><div id="line"></div><div id="position"><div class="practice" id="replay"></div><span id="badge"></span><div id="balance"></div></div><div id="curve" title="Clique para ir ao lance"></div></div>
+    <div id="reviewGrid"><div class="stage"><div id="line"></div><div id="position"><div class="practice" id="replay"></div><span id="badge"></span><div id="balance" role="img" aria-label="Barra de avaliação"></div></div>
+    <div id="advantageBar" class="advantage-bar" aria-live="polite">
+      <div id="stockfishMetric" class="adv-card adv-eval" data-tone="pending">
+        <span class="adv-kicker" id="stockfishKicker">Stockfish · peões</span>
+        <div class="adv-main"><strong class="adv-value" id="stockfishValue">—</strong><span class="adv-label" id="stockfishLabel">Análise pendente</span></div>
+      </div>
+      <div id="materialMetric" class="adv-card adv-material" data-tone="even">
+        <span class="adv-kicker" id="materialKicker">Material · pts</span>
+        <div class="adv-main"><strong class="adv-value" id="materialValue">0</strong><span class="adv-label" id="materialLabel">Igual</span></div>
+      </div>
+    </div>
+    <div class="curve-wrap"><div id="curve" title="Clique para ir ao lance"></div><div id="curveTip" class="curve-tip" hidden></div></div></div>
     <div class="insight"><div id="tabs"><button data-pane="grade">Resumo</button><button data-pane="walk">Lances</button><button data-pane="numbers">Estatísticas</button></div>
     <div id="grade"><div id="scores"></div><div id="classes"></div><button class="primary" id="begin">Rever a partida →</button><div id="postGameStudy" class="post-game-study" hidden></div></div>
     <div id="numbers" hidden></div><div id="walk" hidden>
     <div class="review-head"><strong id="verdict"></strong><span id="eval"></span></div>
     <div id="reason"></div><div id="suggest"></div><div id="walkTip" class="walk-tip"></div><div id="compareMoves" class="controls"></div>
     <div class="controls"><button id="first" title="Início">|‹</button><button id="back" title="Anterior">←</button><button id="step" title="Próximo">→</button><button id="last" title="Fim">›|</button></div>
-    <div class="controls"><button id="worst">Maior erro</button><button id="mistake">Próximo erro</button></div><button id="retry" class="primary">Refazer este lance</button><div id="notation"></div></div></div></div>`;
+    <div class="controls"><button id="worst">Maior erro</button><button id="mistake">Próximo erro</button></div><div class="controls walk-bridge"><button id="retry" class="primary">Refazer este lance</button><button type="button" id="walkOpenTeacher">Ver com professor</button></div><div id="notation"></div></div></div></div>`;
   $('outcome').textContent = (ending === 'draw' ? 'Empate' : !ending ? 'Revisão' : ending === side ? 'Vitória' : 'Derrota') + (game.isCheckmate() ? ' por xeque-mate' : game.isStalemate() ? ' por afogamento' : game.isThreefoldRepetition() ? ' por repetição' : game.isInsufficientMaterial() ? ' por material insuficiente' : entry.cause ? ' por ' + entry.cause : '');
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   const board = Chessground($('replay'), { orientation: side === 'w' ? 'white' : 'black', viewOnly: true });
   const scores = [], results = [], names = [];
-  let index = moves.length, closed = false;
+  let index = moves.length, closed = false, previewIndex = null, previewMode = '', hoverPly = null, hoverX = 0;
   positions.forEach((fen, i) => names.push(book[fen.split(' ').slice(0, 4).join(' ')] || names[i - 1] || 'Posição inicial'));
   const mistakes = () => results.map((r, i) => r && moves[i - 1].color === side && (r.loss >= 50 || r.label === 'Chance perdida') ? i : 0).filter(Boolean);
   const rival = String(entry.rival || 'Bot').replace(/[^\p{L}0-9 -]/gu, '').slice(0, 20);
@@ -76,8 +87,80 @@ export async function review(entry) {
     }
   };
   $('notation').onclick = e => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.ply)); };
+  function positionState(i, posObj) {
+    const safeIdx = Math.max(0, Math.min(i, positions.length - 1));
+    const fen = positions[safeIdx];
+    const pos = posObj || new Chess(fen);
+    const checkmate = pos.isCheckmate();
+    const draw = pos.isDraw() || (safeIdx === moves.length && game.isDraw());
+    return {
+      pos,
+      evalInfo: formatEvaluation(scores[safeIdx], { checkmate, turn: pos.turn(), draw }),
+      material: materialBalance(fen)
+    };
+  }
+  function formatStepEval(i, currInfo, isPreviewBefore) {
+    if (currInfo.pending) return 'Análise pendente';
+    if (currInfo.terminal) return currInfo.compact;
+    if (!isPreviewBefore && i > 0 && results[i] && scores[i - 1]) {
+      const prevPos = new Chess(positions[i - 1]);
+      const prevInfo = formatEvaluation(scores[i - 1], {
+        checkmate: prevPos.isCheckmate(),
+        turn: prevPos.turn(),
+        draw: prevPos.isDraw()
+      });
+      if (!prevInfo.pending && prevInfo.shortValue && currInfo.shortValue && prevInfo.shortValue !== currInfo.shortValue) {
+        return `${prevInfo.shortValue} → ${currInfo.shortValue}`;
+      }
+    }
+    return currInfo.shortValue || currInfo.label;
+  }
+  function renderAdvantage(i, { posObj = null, mode = '' } = {}) {
+    const safeIdx = Math.max(0, Math.min(i, positions.length - 1));
+    const { evalInfo, material } = positionState(safeIdx, posObj);
+    const balance = $('balance');
+    balance.style.setProperty('--edge', evalInfo.edge + '%');
+    balance.classList.toggle('pending', evalInfo.pending);
+    const balanceTitle = `Avaliação Stockfish: ${evalInfo.value} · ${evalInfo.label}`;
+    balance.title = balanceTitle;
+    balance.setAttribute('aria-label', balanceTitle);
+    const bar = $('advantageBar');
+    if (mode === 'before') bar.dataset.preview = 'before';
+    else delete bar.dataset.preview;
+    $('stockfishMetric').dataset.tone = evalInfo.tone;
+    $('stockfishMetric').title = balanceTitle;
+    $('stockfishKicker').textContent = mode === 'before' ? 'Stockfish · antes do lance' : 'Stockfish · peões';
+    $('stockfishValue').textContent = evalInfo.value;
+    $('stockfishLabel').textContent = evalInfo.label;
+    $('materialMetric').dataset.tone = material.tone;
+    $('materialMetric').title = material.title;
+    $('materialKicker').textContent = mode === 'before' ? 'Material · antes' : 'Material · pts';
+    $('materialValue').textContent = material.value;
+    $('materialLabel').textContent = material.label;
+    $('curve').style.setProperty('--cursor', 100 * safeIdx / Math.max(1, moves.length) + '%');
+    return { evalInfo, material };
+  }
+  function updateCurveTip(ply, localX) {
+    const curve = $('curve'), tip = $('curveTip');
+    if (!curve || !tip) return;
+    const width = Math.max(1, curve.clientWidth);
+    const clampedMouse = Math.max(0, Math.min(width, localX));
+    const { evalInfo, material } = positionState(ply);
+    const mv = moves[ply - 1];
+    const moveLabel = mv ? `${Math.ceil(ply / 2)}${mv.color === 'w' ? '. ' : '… '}${mv.san}` : 'Início';
+    const matText = material.diff === 0 ? '' : ` · Mat ${material.value}`;
+    tip.textContent = `${moveLabel} · ${evalInfo.compact}${matText}`;
+    tip.hidden = false;
+    const halfTip = Math.min(width / 2, (tip.offsetWidth || 140) / 2);
+    const tipX = Math.max(halfTip, Math.min(width - halfTip, clampedMouse));
+    tip.style.setProperty('--tip-x', tipX + 'px');
+    curve.style.setProperty('--hover', (100 * ply / Math.max(1, moves.length)) + '%');
+    curve.classList.add('hovering');
+  }
   function show(i) {
     index = Math.max(0, Math.min(i, moves.length));
+    previewIndex = null;
+    previewMode = '';
     const current = $('notation').children[index - 1];
     $('notation').querySelector('.active')?.classList.remove('active');
     if (current) {
@@ -85,9 +168,8 @@ export async function review(entry) {
       if (!$('walk').hidden) $('notation').scrollTop = Math.max(0, current.offsetTop - 52);
     }
     const m = moves[index - 1], r = results[index], score = scores[index]?.cp;
-    $('retry').disabled = !r || m.color !== side || scores[index - 1].move === m.lan;
-    $('curve').style.setProperty('--cursor', 100 * index / Math.max(1, moves.length) + '%');
-    $('curve').innerHTML = graph(scores);
+    $('retry').disabled = !r || m.color !== side || scores[index - 1]?.move === m.lan;
+    $('curve').innerHTML = graph(scores, moves.length);
     const pos = new Chess(positions[index]);
     board.set({ fen: positions[index], turnColor: pos.turn() === 'w' ? 'white' : 'black', check: pos.inCheck(), lastMove: m ? [m.from, m.to] : undefined });
     markKings($('replay'), positions[index], index === moves.length ? ending : '');
@@ -101,16 +183,11 @@ export async function review(entry) {
       badge.title = grades[r.label][2];
       badge.hidden = index === moves.length && !!ending && m.piece === 'k';
     }
-    $('balance').style.setProperty('--edge', 50 + 49 * Math.tanh((score || 0) / 350) + '%');
+    const { evalInfo } = renderAdvantage(index, { posObj: pos });
     $('line').textContent = names[index];
     $('verdict').textContent = m ? Math.ceil(index / 2) + (m.color === 'w' ? '. ' : '… ') + m.san + ' · ' + (r ? grades[r.label][2] : 'Analisando…') : 'Posição inicial';
     $('verdict').style.color = r ? 'color-mix(in srgb, ' + grades[r.label][1] + ' 68%, white)' : 'white';
-    $('eval').textContent = score === undefined ? '' : Math.abs(score) > 9000 ? 'Mate · ' + (score > 0 ? 'brancas' : 'pretas') : (score > 0 ? '+' : '') + (score / 100).toFixed(2);
-    if (index > 0 && r) {
-      const previous = scores[index - 1].cp;
-      if (Math.abs(previous) < 9000 && Math.abs(score) < 9000)
-        $('eval').textContent = (previous > 0 ? '+' : '') + (previous / 100).toFixed(2) + ' → ' + $('eval').textContent;
-    }
+    $('eval').textContent = formatStepEval(index, evalInfo, false);
     $('reason').textContent = r?.reason || '';
     if (m?.san.endsWith('#')) $('reason').textContent = 'Xeque-mate. O rei não tem como escapar, bloquear o ataque ou capturar a peça atacante.';
     if (r?.loss >= 50 && scores[index].move) {
@@ -121,28 +198,101 @@ export async function review(entry) {
       else if (reply.san.endsWith('+')) $('reason').textContent = 'A resposta ' + reply.san + ' dá xeque e força uma defesa.';
     }
     $('suggest').textContent = '';
+    compareMoves(board, m, null);
+    let alt = null;
+    let reply = null;
+    if (r && scores[index - 1]?.move && scores[index - 1].move !== m.lan) {
+      alt = new Chess(m.before).move(scores[index - 1].move);
+      reply = scores[index]?.move ? new Chess(m.after).move(scores[index].move) : null;
+      compareMoves(board, m, alt, reply, () => show(index));
+      const [compareBtn, replyBtn] = $('compareMoves').children;
+      if (compareBtn) {
+        compareBtn.addEventListener('click', () => {
+          previewIndex = Math.max(0, index - 1);
+          previewMode = 'before';
+          const { evalInfo: beforeInfo } = renderAdvantage(previewIndex, { mode: 'before' });
+          $('eval').textContent = formatStepEval(previewIndex, beforeInfo, true);
+        });
+      }
+      if (replyBtn) {
+        replyBtn.addEventListener('click', () => {
+          previewIndex = index;
+          previewMode = 'reply';
+          const { evalInfo: afterInfo } = renderAdvantage(previewIndex, { mode: 'reply' });
+          $('eval').textContent = formatStepEval(previewIndex, afterInfo, false);
+        });
+      }
+      $('suggest').textContent = 'Melhor opção · ' + alt.san + '  (' + alt.from + ' → ' + alt.to + ')';
+    } else if (r && scores[index]?.move && m) {
+      reply = new Chess(m.after).move(scores[index].move);
+    }
     const walkTip = $('walkTip');
     if (walkTip) {
-      if (r && m?.color === side && (r.loss >= 50 || r.label === 'Chance perdida')) {
-        walkTip.textContent = r.label === 'Chance perdida'
-          ? 'Dica didática: antes de mover, verifique todos os xeques e capturas forçadas disponíveis.'
-          : 'Dica didática: use Comparar para ver o lance alternativo no tabuleiro e depois clique em Refazer este lance.';
-      } else {
-        walkTip.textContent = '';
-      }
-    }
-    compareMoves(board, m, null);
-    if (r && scores[index - 1].move !== m.lan) {
-      const alt = new Chess(m.before).move(scores[index - 1].move);
-      const reply = scores[index].move && new Chess(m.after).move(scores[index].move);
-      compareMoves(board, m, alt, reply, () => show(index));
-      $('suggest').textContent = 'Melhor opção · ' + alt.san + '  (' + alt.from + ' → ' + alt.to + ')';
+      const beginner = explainMoveForBeginner({
+        move: m,
+        result: r,
+        currScore: score,
+        bestAlt: alt,
+        reply,
+        isPlayerMove: Boolean(m && m.color === side),
+        playerSide: side
+      });
+      walkTip.replaceChildren();
+      const head = document.createElement('strong');
+      head.textContent = 'Explicação simples · ' + beginner.headline;
+      const body = document.createElement('p');
+      body.textContent = beginner.body;
+      const evalEl = document.createElement('small');
+      evalEl.textContent = beginner.evalNote;
+      walkTip.append(head, body, evalEl);
     }
     $('first').disabled = $('back').disabled = index === 0;
     $('last').disabled = $('step').disabled = index === moves.length;
     $('worst').disabled = $('mistake').disabled = !mistakes().length;
   }
-  $('curve').onclick = e => { tab('walk'); show(Math.round((e.clientX - $('curve').getBoundingClientRect().left) * moves.length / $('curve').clientWidth)); };
+  const curvePlyAt = e => {
+    const rect = $('curve').getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    const ply = moves.length === 0 ? 0 : Math.max(0, Math.min(moves.length, Math.round(localX * moves.length / Math.max(1, rect.width))));
+    return { ply, localX };
+  };
+  $('curve').onclick = e => { tab('walk'); show(curvePlyAt(e).ply); };
+  $('curve').onmousemove = e => {
+    const { ply, localX } = curvePlyAt(e);
+    hoverPly = ply;
+    hoverX = localX;
+    updateCurveTip(ply, localX);
+  };
+  $('curve').onmouseleave = () => {
+    hoverPly = null;
+    $('curve').classList.remove('hovering');
+    $('curveTip').hidden = true;
+  };
+  function openTeacherWithContext(payload) {
+    try {
+      window.__roqueMentorContext = payload;
+      sessionStorage.setItem('roqueMentorContext', JSON.stringify(payload));
+    } catch {}
+    modal.addEventListener('close', () => {
+      document.getElementById('teachers')?.click();
+    }, { once: true });
+    modal.close();
+  }
+  $('walkOpenTeacher').onclick = () => {
+    const m = moves[index - 1], r = results[index];
+    openTeacherWithContext({
+      source: 'review-move',
+      fen: positions[index],
+      beforeFen: index > 0 ? positions[index - 1] : positions[0],
+      ply: index,
+      playedSan: m?.san || '',
+      bestMove: index > 0 ? scores[index - 1]?.move || '' : '',
+      label: r?.label || '',
+      opening: names[index] || '',
+      side,
+      rival
+    });
+  };
   $('retry').onclick = async () => {
     const { practice } = await import('./tactics.mjs');
     if (closed) return;
@@ -178,6 +328,12 @@ export async function review(entry) {
         scorecard();
       }
       if (!$('compareMoves').querySelector('[data-preview]')) show(index);
+      else if (previewIndex !== null) {
+        $('curve').innerHTML = graph(scores, moves.length);
+        const { evalInfo: prevEval } = renderAdvantage(previewIndex, { mode: previewMode });
+        $('eval').textContent = formatStepEval(previewIndex, prevEval, previewMode === 'before');
+      }
+      if (hoverPly !== null) updateCurveTip(hoverPly, hoverX);
     }
     const mine = summary(moves, scores, results, side);
     entry.accuracy = mine.accuracy;
@@ -216,6 +372,7 @@ export async function review(entry) {
         <div class="post-study-actions">
           ${gameTasks.length ? '<button type="button" id="reviewTrainErrors">Treinar erros desta partida</button>' : ''}
           <button type="button" id="reviewOpenLesson">Aula · ${rec.lessonTitle}</button>
+          <button type="button" id="reviewOpenTeacher">Conversar com o professor</button>
           <button type="button" id="reviewOpenPlan">Roteiro de hoje</button>
         </div>
       `;
@@ -230,6 +387,22 @@ export async function review(entry) {
         const { openAcademy } = await import('./learn.mjs');
         modal.addEventListener('close', () => openAcademy(rec.lessonIndex), { once: true });
         modal.close();
+      };
+      $('reviewOpenTeacher').onclick = () => {
+        const worstIdx = gameMistakes.slice().sort((a, b) => (results[b]?.loss || 0) - (results[a]?.loss || 0))[0];
+        openTeacherWithContext({
+          source: 'review-summary',
+          opening: entry.opening || '',
+          accuracy: mine.accuracy,
+          mistakesCount: gameMistakes.length,
+          focusTitle: rec.focusTitle,
+          lessonTitle: rec.lessonTitle,
+          fen: worstIdx ? positions[worstIdx - 1] : positions.at(-1),
+          bestMove: worstIdx ? scores[worstIdx - 1]?.move || '' : '',
+          playedSan: worstIdx ? moves[worstIdx - 1]?.san || '' : '',
+          side,
+          rival
+        });
       };
       $('reviewOpenPlan').onclick = () => {
         modal.addEventListener('close', () => window.dispatchEvent(new Event('open-daily-plan')), { once: true });

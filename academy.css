@@ -90,3 +90,11 @@
 #academy #due{color:#77dbbf;flex:0 0 auto}
 #modal:has(#academy) #close{width:auto;display:block;margin:16px 0 0 auto;padding:8px 20px}
 #compareMoves:empty{display:none}
+@media (max-height: 760px) {
+  #modal:has(#academy) { padding: 16px; }
+  #academy { gap: 18px; }
+  #academy .practice { width: min(100%, 52vh); }
+  #academy .guide { gap: 8px; }
+  #academy .guide h2 { font-size: 22px; }
+  #academy .guide p { font-size: 15px; }
+}

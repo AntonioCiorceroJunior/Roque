@@ -16,7 +16,7 @@
 }
 
 #position {
-  width: min(100% - 20px, calc(100vh - 250px));
+  width: min(100% - 28px, calc(100vh - 308px));
   aspect-ratio: 1;
   margin: auto;
   position: relative;
@@ -96,8 +96,147 @@ i.gem svg {
 #content:has(#reviewGrid)>.review-head {justify-content:flex-start;gap:16px;margin:0 90px 12px 0}
 #position #replay {aspect-ratio:1}
 #reviewGrid .stage {min-width:0}
-#line {text-align:center;margin-bottom:15px}
-#curve {margin:16px auto 0;width:calc(100% - 24px);background:#101214}
+#line {text-align:center;margin-bottom:10px}
+#balance {border:1px solid rgba(255,255,255,.15);box-sizing:border-box;transition:opacity .18s ease}
+#balance.pending {opacity:.52}
+#advantageBar {
+  width:calc(100% - 24px);
+  margin:10px auto 0;
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
+  gap:8px;
+}
+.adv-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+  padding:6px 10px 6px 12px;
+  border-radius:10px;
+  background:#23272a;
+  border:1px solid rgba(255,255,255,.09);
+  box-sizing:border-box;
+  overflow:hidden;
+}
+.adv-card::before {
+  content:'';
+  position:absolute;
+  left:0;
+  top:6px;
+  bottom:6px;
+  width:3px;
+  border-radius:0 3px 3px 0;
+  background:#6d777c;
+}
+.adv-card[data-tone="white"]::before {background:#f2ece1}
+.adv-card[data-tone="black"]::before {background:#0b0e11;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+.adv-card[data-tone="even"]::before,
+.adv-card[data-tone="draw"]::before {background:#89969c}
+.adv-card[data-tone="pending"]::before {background:rgba(255,255,255,.22)}
+#advantageBar[data-preview="before"] .adv-card {
+  border-color:rgba(233,201,131,.42);
+  background:#262929;
+}
+.adv-kicker {
+  font:800 10.5px/1.15 'Nunito Sans',sans-serif;
+  letter-spacing:.45px;
+  text-transform:uppercase;
+  color:#9ea8a3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#advantageBar[data-preview="before"] .adv-kicker {color:#e9c983}
+.adv-main {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+}
+.adv-value {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  min-width:48px;
+  padding:2px 7px;
+  border-radius:6px;
+  font:800 13.5px/1.2 'Nunito Sans',sans-serif;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.2px;
+  background:#32393f;
+  color:#eef2ee;
+  border:1px solid rgba(255,255,255,.14);
+}
+.adv-material .adv-value {min-width:34px}
+.adv-card[data-tone="white"] .adv-value {
+  background:#f2ece1;
+  color:#15191c;
+  border-color:rgba(255,255,255,.3);
+}
+.adv-card[data-tone="black"] .adv-value {
+  background:#0d1114;
+  color:#f4f6f3;
+  border-color:rgba(255,255,255,.26);
+}
+.adv-card[data-tone="pending"] .adv-value {
+  background:rgba(255,255,255,.06);
+  color:#aeb7b2;
+  border-style:dashed;
+  border-color:rgba(255,255,255,.18);
+}
+.adv-label {
+  font:700 12.5px/1.2 'Nunito Sans',sans-serif;
+  color:#e6ebe7;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  min-width:0;
+}
+.adv-card[data-tone="pending"] .adv-label {color:#b2bbb6}
+.curve-wrap {
+  position:relative;
+  width:calc(100% - 24px);
+  margin:10px auto 0;
+}
+.curve-wrap #curve {
+  margin:0;
+  width:100%;
+  height:48px;
+  background:#101214;
+  border:1px solid rgba(255,255,255,.08);
+  box-sizing:border-box;
+}
+#curve::before {
+  content:'';
+  position:absolute;
+  left:var(--hover,-10px);
+  top:0;
+  bottom:0;
+  border-left:1px dashed rgba(239,190,114,.75);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .12s ease;
+}
+#curve.hovering::before {opacity:1}
+.curve-tip {
+  position:absolute;
+  left:var(--tip-x,50%);
+  bottom:calc(100% + 7px);
+  transform:translateX(-50%);
+  padding:4px 9px;
+  border-radius:7px;
+  background:#111518;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 8px 20px rgba(0,0,0,.48);
+  color:#f1f4f0;
+  font:700 12px/1.25 'Nunito Sans',sans-serif;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  pointer-events:none;
+  z-index:20;
+}
 #progress {font:700 13px 'Nunito Sans';color:#b9d98a}
 #grade,#numbers {background:transparent;padding:0;color:#edece8}
 #scores,.duo {font-variant-numeric:tabular-nums}
@@ -127,8 +266,22 @@ i.gem svg {height:15px;stroke-width:2.6}
 #walk #reason {font-size:16px;color:#eef0eb}
 #walk #verdict {font-size:18px}
 #grade #begin {margin:0}
+@media(max-width:1020px){
+ #reviewGrid {grid-template-columns:minmax(0,1.25fr) minmax(332px,1fr);gap:18px}
+}
 @media(max-height:760px){
  #modal:has(#reviewGrid){padding:14px}
+ #content:has(#reviewGrid)>.review-head {margin:0 90px 8px 0}
+ #line {margin-bottom:8px}
+ #position {width:min(100% - 28px,calc(100vh - 284px))}
+ #advantageBar {margin-top:8px;gap:6px}
+ .adv-card {padding:5px 8px 5px 10px;gap:2px}
+ .adv-kicker {font-size:10px}
+ .adv-value {font-size:12.5px;padding:2px 6px;min-width:44px}
+ .adv-material .adv-value {min-width:30px}
+ .adv-label {font-size:12px}
+ .curve-wrap {margin-top:8px}
+ .curve-wrap #curve {height:42px}
  #content button.category {height:26px}
  #reviewGrid {padding-top:0}
  .insight {gap:6px;padding:11px}

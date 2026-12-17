@@ -10,9 +10,10 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
+| `3.2.0` · local | Navegação 940×720 aprimorada sem rolagem indevida, botão **Internet** (portal web separado no navegador padrão via IPC seguro), botão **Professores** (`mentor.mjs`), avatares variados com falas contextuais dos bots, explicação de iniciante e ponte ao professor na revisão, e Academia com trilhas guiadas. |
 | `3.1.0` · local | Visual unificado, galeria interativa de bots com avatares locais, roteiro diário personalizado, dicas didáticas e conexão pós-jogo. |
 | Plataformas | macOS com Apple Silicon testado. Pacote Windows x64 gerado e conferido, ainda sem teste de execução no Windows. |
-| Internet | O código está público no GitHub. As partidas entre amigos ainda exigem a mesma rede local. |
+| Internet | O app Electron permanece offline e nunca embute login. Partidas pela rede local usam **Amigos LAN**; o modo **Internet** abre o portal web separado (`npm run online` em `http://127.0.0.1:8787` ou servidor HTTPS do anfitrião via `ROQUE_ONLINE_URL`) no navegador padrão. |
 
 ## Por que o Roque existe?
 
@@ -69,8 +70,9 @@ O Stockfish procura lances fortes. O Maia-3 estima quais lances uma pessoa escol
 
 | Área | Como usar |
 |---|---|
+| **Professores** | Mentoria interativa local (`mentor.mjs`) acessível pela navegação lateral e diretamente pela revisão pós-jogo. |
 | **Roteiro** | Roteiro diário personalizado com 3 passos acionáveis (Academia, Táticas e Meus erros / Pós-jogo), progresso real salvo localmente, sequência de dias e dica de estudo. |
-| **Aprender** | 20 lições em cinco módulos com barra de progresso e dica conceitual por tema. A última série vira o tabuleiro para treinar com as pretas. |
+| **Aprender** | 20 lições organizadas em 3 trilhas guiadas (*Fundamentos*, *Tática e Pretas* e *Finais*) e cinco módulos com barra de progresso e dica conceitual por tema. A última série vira o tabuleiro para treinar com as pretas. |
 | **Aberturas** | Pesquise pelo nome ou pelo código ECO, como `C50`. Pratique uma das 3.732 linhas com qualquer cor. O exercício pede a sequência escolhida, mesmo quando existem outras jogadas válidas. |
 | **Táticas** | Resolva posições entre 7.568 exercícios locais com dicas didáticas por tema e seta explicativa. O app procura problemas próximos da sua pontuação e executa as respostas do adversário. |
 | **Meus erros** | Refaça até 250 posições selecionadas em revisões concluídas. O treino do dia inclui as novas posições e aquelas cuja data de revisão chegou. |
@@ -93,7 +95,14 @@ O anfitrião usa o app e o convidado precisa apenas de um navegador. É possíve
 
 > **Privacidade da sala.** O link dá acesso à vaga do convidado. Quem o receber poderá jogar nessa vaga. A conexão usa HTTP sem criptografia. Use uma rede de confiança e não exponha a porta à internet. Fechar a janela da sala encerra o servidor e apaga a partida.
 
-As salas atuais são para duas pessoas, sem relógio, dicas, ranking, revisão pós-jogo ou histórico permanente. O Discord pode servir para enviar o convite, mas não há integração com ele. Pessoas em casas diferentes ainda não conseguem entrar pela internet apenas com esse link.
+As salas de **Amigos LAN** são para duas pessoas na mesma rede privada, sem relógio, dicas, ranking, revisão pós-jogo ou histórico permanente. O Discord pode servir para enviar o convite, mas não há integração com ele.
+
+### Jogar pela Internet (portal web separado)
+
+O botão **Internet** é separado de **Amigos LAN** e nunca embute login ou credenciais dentro do Electron. Ele abre o portal web separado (`online/server.cjs`) diretamente no navegador padrão do sistema por meio de IPC validado no processo principal:
+
+- **Com `ROQUE_ONLINE_URL` configurada (apenas HTTPS):** clicar em **Internet** abre diretamente o endereço HTTPS configurado no navegador padrão.
+- **Sem configuração:** o app abre um painel honesto explicando como iniciar o servidor separado localmente com `npm run online` (acessível apenas em `http://127.0.0.1:8787`, sem expor nada publicamente) ou informar o endereço `https://...` do servidor de um anfitrião, validado no processo principal antes de abrir no navegador.
 
 <a name="analise"></a>
 ## Como interpretar a revisão
@@ -195,11 +204,13 @@ flowchart TD
 
 | Arquivos | Responsabilidade |
 |---|---|
-| [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, comunicação com o Ollama, seleção de rede e abertura da sala. |
-| [index.html](index.html), [style.css](style.css), [studio.css](studio.css), [v31.css](v31.css) e [app.mjs](app.mjs) | Interface principal unificada, partida, controles, pontos, histórico e integração com a galeria e o roteiro. |
-| [bots.mjs](bots.mjs), [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs) e [ai/](ai/) | Avatares SVG locais, galeria interativa e recomendações por rating, relógio, escolha ponderada de lances e execução local do modelo Maia-3 5M com ONNX Runtime Web. |
-| [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico, navegação e conexão pós-jogo. |
-| [study.mjs](study.mjs), [learn.mjs](learn.mjs), [tactics.mjs](tactics.mjs) e [spacing.mjs](spacing.mjs) | Roteiro diário personalizado, progresso local, dicas didáticas, lições, exercícios e repetição espaçada. |
+| [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, comunicação com o Ollama, seleção de rede LAN, abertura da sala e IPC seguro do portal **Internet** (`ROQUE_ONLINE_URL` HTTPS / loopback `127.0.0.1:8787`). |
+| [index.html](index.html), [style.css](style.css), [studio.css](studio.css), [v31.css](v31.css) e [app.mjs](app.mjs) | Interface principal responsiva (940×720+), partida, falas contextuais dos bots, controles, pontos, histórico, portal Internet e integração com galeria, roteiro e professores. |
+| [bots.mjs](bots.mjs), [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs) e [ai/](ai/) | Avatares SVG variados e originais, personalidades e falas contextuais, galeria interativa e recomendações por rating, relógio, escolha ponderada de lances e execução local do modelo Maia-3 5M com ONNX Runtime Web. |
+| [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico, navegação, explicação de iniciante e ponte ao professor na revisão. |
+| [study.mjs](study.mjs), [learn.mjs](learn.mjs), [tactics.mjs](tactics.mjs) e [spacing.mjs](spacing.mjs) | Roteiro diário personalizado, trilhas da Academia, explicações didáticas para iniciantes, progresso local, lições, exercícios e repetição espaçada. |
+| `mentor.mjs` e `mentor.css` | Módulo de professores integrado ao botão **Professores** (`#teachers`) e à ponte da revisão. |
+| `online/server.cjs` | Servidor web separado iniciado com `npm run online`, aberto no navegador padrão via botão **Internet**. |
 | [openings/](openings/), [openings.json](openings.json) e [lines.json](lines.json) | Dados de origem, nomes traduzidos, índice por posição e sequências de estudo. |
 | [lessons.json](lessons.json), [puzzles.json](puzzles.json) e [rivals.json](rivals.json) | Conteúdo das lições, exercícios táticos e parâmetros dos 48 perfis adicionais. |
 | [room.cjs](room.cjs) e [match.cjs](match.cjs) | Servidor HTTP, credenciais por vaga, estado da sala, regras de turno, desistência e revanche. |
@@ -224,11 +235,12 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | Comando | Resultado |
 |---|---|
 | `npm start` | Abre o aplicativo desktop. |
+| `npm run online` | Inicia o servidor web separado (`online/server.cjs`) em loopback local (`http://127.0.0.1:8787`). |
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3, repetição de erros, galeria de bots, roteiro diário e conexão pós-jogo. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.1/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.2/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.2/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -254,6 +266,13 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 
 <a name="retomada"></a>
 ## Onde paramos e como retomar
+
+### Novidades da versão 3.2
+
+1. **Navegação 940×720 aprimorada:** barra lateral compacta com rótulos legíveis em todas as dimensões suportadas (sem barras de rolagem indevidas na tela principal), separando claramente **Amigos LAN**, **Internet** e **Professores**.
+2. **Integração de Professores e Portal Internet seguro:** `index.html` carrega `mentor.mjs` e `mentor.css` ligados ao botão `#teachers`; o botão **Internet** (`#online`) abre o portal web separado apenas no navegador padrão via IPC validado no `main.cjs` (`ROQUE_ONLINE_URL` HTTPS ou loopback `http://127.0.0.1:8787`, além de campo opcional HTTPS do anfitrião validado no processo principal), sem nunca embutir login no Electron.
+3. **Personalidade dos bots:** avatares originais muito mais variados para todos os 53 perfis (paletas, penteados, expressões, acessórios e detalhes exclusivos dos 5 bots Stockfish) acompanhados de falas contextuais não intrusivas e dispensáveis durante a partida.
+4. **Revisão para iniciantes e Academia com trilhas:** explicação em português simples do lance e da avaliação na aba **Lances**, ponte direta ao professor (`#walkOpenTeacher` e `#reviewOpenTeacher`) e Academia organizada em 3 trilhas guiadas com acompanhamento por trilha.
 
 ### Novidades da versão 3.1
 

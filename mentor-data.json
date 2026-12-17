@@ -1,0 +1,252 @@
+{
+  "teachers": [
+    {
+      "id": "clara",
+      "name": "Profa. Clara Mendes",
+      "shortName": "Clara",
+      "title": "Fundamentos e Aberturas Clássicas",
+      "level": "Iniciante · Didática",
+      "tagline": "Explica cada lance com calma, clareza e foco nos princípios essenciais.",
+      "bio": "Ideal para quem está montando o primeiro repertório. Prioriza centro, desenvolvimento rápido das peças e segurança do rei sem decoreba.",
+      "specialty": "Clássicas e iniciantes",
+      "focusEcos": ["C50", "C53", "C54", "C44", "C45", "C47", "D02", "D06"],
+      "palette": {
+        "bg": "#1f322d",
+        "accent": "#7ad3b8",
+        "cloth": "#2f574b",
+        "skin": "#f0d7bd",
+        "hair": "#362721",
+        "trim": "#b7db7c"
+      },
+      "avatar": {
+        "hairStyle": "bun",
+        "glasses": true,
+        "badge": "book"
+      },
+      "recommendedQueries": [
+        { "label": "Abertura Italiana", "query": "C50 Abertura Italiana", "color": "w" },
+        { "label": "Sistema Londres", "query": "D02 Sistema Londres", "color": "w" },
+        { "label": "Abertura Escocesa", "query": "C45 Abertura Escocesa", "color": "w" },
+        { "label": "Quatro Cavalos", "query": "C47 Quatro Cavalos", "color": "w" }
+      ],
+      "voice": {
+        "greeting": "Vamos aprender sem pressa! Escreva o que quer treinar — como 'Italiana de brancas' ou 'defesa sólida contra e4' — ou escolha uma variante abaixo.",
+        "sessionIntro": "Observe como cada lance conecta desenvolvimento e controle do centro. Jogue quando estiver pronto!",
+        "correct": [
+          "Excelente! Você seguiu o plano natural da abertura.",
+          "Muito bem! Lance limpo e fiel aos princípios clássicos.",
+          "Perfeito! Cada peça agora trabalha em harmonia."
+        ],
+        "alternative": "Boa intuição! Esse lance é jogável no xadrez, mas segue por outro caminho fora da variante que estamos praticando agora.",
+        "imprecision": "Quase lá! Esse lance cede um pouco de espaço ou tempo. Veja o motivo abaixo e tente de novo mantendo a posição.",
+        "blunder": "Calma — esse lance cria um risco concreto na posição. Veja o que o adversário ameaça e tente outra escolha.",
+        "complete": "Parabéns! Você concluiu toda a linha entendendo a ideia de cada lance. Que tal repetir ou inverter a cor?"
+      }
+    },
+    {
+      "id": "rafael",
+      "name": "Prof. Rafael Duarte",
+      "shortName": "Rafael",
+      "title": "Ataque, Gambitos e Tática Viva",
+      "level": "Intermediário · Energético",
+      "tagline": "Treina iniciativa, ataque ao rei e atenção constante a golpes táticos.",
+      "bio": "Focado em aberturas abertas e combativas. Ensina a punir erros de desenvolvimento e a enxergar ameaças diretas antes de mover.",
+      "specialty": "Ataque e gambitos",
+      "focusEcos": ["C51", "C52", "C55", "C57", "B21", "B76", "B90", "C30"],
+      "palette": {
+        "bg": "#332524",
+        "accent": "#e59a73",
+        "cloth": "#5d3832",
+        "skin": "#e8c4a0",
+        "hair": "#1f2429",
+        "trim": "#f0c87d"
+      },
+      "avatar": {
+        "hairStyle": "short",
+        "glasses": false,
+        "badge": "bolt"
+      },
+      "recommendedQueries": [
+        { "label": "Gambito Evans", "query": "C51 Evans Gambit", "color": "w" },
+        { "label": "Defesa dos Dois Cavalos", "query": "C55 Dois Cavalos", "color": "b" },
+        { "label": "Siciliana Dragão", "query": "B70 Siciliana Dragon", "color": "b" },
+        { "label": "Fígado Frito (C57)", "query": "C57 Fried Liver", "color": "w" }
+      ],
+      "voice": {
+        "greeting": "Hora de jogar com iniciativa! Peça um ataque, um gambito ou uma defesa aguda e vamos praticar os golpes no tabuleiro.",
+        "sessionIntro": "Olho vivo nas diagonais e nas casas fracas! Aqui cada tempo faz diferença.",
+        "correct": [
+          "Na mosca! Pressão máxima na posição.",
+          "Jogada firme! Você manteve a iniciativa do início ao fim.",
+          "Show! Esse é exatamente o lance ativo da variante."
+        ],
+        "alternative": "Lance criativo e jogável! Ele não perde material, mas tira o foco da sequência principal desta variante.",
+        "imprecision": "Cuidado com o ritmo! Esse lance desacelera seu plano e deixa o adversário respirar.",
+        "blunder": "Alerta tático! Esse lance abre brecha concreta para contra-ataque ou perda de peça. Confira a ameaça e refaça o lance.",
+        "complete": "Linha dominada! Você manteve o ritmo tático até o final. Pronto para subir o nível na próxima variante?"
+      }
+    },
+    {
+      "id": "helena",
+      "name": "Profa. Helena Vasconcelos",
+      "shortName": "Helena",
+      "title": "Defesas Sólidas e Estratégia",
+      "level": "Todos os níveis · Estratégica",
+      "tagline": "Especialista em estruturas confiáveis para neutralizar ataques de brancas ou pretas.",
+      "bio": "Ajuda você a jogar com segurança mesmo sob pressão. Domina Caro-Kann, Francesa, Eslava, Gambito da Dama e Abertura Inglesa.",
+      "specialty": "Defesas sólidas",
+      "focusEcos": ["B10", "B12", "B18", "C00", "C02", "D10", "D30", "A10"],
+      "palette": {
+        "bg": "#212b3a",
+        "accent": "#7db8e8",
+        "cloth": "#344966",
+        "skin": "#f2decb",
+        "hair": "#47374d",
+        "trim": "#9fd3f5"
+      },
+      "avatar": {
+        "hairStyle": "bob",
+        "glasses": true,
+        "badge": "shield"
+      },
+      "recommendedQueries": [
+        { "label": "Defesa Caro-Kann", "query": "B12 Caro-Kann", "color": "b" },
+        { "label": "Defesa Francesa", "query": "C02 Defesa Francesa", "color": "b" },
+        { "label": "Defesa Eslava", "query": "D10 Defesa Eslava", "color": "b" },
+        { "label": "Abertura Inglesa", "query": "A20 Abertura Inglesa", "color": "w" }
+      ],
+      "voice": {
+        "greeting": "Uma boa defesa dá tranquilidade para toda a partida. Diga contra qual lance quer se preparar ou escolha uma estrutura sólida.",
+        "sessionIntro": "Observe a estrutura de peões: cada lance aqui evita fraquezas e prepara seu contra-ataque no momento certo.",
+        "correct": [
+          "Muito sólido! Sua estrutura ficou bem protegida.",
+          "Preciso e econômico — nenhuma fraqueza desnecessária.",
+          "Ótima leitura posicional! A posição segue totalmente sob controle."
+        ],
+        "alternative": "Interessante: o lance é estruturalmente aceitável, mas leva a outro tipo de posição fora desta variante.",
+        "imprecision": "Atenção à harmonia das peças: esse lance concede uma pequena vantagem estrutural ao adversário.",
+        "blunder": "Cuidado! Esse lance quebra a coordenação da sua posição e permite uma resposta forte. Veja o porquê e tente novamente.",
+        "complete": "Excelente consistência! Você montou a estrutura com segurança do começo ao fim."
+      }
+    },
+    {
+      "id": "caio",
+      "name": "Prof. Caio Nogueira",
+      "shortName": "Caio",
+      "title": "Contrajogo e Sistemas Dinâmicos",
+      "level": "Intermediário/Avançado · Prático",
+      "tagline": "Ensina planos modernos de fianchetto, desequilíbrios e luta ativa pelo centro.",
+      "bio": "Para quem quer entender a lógica por trás de Índia do Rei, Nimzoíndia, Espanhola (Ruy López) e Siciliana moderna.",
+      "specialty": "Sistemas dinâmicos",
+      "focusEcos": ["E60", "E70", "E20", "C65", "C70", "B90", "B07", "A09"],
+      "palette": {
+        "bg": "#2c2838",
+        "accent": "#c0a3ed",
+        "cloth": "#493f63",
+        "skin": "#e9cbb0",
+        "hair": "#232931",
+        "trim": "#e9c983"
+      },
+      "avatar": {
+        "hairStyle": "wave",
+        "glasses": false,
+        "badge": "compass"
+      },
+      "recommendedQueries": [
+        { "label": "Índia do Rei", "query": "E60 Defesa Índia do Rei", "color": "b" },
+        { "label": "Defesa Nimzoíndia", "query": "E20 Nimzoíndia", "color": "b" },
+        { "label": "Ruy López (Espanhola)", "query": "C65 Abertura Espanhola", "color": "w" },
+        { "label": "Siciliana Najdorf", "query": "B90 Najdorf", "color": "b" }
+      ],
+      "voice": {
+        "greeting": "Pronto para criar posições ricas de jogo? Escreva uma abertura, código ECO ou estilo que você quer explorar.",
+        "sessionIntro": "Repare como a ideia aqui é disputar casas-chave com peças ativas e preparar rupturas no centro.",
+        "correct": [
+          "Mandou bem! Esse lance mantém toda a energia da variante.",
+          "Exato! Você preservou o plano dinâmico da linha.",
+          "Ótima jogada — agora suas peças ganham alvos claros."
+        ],
+        "alternative": "Boa alternativa prática! Funciona bem no tabuleiro, embora saia do plano específico desta variante.",
+        "imprecision": "Esse lance deixa o adversário se organizar fácil demais. Veja a resposta sugerida e tente o lance da linha.",
+        "blunder": "Ops — esse desvio dá um alvo imediato para o adversário. Analise a ameaça marcada e tente outra jogada.",
+        "complete": "Excelente treino! Você pegou o ritmo dos planos dessa variante. Vamos praticar outra ramificação?"
+      }
+    }
+  ],
+  "quickTopics": [
+    { "label": "Italiana", "query": "Abertura Italiana", "color": "w", "hint": "Clássica de 1.e4" },
+    { "label": "Londres", "query": "Sistema Londres", "color": "w", "hint": "Fácil e versátil" },
+    { "label": "Siciliana", "query": "Defesa Siciliana", "color": "b", "hint": "Ativa contra 1.e4" },
+    { "label": "Caro-Kann", "query": "Defesa Caro-Kann", "color": "b", "hint": "Sólida contra 1.e4" },
+    { "label": "Francesa", "query": "Defesa Francesa", "color": "b", "hint": "Contra-ataque em d4" },
+    { "label": "Gambito da Dama", "query": "Gambito da Dama", "color": "w", "hint": "Pressão central com d4" },
+    { "label": "Espanhola", "query": "Abertura Espanhola", "color": "w", "hint": "Ruy López clássica" },
+    { "label": "Índia do Rei", "query": "Defesa Índia do Rei", "color": "b", "hint": "Dinâmica contra 1.d4" },
+    { "label": "Contra 1.e4", "query": "defesa solida contra e4", "color": "b", "hint": "Opções confiáveis" },
+    { "label": "Contra 1.d4", "query": "como responder a d4", "color": "b", "hint": "Defesas clássicas" }
+  ],
+  "aliases": [
+    { "triggers": ["italiana", "italian", "giuoco", "piano", "pianissimo"], "terms": ["Abertura Italiana", "Giuoco"], "ecos": ["C50", "C53", "C54"], "defaultColor": "w" },
+    { "triggers": ["evans", "gambito evans"], "terms": ["Evans Gambit", "Abertura Italiana"], "ecos": ["C51", "C52"], "defaultColor": "w" },
+    { "triggers": ["figado frito", "fried liver", "fegatello", "dois cavalos", "two knights"], "terms": ["Fried Liver", "Dois Cavalos", "Two Knights"], "ecos": ["C55", "C57", "C58"], "defaultColor": "w" },
+    { "triggers": ["siciliana", "sicilian"], "terms": ["Defesa Siciliana"], "ecos": ["B20", "B30", "B50", "B70", "B90"], "defaultColor": "b" },
+    { "triggers": ["najdorf"], "terms": ["Najdorf", "Defesa Siciliana"], "ecos": ["B90", "B92", "B96", "B99"], "defaultColor": "b" },
+    { "triggers": ["dragao", "dragon"], "terms": ["Dragon", "Defesa Siciliana"], "ecos": ["B70", "B72", "B76"], "defaultColor": "b" },
+    { "triggers": ["alapin"], "terms": ["Alapin", "Defesa Siciliana"], "ecos": ["B22"], "defaultColor": "w" },
+    { "triggers": ["caro kann", "caro-kann", "carokann", "caro"], "terms": ["Defesa Caro-Kann"], "ecos": ["B10", "B12", "B13", "B18"], "defaultColor": "b" },
+    { "triggers": ["francesa", "french"], "terms": ["Defesa Francesa"], "ecos": ["C00", "C01", "C02", "C10", "C11"], "defaultColor": "b" },
+    { "triggers": ["espanhola", "ruy lopez", "ruy", "lopez", "spanish"], "terms": ["Abertura Espanhola", "Ruy López"], "ecos": ["C60", "C65", "C70", "C80", "C84"], "defaultColor": "w" },
+    { "triggers": ["berlim", "berlin"], "terms": ["Berlin", "Abertura Espanhola"], "ecos": ["C65", "C67"], "defaultColor": "b" },
+    { "triggers": ["escocesa", "scotch"], "terms": ["Abertura Escocesa", "Scotch"], "ecos": ["C44", "C45"], "defaultColor": "w" },
+    { "triggers": ["petrov", "petroff", "russa"], "terms": ["Defesa Petrov"], "ecos": ["C42", "C43"], "defaultColor": "b" },
+    { "triggers": ["philidor", "filidor"], "terms": ["Defesa Philidor"], "ecos": ["C41"], "defaultColor": "b" },
+    { "triggers": ["quatro cavalos", "four knights", "4 cavalos"], "terms": ["Quatro Cavalos"], "ecos": ["C47", "C48", "C49"], "defaultColor": "w" },
+    { "triggers": ["viena", "vienna"], "terms": ["Vienna", "Viena"], "ecos": ["C25", "C26", "C27", "C28", "C29"], "defaultColor": "w" },
+    { "triggers": ["gambito do rei", "king's gambit", "kings gambit"], "terms": ["Gambito do Rei", "King's Gambit"], "ecos": ["C30", "C33", "C36"], "defaultColor": "w" },
+    { "triggers": ["escandinava", "scandinavian"], "terms": ["Escandinava", "Scandinavian"], "ecos": ["B01"], "defaultColor": "b" },
+    { "triggers": ["pirc"], "terms": ["Defesa Pirc"], "ecos": ["B07", "B08", "B09"], "defaultColor": "b" },
+    { "triggers": ["alekhine"], "terms": ["Defesa Alekhine"], "ecos": ["B02", "B03", "B04", "B05"], "defaultColor": "b" },
+    { "triggers": ["moderna", "modern"], "terms": ["Defesa Moderna"], "ecos": ["B06"], "defaultColor": "b" },
+    { "triggers": ["londres", "london", "sistema londres"], "terms": ["Sistema Londres", "London System"], "ecos": ["D02", "D00"], "defaultColor": "w" },
+    { "triggers": ["gambito da dama", "queens gambit", "queen's gambit", "qgd", "qga"], "terms": ["Gambito da Dama"], "ecos": ["D06", "D20", "D30", "D35", "D37"], "defaultColor": "w" },
+    { "triggers": ["recusado", "declined"], "terms": ["Gambito da Dama Recusado"], "ecos": ["D30", "D35", "D37"], "defaultColor": "b" },
+    { "triggers": ["eslava", "slav"], "terms": ["Defesa Eslava"], "ecos": ["D10", "D11", "D15"], "defaultColor": "b" },
+    { "triggers": ["semieslava", "semi-slav", "semislav"], "terms": ["Semieslava"], "ecos": ["D43", "D45"], "defaultColor": "b" },
+    { "triggers": ["india do rei", "king's indian", "kings indian", "kid"], "terms": ["Defesa Índia do Rei"], "ecos": ["E60", "E61", "E70", "E90"], "defaultColor": "b" },
+    { "triggers": ["india da dama", "queen's indian", "queens indian"], "terms": ["Defesa Índia da Dama"], "ecos": ["E12", "E15"], "defaultColor": "b" },
+    { "triggers": ["nimzoindia", "nimzo-india", "nimzo", "nimzo indian"], "terms": ["Defesa Nimzoíndia"], "ecos": ["E20", "E32", "E40"], "defaultColor": "b" },
+    { "triggers": ["grunfeld", "gruenfeld"], "terms": ["Grünfeld"], "ecos": ["D80", "D85", "D90"], "defaultColor": "b" },
+    { "triggers": ["catala", "catalan"], "terms": ["Catalã", "Catalan"], "ecos": ["E00", "E01", "E04", "E06"], "defaultColor": "w" },
+    { "triggers": ["inglesa", "english"], "terms": ["Abertura Inglesa"], "ecos": ["A10", "A20", "A25", "A30"], "defaultColor": "w" },
+    { "triggers": ["reti"], "terms": ["Abertura Réti"], "ecos": ["A09", "A11"], "defaultColor": "w" },
+    { "triggers": ["holandesa", "dutch"], "terms": ["Holandesa", "Dutch"], "ecos": ["A80", "A85"], "defaultColor": "b" },
+    { "triggers": ["benoni"], "terms": ["Benoni"], "ecos": ["A60", "A65", "A70"], "defaultColor": "b" },
+    { "triggers": ["bird"], "terms": ["Abertura Bird"], "ecos": ["A02", "A03"], "defaultColor": "w" },
+    { "triggers": ["contra e4", "responder e4", "responder a e4", "defesa contra e4", "defesa solida"], "terms": ["Defesa Caro-Kann", "Defesa Francesa", "Defesa Petrov", "Defesa Siciliana"], "ecos": ["B12", "C00", "C42", "B20"], "defaultColor": "b" },
+    { "triggers": ["contra d4", "responder d4", "responder a d4", "defesa contra d4"], "terms": ["Gambito da Dama Recusado", "Defesa Eslava", "Defesa Índia do Rei", "Defesa Nimzoíndia"], "ecos": ["D30", "D10", "E60", "E20"], "defaultColor": "b" },
+    { "triggers": ["ataque", "agressiva", "gambito", "tatica"], "terms": ["Gambit", "Gambito", "Attack", "Ataque"], "ecos": ["C51", "C57", "B21", "C44"], "defaultColor": "w" },
+    { "triggers": ["iniciante", "basico", "simples", "comecar", "facil"], "terms": ["Abertura Italiana", "Sistema Londres", "Abertura Escocesa", "Defesa Caro-Kann", "Gambito da Dama"], "ecos": ["C50", "D02", "C45", "B12", "D06"], "defaultColor": "w" }
+  ],
+  "familyGuides": {
+    "Abertura Italiana": "Controla o centro com e4, desenvolve cavalo e bispo mirando a casa sensível f7 e prepara o roque rápido.",
+    "Defesa Siciliana": "Responde a 1.e4 de forma assimétrica com c5, lutando pela casa d4 e buscando contrajogo ativo na ala da dama.",
+    "Sistema Londres": "Sistema sólido e fácil de lembrar: desenvolve o bispo para f4 antes de e3, construindo uma pirâmide firme no centro.",
+    "Defesa Caro-Kann": "Prepara o golpe central d5 com o apoio de c6, mantendo o bispo de casas claras livre para se desenvolver.",
+    "Defesa Francesa": "Constrói uma cadeia de peões sólida com e6 e d5 para depois atacar a base do centro branco com c5.",
+    "Abertura Espanhola": "Pressiona o cavalo de c6 (defensor de e5) com Bb5 para disputar o centro a médio prazo com grande flexibilidade.",
+    "Gambito da Dama": "Oferece temporariamente o peão lateral c4 para desviar o peão central preto de d5 e dominar o centro.",
+    "Gambito da Dama Recusado": "Mantém uma presença firme em d5 com apoio de e6, priorizando desenvolvimento seguro e roque rápido.",
+    "Defesa Eslava": "Apoia o peão central de d5 com c6 sem prender o bispo de c8, gerando posições sólidas e equilibradas.",
+    "Defesa Índia do Rei": "Permite que as brancas ocupem o centro no início para depois contra-atacar com fianchetto em g7 e rupturas e5 ou c5.",
+    "Defesa Nimzoíndia": "Crava o cavalo em c3 com Bb4 para controlar a casa e4 e criar desequilíbrios estratégicos imediatos.",
+    "Defesa Índia da Dama": "Controla o centro à distância usando o bispo fianchetado em b7 e desenvolvimento harmônico.",
+    "Abertura Escocesa": "Abre o centro imediatamente com 3.d4, criando jogo ativo, linhas abertas e tática direta.",
+    "Defesa Petrov": "Contra-ataca o peão de e4 imediatamente com Cf6, buscando simetria ativa e grande solidez.",
+    "Abertura Inglesa": "Controla a casa central d5 pela lateral com 1.c4, oferecendo transições flexíveis e jogo estratégico.",
+    "Abertura dos Quatro Cavalos": "Desenvolvimento clássico e simétrico dos cavalos, excelente para consolidar princípios básicos.",
+    "Defesa Pirc": "Desenvolvimento hipermoderno com d6, Cf6 e g6 para contra-atacar o centro branco mais adiante.",
+    "Defesa Escandinava": "Desafia imediatamente o peão de e4 com 1...d5, simplificando o centro desde o primeiro lance.",
+    "Abertura Réti": "Controla o centro com peças (Cf3 e c4/g3) antes de definir a estrutura de peões.",
+    "Defesa Philidor": "Apoia e5 com d6 para construir uma posição compacta e resistente."
+  }
+}

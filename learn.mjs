@@ -5,7 +5,7 @@ import extra from './extra.json' with { type: 'json' };
 import { dueTasks } from './spacing.mjs';
 import { practice } from './tactics.mjs';
 import puzzles from './puzzles.json' with { type: 'json' };
-import { didacticThemeTip, recordStudyActivity } from './study.mjs';
+import { didacticThemeTip, recordStudyActivity, ACADEMY_TRACKS, trackForLesson } from './study.mjs';
 
 const $ = id => document.getElementById(id);
 
@@ -17,9 +17,11 @@ export function openAcademy(startIndex = null) {
       <span class="caption">Academia Roque</span>
       <span id="count"></span></div>
       <div class="academy-progress" aria-hidden="true"><span id="academyBar"></span></div>
+      <div id="academyTracks" class="academy-tracks" role="group" aria-label="Trilhas da Academia"></div>
       <div class="practice" id="practice"></div>
     </div>
     <div class="guide">
+      <div id="trackBanner" class="track-banner"></div>
       <select id="course" aria-label="Módulo">
         <option value="0">Primeiros passos</option>
         <option value="4">Tática essencial</option>
@@ -93,6 +95,41 @@ export function openAcademy(startIndex = null) {
     count.textContent = completed + ' / ' + total + ' concluídas';
     const bar = $('academyBar');
     if (bar) bar.style.width = Math.round((completed / total) * 100) + '%';
+
+    const activeTrack = trackForLesson(index);
+    const tracksEl = $('academyTracks');
+    if (tracksEl) {
+      tracksEl.replaceChildren();
+      for (const tr of ACADEMY_TRACKS) {
+        const trDone = tr.lessonIndexes.filter(i => localStorage['lesson' + i] === '1').length;
+        const trTotal = tr.lessonIndexes.length;
+        const isCurrent = tr.id === activeTrack.id;
+        const pct = Math.round((trDone / trTotal) * 100);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'track-pill' + (isCurrent ? ' active' : '') + (trDone === trTotal ? ' done' : '');
+        btn.dataset.track = tr.id;
+        btn.setAttribute('aria-pressed', String(isCurrent));
+        btn.title = tr.summary;
+        btn.innerHTML = `
+          <span class="track-pill-top"><strong>${tr.title}</strong><em>${trDone}/${trTotal}</em></span>
+          <span class="track-pill-sub">${tr.level}</span>
+          <span class="track-pill-bar"><i style="width:${pct}%"></i></span>
+        `;
+        btn.onclick = () => {
+          const nextPending = tr.lessonIndexes.find(i => localStorage['lesson' + i] !== '1');
+          load(nextPending ?? tr.lessonIndexes[0]);
+        };
+        tracksEl.append(btn);
+      }
+    }
+
+    const banner = $('trackBanner');
+    if (banner) {
+      const posInTrack = activeTrack.lessonIndexes.indexOf(index) + 1;
+      banner.textContent = `${activeTrack.title} · Etapa ${posInTrack} de ${activeTrack.lessonIndexes.length} · ${activeTrack.summary}`;
+    }
+
     rail.replaceChildren();
     for (let i = index - index % 4; i < index - index % 4 + 4; i++) {
       const b = document.createElement('button'), done = !!localStorage['lesson' + i];

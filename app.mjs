@@ -7,7 +7,7 @@ import { best } from './engine.mjs';
 import { timer } from './clock.mjs';
 import extra from './rivals.json' with { type: 'json' };
 import { choose } from './rivals.mjs';
-import { BASE_BOTS, getBotMeta, botAvatarSvg, playerAvatarSvg, openBotGallery } from './bots.mjs';
+import { BASE_BOTS, getBotMeta, botAvatarSvg, playerAvatarSvg, openBotGallery, botContextualLine } from './bots.mjs';
 import { buildDailyPlan, openDailyPlan } from './study.mjs';
 import { openAcademy } from './learn.mjs';
 
@@ -23,7 +23,34 @@ const clock = timer(flag => {
 
 const bots = [...BASE_BOTS, ...extra];
 let game = new Chess(), side = 'w', bot = 1, finished = false, assisted = false, epoch = 0, rating = Number(localStorage.rating || 800), historyList = JSON.parse(localStorage.games || '[]');
+let announcedOpening = false, lastSpeechPly = -10, speechDismissed = false;
 let ground = Chessground($('board'), { movable: { free: false, events: { after: human } }, premovable: { enabled: false } });
+
+function sayBot(event, detail = {}, force = false) {
+  const box = $('botSpeech');
+  if (!box) return;
+  if (speechDismissed && !force) return;
+  const line = botContextualLine(bot, bots, event, detail);
+  if (!line) return;
+  speechDismissed = false;
+  lastSpeechPly = detail.ply ?? game.history().length;
+  box.hidden = false;
+  box.replaceChildren();
+  const speaker = document.createElement('span');
+  speaker.className = 'bot-speech-name';
+  speaker.textContent = bots[bot][0];
+  const quote = document.createElement('span');
+  quote.className = 'bot-speech-text';
+  quote.textContent = line;
+  const dismiss = document.createElement('button');
+  dismiss.type = 'button';
+  dismiss.className = 'bot-speech-close';
+  dismiss.setAttribute('aria-label', 'Ocultar fala do bot');
+  dismiss.title = 'Ocultar fala';
+  dismiss.textContent = '×';
+  dismiss.onclick = () => { speechDismissed = true; box.hidden = true; };
+  box.append(speaker, quote, dismiss);
+}
 
 function render() {
   const color = c => c === 'w' ? 'white' : 'black', dests = new Map(), moves = game.history({ verbose: true }), last = moves.at(-1);
@@ -93,6 +120,21 @@ async function advance() {
   const ticket = ++epoch;
   $('message').textContent = '';
   render();
+  const moves = game.history({ verbose: true });
+  const last = moves.at(-1);
+  if (last && !game.isGameOver()) {
+    const openingName = $('opening').textContent;
+    if (!announcedOpening && openingName && moves.length >= 2) {
+      announcedOpening = true;
+      sayBot('opening', { opening: openingName, ply: moves.length });
+    } else if (last.color === side && (last.san === 'O-O' || last.san === 'O-O-O')) {
+      sayBot('castle', { ply: moves.length });
+    } else if (game.inCheck() && moves.length - lastSpeechPly >= 4) {
+      sayBot(last.color === side ? 'playerCheck' : 'botCheck', { ply: moves.length });
+    } else if (last.captured && ['q', 'r', 'b', 'n'].includes(last.captured) && moves.length - lastSpeechPly >= 4) {
+      sayBot(last.color === side ? 'playerCapture' : 'botCapture', { ply: moves.length });
+    }
+  }
   if (game.isGameOver()) {
     finish(game.isCheckmate() ? (side === game.turn() ? 0 : 1) : 0.5);
   } else if (game.turn() !== side) {
@@ -138,6 +180,7 @@ function finish(score, reviewNow = true, cause = '') {
   refreshStudyUI();
   const delta = rating - initial;
   markKings($('board'), game.fen(), score === .5 ? 'draw' : score === 1 ? side : (side === 'w' ? 'b' : 'w'));
+  sayBot(score === 1 ? 'win' : score === 0.5 ? 'draw' : 'loss', { ply: game.history().length }, true);
   if (reviewNow && !$('modal').open) openReview(historyList[0]);
   $('status').textContent = (score === 1 ? 'Vitória' : score === 0.5 ? 'Empate' : 'Derrota') + (assisted ? ' · Treino' : ' · ' + (delta > 0 ? '+' : '') + delta + ' pontos');
 }
@@ -200,6 +243,7 @@ function refreshStudyUI() {
 }
 
 advance();
+sayBot('start', { ply: 0 }, true);
 
 bots.forEach(([name, elo], i) => $('bot').add(new Option(name + ' · ' + elo, i, false, i === bot)));
 $('bot').onchange = syncBotPreview;
@@ -224,9 +268,13 @@ $('new').onclick = () => {
   bot = Number($('bot').value);
   game = new Chess();
   assisted = finished = false;
+  announcedOpening = false;
+  lastSpeechPly = -10;
+  speechDismissed = false;
   document.querySelector('#bottom + span').id = 'clock' + side;
   document.querySelector('#top + span').id = 'clock' + (side === 'w' ? 'b' : 'w');
   clock.reset(Number($('time').value), 'w');
+  sayBot('start', { ply: 0 }, true);
   advance();
 };
 $('give').onclick = () => {
@@ -381,13 +429,13 @@ $('friends').onclick = async () => {
   const ips = await window.rooms.networks();
   $('content').innerHTML = `
     <div class="modal-head">
-      <span class="eyebrow">Rede local</span>
-      <h2>Jogar com amigos</h2>
-      <p class="muted-note">Use uma rede privada de confiança. Quem receber o convite poderá jogar com as pretas pelo navegador. A conexão local usa HTTP sem criptografia.</p>
+      <span class="eyebrow">Rede local (LAN)</span>
+      <h2>Amigos na rede local</h2>
+      <p class="muted-note">Para jogar com quem está no mesmo Wi-Fi ou rede privada. Quem receber o convite joga com as pretas pelo navegador, sem criar conta. A conexão local usa HTTP sem criptografia.</p>
     </div>
     <select id="network" aria-label="Rede da sala"></select>
     <button id="host" class="primary">Abrir sala</button>
-    <p id="notice" class="muted-note">Fechar a janela da sala encerra a partida. A mesa funciona sem relógio e sem pontos.</p>
+    <p id="notice" class="muted-note">Fechar a janela da sala encerra a partida. A mesa funciona sem relógio e sem pontos. Para partidas entre redes diferentes, use o botão Internet.</p>
   `;
   for (const ip of ips) $('network').add(new Option('Rede local · ' + ip, ip));
   $('network').add(new Option('Só neste computador', '127.0.0.1'));
@@ -397,5 +445,102 @@ $('friends').onclick = async () => {
   };
   $('modal').showModal();
 };
+
+function openOnlineModal(status, initialError = '') {
+  const savedHost = localStorage.onlineHostUrl || '';
+  const localActive = Boolean(status?.loopbackActive);
+  $('content').innerHTML = `
+    <div id="onlinePanel">
+      <div class="modal-head">
+        <span class="eyebrow">Portal web separado · Navegador padrão</span>
+        <h2>Jogar pela Internet</h2>
+        <p class="muted-note">O Roque desktop continua offline e não embute login nem senhas no Electron. O modo Internet abre o portal web separado diretamente no seu navegador padrão.</p>
+      </div>
+      ${status?.envInvalid ? '<div class="online-alert">A variável <code>ROQUE_ONLINE_URL</code> foi ignorada porque aceita apenas endereços <strong>HTTPS</strong> válidos.</div>' : ''}
+      <div class="online-card">
+        <div class="online-card-top">
+          <strong>1. Servidor separado neste computador</strong>
+          <span class="online-status ${localActive ? 'active' : ''}">${localActive ? '● Ativo em 127.0.0.1:8787' : '○ Não iniciado'}</span>
+        </div>
+        <p class="muted-note">Para iniciar o portal separado localmente sem expor nada publicamente, abra um terminal na pasta do Roque e execute:</p>
+        <pre class="online-cmd"><code>npm run online</code></pre>
+        <p class="muted-note">Depois de iniciado, o portal fica disponível apenas neste computador em <code>http://127.0.0.1:8787</code>.</p>
+        <button type="button" id="openLocalPortal" class="${localActive ? 'primary' : ''}">Abrir portal local (127.0.0.1:8787)</button>
+      </div>
+      <form id="onlineHostForm" class="online-card">
+        <div class="online-card-top">
+          <strong>2. Endereço HTTPS do servidor do anfitrião (opcional)</strong>
+        </div>
+        <p class="muted-note">Se um anfitrião já hospedou o servidor separado com HTTPS, informe o endereço abaixo (validado no processo principal) ou configure <code>ROQUE_ONLINE_URL</code> ao iniciar o app.</p>
+        <div class="online-host-row">
+          <input id="onlineHostInput" type="url" placeholder="https://roque.seu-anfitriao.com" aria-label="Endereço HTTPS do servidor do anfitrião">
+          <button type="submit" id="openHostPortal" class="primary">Abrir HTTPS</button>
+        </div>
+      </form>
+      <p id="onlineFeedback" class="online-feedback" role="status"></p>
+      <div class="online-lan-bridge">
+        <span>Está no mesmo Wi-Fi que seu amigo?</span>
+        <button type="button" id="switchToLan">Abrir Amigos LAN</button>
+      </div>
+    </div>
+  `;
+  const input = $('onlineHostInput');
+  const feedback = $('onlineFeedback');
+  if (input && savedHost) input.value = savedHost;
+  if (feedback && initialError) feedback.textContent = initialError;
+
+  $('openLocalPortal').onclick = async () => {
+    feedback.textContent = 'Verificando servidor local em 127.0.0.1:8787…';
+    const res = await window.onlinePortal.openLoopback().catch(() => ({ ok: false, error: 'Falha ao consultar o processo principal.' }));
+    if (res?.ok) {
+      feedback.textContent = 'Portal local aberto no navegador padrão.';
+      $('modal').close();
+      $('message').textContent = 'Portal online local aberto no navegador padrão.';
+    } else {
+      feedback.textContent = res?.error || 'Inicie o servidor separado com "npm run online" e tente novamente.';
+    }
+  };
+
+  $('onlineHostForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const candidate = input.value.trim();
+    if (!candidate) {
+      feedback.textContent = 'Digite um endereço HTTPS (ex.: https://roque.exemplo.com) ou use o servidor local acima.';
+      return;
+    }
+    const res = await window.onlinePortal.openHost(candidate).catch(() => ({ ok: false, error: 'Falha ao validar endereço.' }));
+    if (res?.ok) {
+      try { localStorage.onlineHostUrl = res.url; } catch {}
+      $('modal').close();
+      $('message').textContent = 'Portal do anfitrião aberto no navegador padrão.';
+    } else {
+      feedback.textContent = res?.error || 'Endereço inválido. Use apenas URL HTTPS completa.';
+    }
+  };
+
+  $('switchToLan').onclick = () => {
+    $('modal').close();
+    $('friends').click();
+  };
+
+  $('modal').showModal();
+}
+
+if ($('online')) {
+  $('online').onclick = async () => {
+    const portal = window.onlinePortal;
+    if (!portal) return openOnlineModal(null, 'Canal IPC do portal online indisponível neste ambiente.');
+    const status = await portal.status().catch(() => null);
+    if (status?.configured) {
+      const res = await portal.openEnv().catch(() => ({ ok: false, error: 'Não foi possível abrir o portal online.' }));
+      if (res?.ok) {
+        $('message').textContent = 'Portal online aberto no navegador padrão.';
+        return;
+      }
+      return openOnlineModal(status, res?.error || 'Não foi possível abrir o portal configurado.');
+    }
+    openOnlineModal(status);
+  };
+}
 
 for (const item of document.querySelectorAll('nav button')) item.title = item.title || item.getAttribute('aria-label');
