@@ -10,6 +10,7 @@ const { chromium, _electron } = require("playwright"),
   try {
     const p = await app.firstWindow();
     p.setDefaultTimeout(7000);
+    await p.waitForLoadState("load");
     await p.click("#friends");
     await p.selectOption("#network", "127.0.0.1");
     const wp = app.waitForEvent("window", { timeout: 7000 });

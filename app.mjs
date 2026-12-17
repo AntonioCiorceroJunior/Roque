@@ -10,6 +10,7 @@ import { choose } from './rivals.mjs';
 import { BASE_BOTS, getBotMeta, botAvatarSvg, playerAvatarSvg, openBotGallery, botContextualLine } from './bots.mjs';
 import { buildDailyPlan, openDailyPlan } from './study.mjs';
 import { openAcademy } from './learn.mjs';
+import { initHome } from './home.mjs';
 
 const $ = id => document.getElementById(id);
 
@@ -22,7 +23,7 @@ const clock = timer(flag => {
 });
 
 const bots = [...BASE_BOTS, ...extra];
-let game = new Chess(), side = 'w', bot = 1, finished = false, assisted = false, epoch = 0, rating = Number(localStorage.rating || 800), historyList = JSON.parse(localStorage.games || '[]');
+let game = new Chess(), side = 'w', bot = 1, matchTime = 0, finished = false, assisted = false, epoch = 0, rating = Number(localStorage.rating || 800), historyList = JSON.parse(localStorage.games || '[]');
 let announcedOpening = false, lastSpeechPly = -10, speechDismissed = false;
 let ground = Chessground($('board'), { movable: { free: false, events: { after: human } }, premovable: { enabled: false } });
 
@@ -185,27 +186,79 @@ function finish(score, reviewNow = true, cause = '') {
   $('status').textContent = (score === 1 ? 'Vitória' : score === 0.5 ? 'Empate' : 'Derrota') + (assisted ? ' · Treino' : ' · ' + (delta > 0 ? '+' : '') + delta + ' pontos');
 }
 
-function syncBotPreview() {
-  const idx = Number($('bot').value);
-  const meta = getBotMeta(idx, bots);
+function syncBotPreview(idx = bot) {
+  const safeIdx = Number.isInteger(idx) && bots[idx] ? idx : bot;
+  const meta = getBotMeta(safeIdx, bots);
   $('bio').textContent = meta.summary + ' · ' + meta.pace;
-  if ($('botAvatarBtn')) $('botAvatarBtn').innerHTML = botAvatarSvg(idx, bots);
+  if ($('botAvatarBtn')) $('botAvatarBtn').innerHTML = botAvatarSvg(safeIdx, bots);
+  if ($('botNameBtn')) {
+    $('botNameBtn').replaceChildren();
+    const nameEl = document.createElement('span');
+    nameEl.className = 'bot-name-label';
+    nameEl.textContent = meta.name;
+    const eloEl = document.createElement('span');
+    eloEl.className = 'bot-name-elo';
+    eloEl.textContent = String(meta.elo);
+    $('botNameBtn').append(nameEl, eloEl);
+    $('botNameBtn').title = `Trocar adversário (atual: ${meta.name} · ${meta.elo})`;
+  }
   if ($('botCard')) $('botCard').title = meta.personality;
 }
 
-function openGallery() {
+function startMatch({ nextBot = Number($('bot').value), nextSide = $('side').value, nextTime = $('time').value } = {}) {
+  const parsedBot = Number(nextBot);
+  const targetBot = Number.isInteger(parsedBot) && bots[parsedBot] ? parsedBot : bot;
+  const targetSide = nextSide === 'b' ? 'b' : 'w';
+  const parsedTime = Number(nextTime);
+  const targetTime = Number.isFinite(parsedTime) && parsedTime >= 0 ? parsedTime : 0;
+
+  if (!finished && game.history().length) {
+    if (!confirm('Encerrar a partida atual como desistência?')) {
+      $('bot').value = String(bot);
+      $('side').value = side;
+      $('time').value = String(matchTime);
+      syncBotPreview(bot);
+      return false;
+    }
+    finish(0, false, 'desistência');
+  }
+
+  side = targetSide;
+  bot = targetBot;
+  matchTime = targetTime;
+  $('bot').value = String(bot);
+  $('side').value = side;
+  $('time').value = String(matchTime);
+  syncBotPreview(bot);
+
+  game = new Chess();
+  assisted = finished = false;
+  announcedOpening = false;
+  lastSpeechPly = -10;
+  speechDismissed = false;
+  document.querySelector('#bottom + span').id = 'clock' + side;
+  document.querySelector('#top + span').id = 'clock' + (side === 'w' ? 'b' : 'w');
+  clock.reset(matchTime, 'w');
+  sayBot('start', { ply: 0 }, true);
+  advance();
+  window.dispatchEvent(new Event('roque:board'));
+  return true;
+}
+
+function openGallery(highlightBot = bot) {
+  const initialBot = Number.isInteger(highlightBot) && bots[highlightBot] ? highlightBot : bot;
   openBotGallery({
     bots,
-    currentBot: Number($('bot').value),
+    currentBot: initialBot,
     rating,
-    onSelect(idx) {
-      $('bot').value = String(idx);
-      syncBotPreview();
-    },
-    onPlay(idx) {
-      $('bot').value = String(idx);
-      syncBotPreview();
-      $('new').click();
+    currentSide: $('side').value,
+    currentTime: $('time').value,
+    onPlay(idx, opts = {}) {
+      startMatch({
+        nextBot: idx,
+        nextSide: opts.side ?? $('side').value,
+        nextTime: opts.time ?? $('time').value
+      });
     }
   });
 }
@@ -246,37 +299,27 @@ advance();
 sayBot('start', { ply: 0 }, true);
 
 bots.forEach(([name, elo], i) => $('bot').add(new Option(name + ' · ' + elo, i, false, i === bot)));
-$('bot').onchange = syncBotPreview;
-syncBotPreview();
+syncBotPreview(bot);
 refreshStudyUI();
 
-if ($('openBots')) $('openBots').onclick = openGallery;
-if ($('botAvatarBtn')) $('botAvatarBtn').onclick = openGallery;
+if ($('openBots')) $('openBots').onclick = () => openGallery();
+if ($('botAvatarBtn')) $('botAvatarBtn').onclick = () => openGallery();
+if ($('botNameBtn')) $('botNameBtn').onclick = () => openGallery();
 if ($('plan')) $('plan').onclick = openPlan;
 if ($('dailyStrip')) $('dailyStrip').onclick = openPlan;
 window.addEventListener('open-daily-plan', openPlan);
 window.addEventListener('study-updated', refreshStudyUI);
+window.addEventListener('roque:chooseBot', (event) => {
+  const idx = event?.detail;
+  openGallery(Number.isInteger(idx) && bots[idx] ? idx : bot);
+});
+window.addEventListener('roque:board', () => {
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+});
 
-$('play').onclick = () => $('bot').focus();
+$('play').onclick = () => openGallery();
 $('close').onclick = () => $('modal').close();
-$('new').onclick = () => {
-  if (!finished && game.history().length) {
-    if (!confirm('Encerrar a partida atual como desistência?')) return;
-    finish(0, false, 'desistência');
-  }
-  side = $('side').value;
-  bot = Number($('bot').value);
-  game = new Chess();
-  assisted = finished = false;
-  announcedOpening = false;
-  lastSpeechPly = -10;
-  speechDismissed = false;
-  document.querySelector('#bottom + span').id = 'clock' + side;
-  document.querySelector('#top + span').id = 'clock' + (side === 'w' ? 'b' : 'w');
-  clock.reset(Number($('time').value), 'w');
-  sayBot('start', { ply: 0 }, true);
-  advance();
-};
+$('new').onclick = () => startMatch();
 $('give').onclick = () => {
   if (!finished && game.history().length && confirm('Desistir desta partida?')) {
     epoch++;
@@ -544,3 +587,12 @@ if ($('online')) {
 }
 
 for (const item of document.querySelectorAll('nav button')) item.title = item.title || item.getAttribute('aria-label');
+
+initHome({
+  bots,
+  getRating: () => rating,
+  getHistory: () => historyList,
+  onReview: entry => openReview(entry),
+  hasGame: () => !finished && game.history().length > 0,
+  getBot: () => bot
+});

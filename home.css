@@ -1,0 +1,1284 @@
+/* Roque 3.4 — Página Inicial (Home)
+ * Carregado por último em index.html.
+ * Tema padrão Névoa (cinza muito claro, grafite, azul petróleo, detalhes âmbar)
+ * com suporte completo à versão escura via html[data-ui-theme="dark"].
+ */
+
+/* ==========================================================================
+   Alternância de visibilidade Início <-> Tabuleiro (sem quebrar o grid do app)
+   ========================================================================== */
+
+body.roque-view-home > main,
+main[hidden],
+#homeView[hidden] {
+  display: none !important;
+}
+
+#homeView {
+  grid-column: 2;
+  grid-row: 1;
+  height: 100vh;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+
+/* ==========================================================================
+   Integração do botão #homeNav na barra lateral grafite
+   ========================================================================== */
+
+/* Estado ativo em Início — Tema Névoa */
+html:not([data-ui-theme="dark"]) body.roque-view-home header nav #homeNav {
+  background: rgba(35, 138, 152, 0.26);
+  border: 1px solid rgba(116, 194, 204, 0.44);
+  color: #eef9fa;
+}
+
+html:not([data-ui-theme="dark"]) body.roque-view-home header nav #homeNav:hover {
+  background: rgba(35, 138, 152, 0.36);
+  color: #ffffff;
+}
+
+html:not([data-ui-theme="dark"]) body.roque-view-home header nav #play {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #dde3ea;
+}
+
+html:not([data-ui-theme="dark"]) body.roque-view-home header nav #play:hover {
+  background: rgba(116, 194, 204, 0.14);
+  color: #ffffff;
+}
+
+/* Estado ativo em Início — Tema Escuro */
+html[data-ui-theme="dark"] body.roque-view-home header nav #homeNav {
+  background: rgba(75, 179, 188, 0.20);
+  border: 1px solid rgba(116, 194, 204, 0.36);
+  color: #d8f4f7;
+}
+
+html[data-ui-theme="dark"] body.roque-view-home header nav #homeNav:hover {
+  background: rgba(75, 179, 188, 0.28);
+  color: #f0fbfc;
+}
+
+html[data-ui-theme="dark"] body.roque-view-home header nav #play {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #dbe2dc;
+}
+
+html[data-ui-theme="dark"] body.roque-view-home header nav #play:hover {
+  background: rgba(183, 219, 124, 0.12);
+  color: #e6f5ca;
+}
+
+@media (max-height: 760px) {
+  body > header nav button {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+}
+
+/* ==========================================================================
+   Tokens visuais isolados da Home (Névoa claro / Escuro)
+   ========================================================================== */
+
+html:not([data-ui-theme="dark"]) #homeView {
+  --hm-surface: #ffffff;
+  --hm-surface-2: #f4f7f9;
+  --hm-surface-3: #e8eef2;
+  --hm-border: rgba(24, 34, 43, 0.10);
+  --hm-border-strong: rgba(24, 34, 43, 0.19);
+  --hm-ink: #1a222a;
+  --hm-ink-2: #3d4b57;
+  --hm-muted: #5e6d7a;
+
+  --hm-petrol: #165a68;
+  --hm-petrol-hi: #1e7080;
+  --hm-petrol-deep: #123b45;
+  --hm-petrol-soft: rgba(22, 90, 104, 0.10);
+  --hm-petrol-border: rgba(22, 90, 104, 0.28);
+  --hm-on-petrol: #f5fbfc;
+
+  --hm-amber: #c9811e;
+  --hm-amber-ink: #8a510c;
+  --hm-amber-soft: rgba(201, 129, 30, 0.12);
+  --hm-amber-border: rgba(201, 129, 30, 0.30);
+
+  --hm-win-bg: rgba(23, 124, 88, 0.11);
+  --hm-win-ink: #146347;
+  --hm-draw-bg: rgba(94, 109, 122, 0.12);
+  --hm-draw-ink: #445360;
+  --hm-loss-bg: rgba(186, 66, 60, 0.11);
+  --hm-loss-ink: #99312c;
+
+  --hm-portrait-bg: #e1e7ec;
+  --hm-shadow-card: 0 1px 2px rgba(18, 28, 36, 0.04), 0 8px 22px rgba(18, 28, 36, 0.06);
+  --hm-shadow-hover: 0 4px 12px rgba(18, 59, 69, 0.10), 0 12px 26px rgba(18, 28, 36, 0.08);
+  --hm-shadow-hero: 0 16px 36px rgba(13, 35, 42, 0.22), 0 2px 6px rgba(13, 35, 42, 0.10);
+  --hm-focus: #165a68;
+}
+
+html[data-ui-theme="dark"] #homeView {
+  --hm-surface: #1e242a;
+  --hm-surface-2: #252d35;
+  --hm-surface-3: #2e3842;
+  --hm-border: rgba(232, 241, 246, 0.09);
+  --hm-border-strong: rgba(232, 241, 246, 0.18);
+  --hm-ink: #eef3f6;
+  --hm-ink-2: #c2cfd7;
+  --hm-muted: #8b9ba6;
+
+  --hm-petrol: #4db8c2;
+  --hm-petrol-hi: #64cbd4;
+  --hm-petrol-deep: #123b45;
+  --hm-petrol-soft: rgba(77, 184, 194, 0.14);
+  --hm-petrol-border: rgba(77, 184, 194, 0.32);
+  --hm-on-petrol: #0b1b1e;
+
+  --hm-amber: #ebb353;
+  --hm-amber-ink: #f3c474;
+  --hm-amber-soft: rgba(235, 179, 83, 0.14);
+  --hm-amber-border: rgba(235, 179, 83, 0.32);
+
+  --hm-win-bg: rgba(72, 194, 142, 0.15);
+  --hm-win-ink: #79e0b4;
+  --hm-draw-bg: rgba(154, 170, 182, 0.15);
+  --hm-draw-ink: #c6d3dc;
+  --hm-loss-bg: rgba(230, 108, 102, 0.16);
+  --hm-loss-ink: #f49c97;
+
+  --hm-portrait-bg: #2a333c;
+  --hm-shadow-card: 0 2px 6px rgba(0, 0, 0, 0.24), 0 10px 26px rgba(0, 0, 0, 0.22);
+  --hm-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.34);
+  --hm-shadow-hero: 0 18px 40px rgba(0, 0, 0, 0.42);
+  --hm-focus: #5ac7d1;
+}
+
+/* Reset seguro dentro de #homeView para evitar herança de style.css / cafe.css */
+#homeView *,
+#homeView *::before,
+#homeView *::after {
+  box-sizing: border-box;
+}
+
+#homeView h1,
+#homeView h2,
+#homeView h3,
+#homeView p {
+  margin: 0;
+}
+
+#homeView button {
+  width: auto;
+  margin: 0;
+  font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+#homeView :focus-visible {
+  outline: 2px solid var(--hm-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Shell principal e grade responsiva
+   ========================================================================== */
+
+#homeView .home-shell {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--hm-ink);
+}
+
+/* ==========================================================================
+   Cabeçalho superior: Título Início + Resumo pessoal & Rating
+   ========================================================================== */
+
+#homeView .home-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#homeView .home-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#homeView .home-title {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.6px;
+  line-height: 1.1;
+  color: var(--hm-ink);
+}
+
+#homeView .home-subtitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--hm-muted);
+}
+
+#homeView .home-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 14px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  box-shadow: var(--hm-shadow-card);
+  flex: none;
+}
+
+#homeView .home-profile-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#homeView .home-profile-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #1b505d 0%, #123b45 100%);
+  border: 1px solid rgba(242, 196, 114, 0.36);
+  color: #f3c474;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+#homeView .home-profile-badge svg {
+  width: 20px;
+  height: 20px;
+}
+
+#homeView .home-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#homeView .home-profile-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--hm-ink);
+  line-height: 1.2;
+}
+
+#homeView .home-profile-record {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hm-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#homeView .home-profile-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--hm-border-strong);
+  flex: none;
+}
+
+#homeView .home-rating-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+#homeView .home-rating-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--hm-muted);
+}
+
+#homeView .home-rating-value {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: var(--hm-petrol);
+  font-variant-numeric: tabular-nums;
+}
+
+#homeView .home-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--hm-amber-soft);
+  border: 1px solid var(--hm-amber-border);
+  color: var(--hm-amber-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#homeView .home-streak-pill svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ==========================================================================
+   Layout principal: Coluna Principal (Hero + Adversários) & Secundária (Estudo + Recentes)
+   ========================================================================== */
+
+#homeView .home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-areas:
+    "hero side"
+    "rivals side";
+  gap: 18px 20px;
+  align-items: start;
+}
+
+#homeView .home-hero {
+  grid-area: hero;
+}
+
+#homeView .home-rivals {
+  grid-area: rivals;
+}
+
+#homeView .home-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Painel Hero largo — Azul petróleo escuro sólido #123b45 + Cavalo em marfim
+   ========================================================================== */
+
+#homeView .home-hero {
+  position: relative;
+  border-radius: 20px;
+  background: #123b45;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: var(--hm-shadow-hero);
+  overflow: hidden;
+  padding: 24px 26px 22px;
+  min-height: 226px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #f4f8f9;
+}
+
+#homeView .home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 3;
+}
+
+#homeView .home-hero-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 64%;
+  max-width: 520px;
+  pointer-events: none;
+  z-index: 1;
+  background: #123b45;
+}
+
+#homeView .home-hero-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: right center;
+}
+
+/* Fusão suave da borda esquerda da imagem sobre o azul petróleo sólido #123b45 */
+#homeView .home-hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #123b45 0%,
+      rgba(18, 59, 69, 0.96) 22%,
+      rgba(18, 59, 69, 0.62) 44%,
+      rgba(18, 59, 69, 0.14) 68%,
+      rgba(18, 59, 69, 0) 92%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(18, 59, 69, 0.16) 0%,
+      rgba(18, 59, 69, 0) 28%,
+      rgba(12, 40, 48, 0.34) 100%
+    );
+}
+
+#homeView .home-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 510px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+#homeView .home-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(244, 198, 110, 0.14);
+  border: 1px solid rgba(244, 198, 110, 0.32);
+  color: #f6cd7d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+#homeView .home-hero-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f4be59;
+}
+
+#homeView .home-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#homeView .home-hero-title {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.55px;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(8, 28, 34, 0.36);
+}
+
+#homeView .home-hero-lead {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #cde1e6;
+  max-width: 42ch;
+}
+
+/* Linha de CTAs principais no Hero (#homeResume + #homeBots) */
+#homeView .home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+#homeView #homeResume {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border-radius: 13px;
+  background: #f5fafb;
+  color: #10323b;
+  border: 1.5px solid rgba(244, 194, 96, 0.92);
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: -0.15px;
+  box-shadow: 0 3px 0 rgba(7, 26, 32, 0.50), 0 8px 20px rgba(6, 22, 27, 0.28);
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#homeView #homeResume:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(7, 26, 32, 0.52), 0 10px 24px rgba(6, 22, 27, 0.34);
+}
+
+#homeView #homeResume:active {
+  transform: translateY(1px);
+}
+
+#homeView #homeResume svg {
+  width: 18px;
+  height: 18px;
+  color: #165a68;
+  flex: none;
+}
+
+#homeView .home-resume-elo {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(18, 59, 69, 0.10);
+  color: #124854;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#homeView .home-clock-warn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: rgba(242, 169, 59, 0.20);
+  border: 1px solid rgba(244, 196, 104, 0.52);
+  color: #ffe3ab;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#homeView .home-clock-warn svg {
+  width: 14px;
+  height: 14px;
+  color: #f6c35e;
+  flex: none;
+}
+
+#homeView .home-clock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffbe46;
+  box-shadow: 0 0 0 3px rgba(255, 190, 70, 0.24);
+  flex: none;
+}
+
+#homeView .home-clock-readout {
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+/* CTA principal de ALTO CONTRASTE (#homeBots — sempre visível!) */
+#homeView #homeBots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #f7cb73 0%, #e5a337 100%);
+  color: #0e2228;
+  border: 1px solid #fbd892;
+  font-size: 15.5px;
+  font-weight: 900;
+  letter-spacing: -0.15px;
+  box-shadow: 0 3px 0 #956010, 0 10px 24px rgba(5, 19, 24, 0.30);
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+#homeView #homeBots:hover {
+  background: linear-gradient(180deg, #fbd588 0%, #eda93e 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #956010, 0 12px 26px rgba(5, 19, 24, 0.36);
+}
+
+#homeView #homeBots:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #956010;
+}
+
+#homeView #homeBots svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* Acesso secundário Amigos LAN / Internet integrado ao Hero */
+#homeView .home-hero-multi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+#homeView .home-multi-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9ec0c8;
+  margin-right: 2px;
+}
+
+#homeView .home-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #e9f5f7;
+  font-size: 12.5px;
+  font-weight: 800;
+  backdrop-filter: blur(4px);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#homeView .home-ghost-btn:hover {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(246, 205, 125, 0.55);
+  color: #ffffff;
+}
+
+#homeView .home-ghost-btn svg {
+  width: 15px;
+  height: 15px;
+  color: #96dce3;
+  flex: none;
+}
+
+/* ==========================================================================
+   Cartões de seção comuns (Escolha seu adversário, Estudo, Recentes)
+   ========================================================================== */
+
+#homeView .home-panel {
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-radius: 18px;
+  padding: 16px 18px 18px;
+  box-shadow: var(--hm-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+#homeView .home-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#homeView .home-section-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#homeView .home-section-title {
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: -0.25px;
+  color: var(--hm-ink);
+  line-height: 1.2;
+}
+
+#homeView .home-section-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--hm-muted);
+}
+
+#homeView .home-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--hm-petrol-soft);
+  border: 1px solid var(--hm-petrol-border);
+  color: var(--hm-petrol);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+#homeView .home-link-btn:hover {
+  background: var(--hm-petrol);
+  border-color: var(--hm-petrol);
+  color: var(--hm-on-petrol);
+}
+
+#homeView .home-link-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+/* ==========================================================================
+   Seção "Escolha seu adversário" — Rostos grandes ao redor do rating
+   ========================================================================== */
+
+#homeView .home-bots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#homeView .home-bot-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+  padding: 12px 10px 11px;
+  border-radius: 15px;
+  background: var(--hm-surface-2);
+  border: 1.5px solid var(--hm-border);
+  color: var(--hm-ink);
+  transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#homeView .home-bot-card:hover {
+  background: var(--hm-surface);
+  border-color: var(--hm-petrol);
+  transform: translateY(-2px);
+  box-shadow: var(--hm-shadow-hover);
+}
+
+#homeView .home-bot-card.is-match {
+  border-color: var(--hm-petrol-border);
+  background: var(--hm-surface);
+}
+
+#homeView .home-bot-card.is-current {
+  box-shadow: inset 0 0 0 1px var(--hm-amber-border);
+}
+
+#homeView .home-bot-tag {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--hm-petrol);
+  color: var(--hm-on-petrol);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+#homeView .home-bot-tag.is-current-tag {
+  background: var(--hm-amber-soft);
+  border: 1px solid var(--hm-amber-border);
+  color: var(--hm-amber-ink);
+}
+
+#homeView .home-bot-face {
+  width: 78px;
+  height: 78px;
+  border-radius: 17px;
+  overflow: hidden;
+  background: var(--hm-portrait-bg);
+  border: 2px solid var(--hm-surface);
+  box-shadow: 0 4px 12px rgba(18, 28, 36, 0.12), 0 0 0 1px var(--hm-border);
+  flex: none;
+  display: block;
+  line-height: 0;
+  font-size: 0;
+}
+
+#homeView .home-bot-face .roque-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+#homeView .home-bot-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+#homeView .home-bot-name {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--hm-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+#homeView .home-bot-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hm-muted);
+}
+
+#homeView .home-bot-elo {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--hm-amber-soft);
+  color: var(--hm-amber-ink);
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+#homeView .home-bot-style {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--hm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   Coluna secundária — Atalhos de Estudo com progresso real
+   ========================================================================== */
+
+#homeView .home-study-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#homeView .home-study-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--hm-surface-2);
+  border: 1px solid var(--hm-border);
+  color: var(--hm-ink);
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+#homeView .home-study-item:hover {
+  background: var(--hm-surface);
+  border-color: var(--hm-petrol);
+  transform: translateX(2px);
+}
+
+#homeView .home-study-item.is-plan {
+  background: linear-gradient(135deg, var(--hm-petrol-soft) 0%, var(--hm-surface-2) 100%);
+  border-color: var(--hm-petrol-border);
+}
+
+#homeView .home-study-item.is-plan:hover {
+  border-color: var(--hm-petrol);
+}
+
+#homeView .home-study-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  color: var(--hm-petrol);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+#homeView .home-study-icon.is-amber {
+  color: var(--hm-amber);
+  background: var(--hm-amber-soft);
+  border-color: var(--hm-amber-border);
+}
+
+#homeView .home-study-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+#homeView .home-study-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#homeView .home-study-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#homeView .home-study-name {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--hm-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#homeView .home-study-badge {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--hm-petrol);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+}
+
+#homeView .home-study-badge.is-done {
+  color: var(--hm-win-ink);
+}
+
+#homeView .home-study-desc {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--hm-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#homeView .home-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--hm-surface-3);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+#homeView .home-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--hm-petrol) 0%, var(--hm-amber) 100%);
+  transition: width 0.25s ease;
+}
+
+#homeView .home-study-chevron {
+  width: 15px;
+  height: 15px;
+  color: var(--hm-muted);
+  flex: none;
+}
+
+/* ==========================================================================
+   Coluna secundária — Partidas recentes (clicáveis -> onReview)
+   ========================================================================== */
+
+#homeView .home-games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+#homeView .home-game-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--hm-surface-2);
+  border: 1px solid var(--hm-border);
+  color: var(--hm-ink);
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+#homeView .home-game-row:hover {
+  background: var(--hm-surface);
+  border-color: var(--hm-petrol);
+  transform: translateX(2px);
+}
+
+#homeView .home-game-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--hm-portrait-bg);
+  border: 1px solid var(--hm-border);
+  flex: none;
+  display: block;
+  line-height: 0;
+  font-size: 0;
+}
+
+#homeView .home-game-avatar .roque-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+#homeView .home-game-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#homeView .home-game-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#homeView .home-game-rival {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--hm-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#homeView .home-game-outcome {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 850;
+  white-space: nowrap;
+  flex: none;
+}
+
+#homeView .home-game-outcome.is-win {
+  background: var(--hm-win-bg);
+  color: var(--hm-win-ink);
+}
+
+#homeView .home-game-outcome.is-draw {
+  background: var(--hm-draw-bg);
+  color: var(--hm-draw-ink);
+}
+
+#homeView .home-game-outcome.is-loss {
+  background: var(--hm-loss-bg);
+  color: var(--hm-loss-ink);
+}
+
+#homeView .home-game-sub {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--hm-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#homeView .home-game-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+#homeView .home-game-delta {
+  font-size: 12px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  color: var(--hm-ink-2);
+}
+
+#homeView .home-game-delta.is-pos {
+  color: var(--hm-win-ink);
+}
+
+#homeView .home-game-delta.is-neg {
+  color: var(--hm-loss-ink);
+}
+
+/* Estado vazio útil de partidas recentes */
+#homeView .home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px 14px;
+  border-radius: 13px;
+  background: var(--hm-surface-2);
+  border: 1px dashed var(--hm-border-strong);
+}
+
+#homeView .home-empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--hm-petrol-soft);
+  color: var(--hm-petrol);
+  display: grid;
+  place-items: center;
+}
+
+#homeView .home-empty-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+#homeView .home-empty-title {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--hm-ink);
+}
+
+#homeView .home-empty-copy {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--hm-muted);
+  max-width: 28ch;
+}
+
+#homeView .home-empty-btn {
+  margin-top: 2px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-petrol-border);
+  color: var(--hm-petrol);
+  font-size: 12px;
+  font-weight: 800;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#homeView .home-empty-btn:hover {
+  background: var(--hm-petrol);
+  color: var(--hm-on-petrol);
+}
+
+/* ==========================================================================
+   Responsividade refinada (incluindo 940×720 sem cortes)
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  #homeView .home-shell {
+    padding: 16px 18px 22px;
+    gap: 14px;
+  }
+
+  #homeView .home-title {
+    font-size: 24px;
+  }
+
+  /* Em 940×720 o Hero mantém toda a largura; Adversários e Estudo/Recentes ficam lado a lado */
+  #homeView .home-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(256px, 0.88fr);
+    grid-template-areas:
+      "hero hero"
+      "rivals side";
+    gap: 14px;
+  }
+
+  #homeView .home-hero {
+    padding: 18px 22px;
+    min-height: 196px;
+  }
+
+  #homeView .home-hero-art {
+    width: 56%;
+  }
+
+  #homeView .home-hero-content {
+    max-width: 520px;
+  }
+
+  #homeView .home-hero-title {
+    font-size: 23px;
+  }
+
+  #homeView .home-panel {
+    padding: 14px 15px 15px;
+    gap: 11px;
+  }
+
+  #homeView .home-bots-grid {
+    gap: 8px;
+  }
+
+  #homeView .home-bot-card {
+    padding: 10px 7px 9px;
+    gap: 6px;
+  }
+
+  #homeView .home-bot-face {
+    width: 66px;
+    height: 66px;
+    border-radius: 14px;
+  }
+
+  #homeView .home-bot-name {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 820px) {
+  #homeView .home-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "hero"
+      "rivals"
+      "side";
+  }
+
+  #homeView .home-hero-art {
+    width: 54%;
+    opacity: 0.72;
+  }
+
+  #homeView .home-hero-content {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 580px) {
+  #homeView .home-bots-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #homeView .home-profile {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

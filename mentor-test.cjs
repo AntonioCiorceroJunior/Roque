@@ -199,6 +199,11 @@ async function run() {
     p.setDefaultTimeout(14000);
 
     await verifyMentorIntegration(p);
+    await p.waitForSelector('#homeView', { state: 'visible' });
+    await p.click('#play');
+    await p.waitForSelector('#botGallery');
+    await p.click('#botStartMatch');
+    await p.waitForFunction(() => !document.getElementById('modal').open);
     await p.waitForFunction(() => (
       document.querySelector('#status')?.textContent === 'Sua vez' &&
       document.querySelectorAll('#board cg-board piece').length === 32

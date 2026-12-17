@@ -320,7 +320,7 @@ const normalize = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]
 
 const DISPLAY_TIERS = TIERS.filter(t => t.id !== 'all');
 
-export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
+export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', currentTime = '0', onPlay }) {
   const modal = document.getElementById('modal');
   const content = document.getElementById('content');
   const metas = bots.map((_, i) => getBotMeta(i, bots));
@@ -328,6 +328,9 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
   const recByIndex = new Map(recs.map(r => [r.bot.index, r]));
 
   let selected = Number.isInteger(currentBot) && bots[currentBot] ? currentBot : 1;
+  let selectedSide = currentSide === 'b' ? 'b' : 'w';
+  const validTimes = new Set(['0', '60', '180', '300', '600', '900']);
+  let selectedTime = validTimes.has(String(currentTime)) ? String(currentTime) : '0';
   let activeTier = 'all';
   let activeEngine = 'all';
   let query = '';
@@ -379,9 +382,8 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
 
   function playSelected(idx = selected) {
     selected = idx;
-    if (onSelect) onSelect(selected);
     modal.close();
-    if (onPlay) onPlay(selected);
+    if (onPlay) onPlay(selected, { side: selectedSide, time: selectedTime });
   }
 
   function syncSelectionUI(scrollIntoView = false) {
@@ -402,9 +404,8 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
     }
   }
 
-  function selectBot(idx, sync = true, scrollIntoView = false) {
+  function selectBot(idx, scrollIntoView = false) {
     selected = idx;
-    if (sync && onSelect) onSelect(idx);
     renderSpotlight();
     syncSelectionUI(scrollIntoView);
   }
@@ -439,16 +440,37 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
       </div>
 
       <div id="botSelectedBar" class="spotlight-actions">
+        <div class="spotlight-setup" role="group" aria-label="Configurações da partida">
+          <label class="spotlight-field">
+            <span>Sua cor</span>
+            <select id="gallerySide" aria-label="Sua cor na partida">
+              <option value="w">Brancas</option>
+              <option value="b">Pretas</option>
+            </select>
+          </label>
+          <label class="spotlight-field">
+            <span>Tempo</span>
+            <select id="galleryTime" aria-label="Tempo por jogador">
+              <option value="0">Sem relógio</option>
+              <option value="60">1 min</option>
+              <option value="180">3 min</option>
+              <option value="300">5 min</option>
+              <option value="600">10 min</option>
+              <option value="900">15 min</option>
+            </select>
+          </label>
+        </div>
         <button type="button" id="botStartMatch" class="spotlight-play primary">Jogar com ${m.name}</button>
-        <button type="button" id="botConfirm" class="spotlight-select">Só selecionar</button>
       </div>
     `;
 
+    const sideEl = document.getElementById('gallerySide');
+    const timeEl = document.getElementById('galleryTime');
+    sideEl.value = selectedSide;
+    timeEl.value = selectedTime;
+    sideEl.onchange = () => { selectedSide = sideEl.value === 'b' ? 'b' : 'w'; };
+    timeEl.onchange = () => { selectedTime = timeEl.value; };
     document.getElementById('botStartMatch').onclick = () => playSelected(selected);
-    document.getElementById('botConfirm').onclick = () => {
-      if (onSelect) onSelect(selected);
-      modal.close();
-    };
   }
 
   function renderRecs() {
@@ -466,7 +488,7 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
         <span class="rec-tag">${rec.tag}</span>
         <span class="rec-id"><strong>${m.name}</strong><em>${m.elo}</em></span>
       `;
-      btn.onclick = () => selectBot(m.index, true, true);
+      btn.onclick = () => selectBot(m.index, true);
       btn.ondblclick = () => playSelected(m.index);
       recBox.append(btn);
     }
@@ -580,7 +602,7 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
           <span class="bot-face-name">${m.name}</span>
           <span class="bot-face-elo">${m.elo}</span>
         `;
-        card.onclick = () => selectBot(m.index, true, false);
+        card.onclick = () => selectBot(m.index, false);
         card.ondblclick = () => playSelected(m.index);
         row.append(card);
       }

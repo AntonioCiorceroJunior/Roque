@@ -28,11 +28,134 @@ html main aside #botCard #botAvatarBtn {
   overflow: hidden;
   border: 1px solid rgba(26, 38, 46, 0.16);
   box-shadow: 0 2px 6px rgba(17, 27, 34, 0.12);
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+
+html main aside #botCard #botAvatarBtn:hover {
+  border-color: #1d6f76;
+  box-shadow: 0 0 0 2px rgba(29, 111, 118, 0.22);
+  transform: translateY(-1px);
+  filter: none;
 }
 
 html[data-ui-theme="dark"] main aside #botCard #botAvatarBtn {
   border-color: rgba(232, 241, 246, 0.18);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.34);
+}
+
+html[data-ui-theme="dark"] main aside #botCard #botAvatarBtn:hover {
+  border-color: #4bb3bc;
+  box-shadow: 0 0 0 2px rgba(75, 179, 188, 0.24);
+}
+
+html main aside #botCard #bot[hidden] {
+  display: none !important;
+}
+
+html:not([data-ui-theme="dark"]) main aside #openBots {
+  width: auto;
+  flex: none;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 0;
+  background: linear-gradient(180deg, #248088 0%, #1a636b 100%);
+  color: #f6fbfb;
+  font-size: 12.5px;
+  font-weight: 850;
+  letter-spacing: 0.1px;
+  box-shadow: 0 2px 0 #104449, 0 4px 10px rgba(26, 95, 109, 0.24);
+  transition: background-color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+html:not([data-ui-theme="dark"]) main aside #openBots:hover {
+  background: linear-gradient(180deg, #288d96 0%, #1d6f76 100%);
+  box-shadow: 0 2px 0 #104449, 0 5px 12px rgba(26, 95, 109, 0.32);
+  filter: none;
+}
+
+html:not([data-ui-theme="dark"]) main aside #openBots:active {
+  transform: translateY(1px);
+}
+
+html[data-ui-theme="dark"] main aside #openBots {
+  width: auto;
+  flex: none;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 0;
+  background: linear-gradient(180deg, #5bc1ca 0%, #3fa5ae 100%);
+  color: #0b191b;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.1px;
+  box-shadow: 0 2px 0 #1f6167, 0 4px 10px rgba(0, 0, 0, 0.32);
+  transition: background-color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+html[data-ui-theme="dark"] main aside #openBots:hover {
+  background: linear-gradient(180deg, #6ed0d8 0%, #4bb3bc 100%);
+  filter: none;
+}
+
+html[data-ui-theme="dark"] main aside #openBots:active {
+  transform: translateY(1px);
+}
+
+html main aside #botCard #botNameBtn {
+  width: 100%;
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  background: #ffffff;
+  border: 1px solid rgba(30, 36, 43, 0.14);
+  color: #1e242b;
+  box-shadow: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+html main aside #botCard #botNameBtn:hover {
+  background: #f0f6f7;
+  border-color: #1d6f76;
+  filter: none;
+}
+
+html main aside #botCard #botNameBtn .bot-name-label {
+  font-size: 14.5px;
+  font-weight: 850;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html main aside #botCard #botNameBtn .bot-name-elo {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #754e2c;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ui-theme="dark"] main aside #botCard #botNameBtn {
+  background: #2f363d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f1f4f0;
+}
+
+html[data-ui-theme="dark"] main aside #botCard #botNameBtn:hover {
+  background: #37414a;
+  border-color: #4bb3bc;
+}
+
+html[data-ui-theme="dark"] main aside #botCard #botNameBtn .bot-name-elo {
+  color: #e9c983;
 }
 
 /* ==========================================================================
@@ -339,11 +462,55 @@ html #modal #content #botGallery .spotlight-desc {
 html #modal #content #botGallery .spotlight-actions {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
-  padding-top: 12px;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--gal-border);
   flex: none;
+}
+
+html #modal #content #botGallery .spotlight-setup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+}
+
+html #modal #content #botGallery .spotlight-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+}
+
+html #modal #content #botGallery .spotlight-field span {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+  color: var(--gal-muted);
+  line-height: 1.15;
+}
+
+html #modal #content #botGallery .spotlight-field select {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--gal-card);
+  color: var(--gal-ink);
+  border: 1px solid var(--gal-border-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+html #modal #content #botGallery .spotlight-field select:focus {
+  outline: none;
+  border-color: var(--gal-accent);
+  box-shadow: 0 0 0 2px var(--gal-accent-soft);
 }
 
 html #modal #content #botGallery #botStartMatch {
@@ -368,26 +535,6 @@ html #modal #content #botGallery #botStartMatch:hover {
 
 html #modal #content #botGallery #botStartMatch:active {
   transform: translateY(1px);
-}
-
-html #modal #content #botGallery #botConfirm {
-  margin: 0;
-  width: 100%;
-  padding: 7px 12px;
-  border-radius: 9px;
-  background: transparent;
-  border: 1px solid var(--gal-border);
-  color: var(--gal-muted);
-  font-size: 12.5px;
-  font-weight: 700;
-  box-shadow: none;
-}
-
-html #modal #content #botGallery #botConfirm:hover {
-  background: var(--gal-well);
-  color: var(--gal-ink);
-  border-color: var(--gal-border-strong);
-  filter: none;
 }
 
 /* ==========================================================================
@@ -890,9 +1037,9 @@ html #modal #content #botGallery .gallery-reset-btn:hover {
   }
 
   html #modal #content #botGallery .spotlight-portrait {
-    width: 152px;
-    height: 152px;
-    border-radius: 19px;
+    width: 136px;
+    height: 136px;
+    border-radius: 18px;
   }
 
   html #modal #content #botGallery .spotlight-name {
@@ -1013,7 +1160,7 @@ html #modal #content #botGallery .gallery-reset-btn:hover {
     margin-top: 0;
     padding-top: 0;
     border-top: 0;
-    min-width: 150px;
+    min-width: 196px;
   }
 
   html #modal #content #botGallery .rec-strip {

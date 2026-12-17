@@ -43,6 +43,8 @@ Se você já recebeu um pacote pronto, abra `Roque.app` no Mac. No Windows, extr
 <a name="jogar"></a>
 ## Primeira partida
 
+Na tela **Início** (ou na galeria de adversários), escolha o retrato de um bot, ajuste sua cor e o tempo de partida e confirme em **Jogar com [nome]**. No tabuleiro, use **Trocar bot** para mudar de adversário; se voltar ao **Início**, **Continuar com [nome]** retoma o jogo apenas enquanto o aplicativo permanecer aberto (fechar o app não salva a partida em andamento).
+
 1. Em **Jogar**, escolha **Pingo** para começar ou **Luna** para um desafio um pouco maior.
 2. Selecione **Brancas** e **Sem relógio**. Clique em **Nova partida**. Também há controles de 1, 3, 5, 10 e 15 minutos por jogador.
 3. Clique na peça e no destino ou arraste a peça. Experimente levar o peão de e2 para e4 e observe o nome da abertura.
@@ -240,8 +242,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3, repetição de erros, galeria de bots, roteiro diário e conexão pós-jogo. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.3/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.3/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.4/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.4/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
