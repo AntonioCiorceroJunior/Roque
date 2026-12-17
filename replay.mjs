@@ -12,7 +12,7 @@ export async function review(entry){
   const {pgn,side}=entry;
   const game=new Chess();
   game.loadPgn(pgn);
-  const moves=game.history({verbose:true}), positions=[new Chess().fen(),...moves.map(m=>m.after)];
+  const moves=game.history({verbose:true}), positions=[moves[0]?.before||game.fen(),...moves.map(m=>m.after)];
   const them=side==='w'?'b':'w';
   const ending=game.isDraw()||entry.score===.5?'draw':game.isCheckmate()?(game.turn()==='w'?'b':'w'):entry.score===1?side:entry.score===0?them:'';
   const modal=$('modal'), panel=$('content');
@@ -25,14 +25,15 @@ export async function review(entry){
     <div id="reason"></div><div id="suggest"></div>
     <div class="controls"><button id="first" title="Início">|‹</button><button id="back" title="Anterior">←</button><button id="step" title="Próximo">→</button><button id="last" title="Fim">›|</button></div>
     <div class="controls"><button id="worst">Maior erro</button><button id="mistake">Próximo erro</button></div><button id="retry" class="primary">Refazer este lance</button><div id="notation"></div></div></div></div>`;
-  $('outcome').textContent=(ending==='draw'?'Empate':!ending?'Revisão':ending===side?'Vitória':'Derrota')+(game.isCheckmate()?' por xeque-mate':game.isStalemate()?' por afogamento':'');
+  $('outcome').textContent=(ending==='draw'?'Empate':!ending?'Revisão':ending===side?'Vitória':'Derrota')+(game.isCheckmate()?' por xeque-mate':game.isStalemate()?' por afogamento':game.isThreefoldRepetition()?' por repetição':game.isInsufficientMaterial()?' por material insuficiente':entry.cause?' por '+entry.cause:'');
   if(!modal.open) modal.showModal();
+  modal.scrollTop=0;
   const board=Chessground($('replay'),{orientation:side==='w'?'white':'black',viewOnly:true});
   const scores=[],results=[],names=[];
   let index=moves.length,closed=false;
   positions.forEach((fen,i)=>names.push(book[fen.split(' ').slice(0,4).join(' ')]||names[i-1]||'Posição inicial'));
   const mistakes=()=>results.map((r,i)=>r && moves[i-1].color===side && (r.loss>=50||r.label==='Chance perdida')?i:0).filter(Boolean);
-  const rival=entry.rival||'Bot';
+  const rival=String(entry.rival||'Bot').replace(/[^\p{L}0-9 -]/gu,'').slice(0,20);
   const pct=n=>n==null?'—':n+'%';
   const row=(title,a,b)=>`<div class="duo"><b>${a}</b><span>${title}</span><b>${b}</b></div>`;
   function scorecard(){
@@ -40,6 +41,8 @@ export async function review(entry){
     const teams=row('Jogadores','Você',rival);
     const estimate=n=>n.rating==null?'—':'≈ '+n.rating+(n.sample<8?'*':'');
     $('scores').innerHTML=teams+row('Precisão',pct(a.accuracy),pct(b.accuracy))+row('Rating da partida',estimate(a),estimate(b));
+    const short=[a,b].some(t=>t.sample>0&&t.sample<8);
+    if(short)$('scores').insertAdjacentHTML('beforeend','<small class="provisional">* Estimativa com poucos lances</small>');
     $('classes').innerHTML=compare(a,b);
     $('numbers').innerHTML=teams+['Abertura','Meio-jogo','Final'].map((name,i)=>row(name,pct(a.phases[i]),pct(b.phases[i]))).join('')+
       row('Lances',a.count,b.count)+row('Capturas',a.captures,b.captures)+row('Xeques',a.checks,b.checks)+row('Fora da teoria',a.sample,b.sample)+
@@ -53,16 +56,30 @@ export async function review(entry){
     }
   }
   for(const button of $('tabs').children)button.onclick=()=>tab(button.dataset.pane);
+  $('notation').innerHTML=moves.map((m,i)=>`<button data-ply="${i+1}">${Math.floor(i/2)+1}${i%2?'…':'.'} ${m.san}</button>`).join('');
   tab('grade');
+  scorecard();
   $('begin').onclick=()=>{tab('walk');show(mistakes()[0]||1)};
   $('classes').onclick=e=>{
     const label=e.target.closest('button')?.dataset.label;
-    const hits=results.flatMap((r,i)=>r?.label===label?[i]:[]);
-    if(hits.length){tab('walk');show(hits.find(i=>moves[i-1].color===side)||hits[0])}
+    const col=e.target.closest('b');
+    const selected=col?.textContent>0?(col===col.parentElement.firstElementChild?side:them):null;
+    const hits=results.flatMap((r,i)=>r?.label===label&&(!selected||moves[i-1].color===selected)?[i]:[]);
+    if(hits.length){
+      const own=hits.filter(i=>moves[i-1].color===side);
+      const targets=own.length?own:hits;
+      tab('walk');show(targets.find(i=>i>index)||targets[0]);
+    }
   };
   $('notation').onclick=e=>{const b=e.target.closest('button');if(b)show(Number(b.dataset.ply))};
   function show(i){
     index=Math.max(0,Math.min(i,moves.length));
+    const current=$('notation').children[index-1];
+    $('notation').querySelector('.active')?.classList.remove('active');
+    if(current){
+      current.classList.add('active');
+      if(!$('walk').hidden)$('notation').scrollTop=Math.max(0,current.offsetTop-52);
+    }
     const m=moves[index-1],r=results[index],score=scores[index]?.cp;
     $('retry').disabled=!r || m.color!==side || scores[index-1].move===m.lan;
     $('curve').style.setProperty('--cursor',100*index/Math.max(1,moves.length)+'%');
@@ -83,7 +100,7 @@ export async function review(entry){
     $('balance').style.setProperty('--edge',50+49*Math.tanh((score||0)/350)+'%');
     $('line').textContent=names[index];
     $('verdict').textContent=m?Math.ceil(index/2)+(m.color==='w'?'. ':'… ')+m.san+' · '+(r?grades[r.label][2]:'Analisando…'):'Posição inicial';
-    $('verdict').style.color=!r?'white':r.label==='Genial'?'#59dcf5':r.loss>=100?'#ff927d':r.loss>=50?'#f8cb75':'#99dca8';
+    $('verdict').style.color=r?'color-mix(in srgb, '+grades[r.label][1]+' 68%, white)':'white';
     $('eval').textContent=score===undefined?'':Math.abs(score)>9000?'Mate · '+(score>0?'brancas':'pretas'):(score>0?'+':'')+(score/100).toFixed(2);
     if(index>0 && r){
       const previous=scores[index-1].cp;
@@ -91,6 +108,7 @@ export async function review(entry){
         $('eval').textContent=(previous>0?'+':'')+(previous/100).toFixed(2)+' → '+$('eval').textContent;
     }
     $('reason').textContent=r?.reason||'';
+    if(m?.san.endsWith('#'))$('reason').textContent='Xeque-mate. O rei não tem como escapar, bloquear o ataque ou capturar a peça atacante.';
     if(r?.loss>=50 && scores[index].move){
       const reply=new Chess(m.after).move(scores[index].move);
       const piece={p:'peão',n:'cavalo',b:'bispo',r:'torre',q:'dama'};
@@ -107,7 +125,7 @@ export async function review(entry){
     $('last').disabled=$('step').disabled=index===moves.length;
     $('worst').disabled=$('mistake').disabled=!mistakes().length;
   }
-  $('curve').onclick=e=>show(Math.round((e.clientX-$('curve').getBoundingClientRect().left)*moves.length/$('curve').clientWidth));
+  $('curve').onclick=e=>{tab('walk');show(Math.round((e.clientX-$('curve').getBoundingClientRect().left)*moves.length/$('curve').clientWidth))};
   $('retry').onclick=async()=>{
     const {practice}=await import('./tactics.mjs');
     if(closed)return;
@@ -131,10 +149,17 @@ export async function review(entry){
   try{
     for(const [i,fen] of positions.entries()){
       $('progress').textContent='Analisando · '+i+'/'+moves.length;
-      scores[i]=cache.get(fen) || await evaluate(fen);
-      cache.set(fen,scores[i]);
+      if(i===moves.length && game.isDraw())scores[i]={cp:0,move:''};
+      else{
+        scores[i]=cache.get(fen)||await evaluate(fen);
+        cache.set(fen,scores[i]);
+      }
       if(closed) return;
       if(i) results[i]=classify(moves[i-1],scores[i-1],scores[i],scores[i-2]);
+      if(i){
+        $('notation').children[i-1].innerHTML+=' '+icon(results[i].label);
+        scorecard();
+      }
       show(index);
     }
     const mine=summary(moves,scores,results,side);

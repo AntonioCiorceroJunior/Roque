@@ -1,0 +1,138 @@
+:root {
+  --bg-color: #1c1e20;
+  --header-bg: #151719;
+  --brand-green: #4caf50;
+  --active-green: #b1d575;
+  --text-color: #fff;
+  --player-height: 56px;
+  --aside-width: 344px;
+  --aside-bg: #272a2d;
+  --button-bg: #b1d575;
+  --button-text: #000;
+  --button-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+body {
+  font-family: 'Nunito Sans', sans-serif;
+  background-color: var(--bg-color);
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  min-height: 100vh;
+}
+
+body > header {
+  background-color: var(--header-bg);
+  color: var(--brand-green);
+  padding: 22px 13px 14px;box-sizing:border-box;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex:1;height:auto;align-items:stretch;margin-top:26px;gap:6px;
+}
+
+header nav button {
+  color: var(--text-color);
+  text-decoration: none;
+  padding: 12px;
+  transition: background-color 0.3s;
+}
+
+header nav #play {
+  background-color: var(--active-green);
+  color: var(--bg-color);
+}
+
+main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+}
+
+#board {
+  width: min(calc(100vh - 160px), calc(100vw - 608px), 800px);
+  height: min(calc(100vh - 160px), calc(100vw - 608px), 800px);
+}
+
+.player {
+  height: var(--player-height);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+main aside {
+  width: var(--aside-width);
+  background-color: var(--aside-bg);
+  height: min(calc(100vh - var(--player-height)), 916px);
+  padding: 18px;
+  border-radius: 8px;
+}
+
+button.primary {
+  background-color: var(--button-bg);
+  color: var(--button-text);
+  padding: 12px 24px;
+  border: none;
+  border-radius: 4px;
+  box-shadow: var(--button-shadow);
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+button.primary:hover {
+  background-color: #c8e497;
+}
+
+body[data-palette="0"] cg-board {
+  background: conic-gradient(from 90deg, #77936e 25%, #eee9d3 0 50%, #77936e 0 75%, #eee9d3 0);
+  background-size: 25% 25%;
+}
+
+@media (max-width: 1150px) {
+  body {
+    grid-template-columns: 74px 1fr;
+  }
+
+  body > header {
+    display:flex;padding-inline:10px;
+  }
+
+  header .word,header #live{display:none}
+  header nav button{justify-content:center;padding:12px}
+  #board {
+    width: min(calc(100vh - 160px), calc(100vw - 500px));
+    height: min(calc(100vh - 160px), calc(100vw - 500px));
+  }
+}
+header nav .word {color:inherit;font:800 15px 'Nunito Sans'}
+header nav #play,header nav button:hover,header nav #friends:hover {color:#c3e794;background:#30382a}
+main {padding:16px 18px}
+main aside {border:1px solid #ffffff0c;gap:12px}
+aside .controls :is(select,button),aside #coach {background:#383c3f}
+aside button:not(:disabled):hover {filter:brightness(1.16)}
+button.primary,#review {border-radius:9px;box-shadow:0 3px #759747;font-size:16px;font-weight:900;color:#1d2916;background:#b1d575}
+#review {margin-top:8px}
+#bio,#status {color:#c1dc95}
+.turn {margin-top:5px;border-top:1px solid #424649;padding-top:12px}
+#moves {background:#202325;border-radius:10px;padding:12px;color:#ecece8}
+#moves:empty {display:grid;place-content:center;text-align:center}
+#moves:empty::before {content:'♞';font-size:49px;color:#555c53}
+#moves:empty::after {content:'Seus lances aparecerão aqui';color:#b2b9b3;font:600 14px 'Nunito Sans'}
+.player[data-turn=true]::before {box-shadow:0 0 0 2px #1c1e20,0 0 0 4px #b1d575}
+.player{padding-inline:6px;gap:14px}
+.player small {font:17px system-ui;color:#c2c7be;letter-spacing:-1px;margin-left:12px}
+:focus-visible {outline:2px solid #c4e099;outline-offset:2px}
+#moves:not(:empty) {font:650 16px/1.8 "Nunito Sans";word-spacing:6px}
+#opening {color:#e9cf92}
+@media(max-height:740px){main aside{gap:7px}nav{gap:2px}}

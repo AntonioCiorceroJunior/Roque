@@ -15,6 +15,7 @@ module.exports = function match() {
       turn: game.turn(),
       joined,
       result,
+      ending: !result?'':result==='empate'?'draw':result.includes('brancas')?'w':'b',
       revision,
       moves: game.history(),
       last: game.history({ verbose: true }).at(-1)?.lan,

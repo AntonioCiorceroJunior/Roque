@@ -1,0 +1,139 @@
+#modal:has(#reviewGrid) {
+  width: min(1120px, 93vw);
+  max-width: none;
+  max-height: 94vh;
+  padding: 22px;
+  border-radius: 20px;
+  background: #1b1e20;
+  color: white;
+}
+
+#reviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(360px, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+#position {
+  width: min(100% - 20px, calc(100vh - 250px));
+  aspect-ratio: 1;
+  margin: auto;
+  position: relative;
+}
+
+#reviewGrid #replay {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+#curve {
+  height: 54px;
+}
+
+.insight {
+  border-radius: 8px;
+  background: #282c2f;
+  padding: 16px;
+}
+
+#content button.category {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr;
+  place-items: center;
+  font-size: 14px;
+  height: 30px;
+  padding: 0;
+  opacity: 1;
+  background: transparent;
+}
+
+#content button.category:hover {
+  background: #1b1e20;
+}
+
+.category span {
+  display: flex;
+  gap: 8px;
+}
+
+i.gem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  font-weight: bold;
+  color: white;
+}
+
+i.gem svg {
+  width: 16px;
+}
+
+#tabs {
+  display: flex;
+  gap: 6px;
+}
+
+#tabs button[aria-pressed="true"] {
+  color: lime;
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1fr;
+  place-items: center;
+}
+
+#content [hidden] {
+  display: none !important;
+}
+#modal:has(#reviewGrid){box-sizing:border-box;border:1px solid #414747;overflow:auto;max-height:97vh}
+#content:has(#reviewGrid) {margin:0}
+#modal:has(#reviewGrid) #close {position:absolute;right:19px;top:14px;width:auto;padding:7px 15px;background:#383e42}
+#content:has(#reviewGrid)>.review-head {justify-content:flex-start;gap:16px;margin:0 90px 12px 0}
+#position #replay {aspect-ratio:1}
+#reviewGrid .stage {min-width:0}
+#line {text-align:center;margin-bottom:15px}
+#curve {margin:16px auto 0;width:calc(100% - 24px);background:#101214}
+#progress {font:700 13px 'Nunito Sans';color:#b9d98a}
+#grade,#numbers {background:transparent;padding:0;color:#edece8}
+#scores,.duo {font-variant-numeric:tabular-nums}
+.duo {min-height:30px;font-size:14px}
+.duo span {color:#b5bab7;font-weight:600}
+.duo:first-child b {font-size:16px}
+#scores .duo:nth-child(2) b {font:900 27px 'Nunito Sans';color:#c2e097}
+#classes {border-top:1px solid #ffffff20;margin:9px 0;padding-top:8px}
+#classes .category span {display:flex;align-items:center;justify-content:start;width:100%;gap:9px;white-space:nowrap}
+#classes .category:disabled {color:#a1a8a9}
+#classes button.category:not(:disabled):hover {background:#404748}
+i.gem {display:inline-grid;place-items:center;height:22px;flex:none;color:white;border-radius:50%;font:900 15px/1 'Nunito Sans';letter-spacing:-.4px}
+i.gem svg {height:15px;stroke-width:2.6}
+#position #badge {padding:0;border:2px solid #161a1d;border-radius:50%;background:#161a1d}
+#badge .gem {height:27px;width:27px;font-size:17px}
+#tabs button {font:800 14px 'Nunito Sans';padding:9px 3px;color:#d8dad6;background:#383c3f}
+#tabs button[aria-pressed="true"] {color:#1b2215;background:#b2d477}
+#numbers p {font-size:13px;margin-top:12px;line-height:1.65;color:#c1c7c3}
+#numbers .duo {height:36px;border-bottom:1px solid #ffffff14}
+#walk {display:grid;gap:13px}
+#notation {position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;overflow:auto;max-height:22vh}
+#content #notation button {display:flex;align-items:center;justify-content:space-between;padding:7px 10px;color:#e2e4df;background:#34383a;margin:0}
+#content #notation button.active {background:#48583a;color:#dff2bf}
+#content #notation button:hover {background:#4b5356}
+#walk .controls button {background:#3b4246}
+#suggest {color:#b9da83}
+#walk #reason {font-size:16px;color:#eef0eb}
+#walk #verdict {font-size:18px}
+#grade #begin {margin:0}
+@media(max-height:760px){
+ #modal:has(#reviewGrid){padding:14px}
+ #content button.category {height:26px}
+ #reviewGrid {padding-top:0}
+ .insight {gap:6px;padding:11px}
+}
+#scores small.provisional {display:block;text-align:center;color:#bcc2b8;font:600 12px 'Nunito Sans'}
+.category:not(:disabled) b {border-radius:6px;padding:1px 9px}
+.category:not(:disabled) b:hover {background:#596652}
+#content #tabs button:focus:not(:focus-visible){outline:none}

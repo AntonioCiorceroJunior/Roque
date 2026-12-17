@@ -1,0 +1,35 @@
+.kingMark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(22px, 3.6vmin, 35px);
+  height: clamp(22px, 3.6vmin, 35px);
+  color: white; border-radius:50%;
+  border: 2px solid #212627;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.kingMark svg {
+  width: 66%;
+  height: 66%;
+  stroke-width: 2.6;
+}
+
+.kingMark.win {
+  background: #d79113;
+}
+
+.kingMark.loss {
+  background: crimson;
+}
+
+.kingMark.draw {
+  background: #617686;
+}
+
+.cg-wrap cg-board square.check {
+  background: radial-gradient(circle, #fc4545 18%, #cc161677 59%, transparent);
+  box-shadow: 0 0 10px red inset;
+}

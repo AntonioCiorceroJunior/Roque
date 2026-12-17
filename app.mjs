@@ -1,3 +1,4 @@
+import {markKings} from './marks.mjs';
 import book from './openings.json' with {type:'json'};
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
@@ -9,7 +10,7 @@ const clock=timer(flag=>{
   epoch++;
   $('promote').onclose=null;
   $('promote').close();
-  finish(flag===side?0:1);
+  finish(flag===side?0:1,true,'tempo');
   $('status').textContent+=' · Tempo';
 });
 const bots = [['Pingo', 400, 0, 3, 0.7], ['Luna', 800, 1, 5, 0.32], ['Bento', 1200, 4, 8, 0.12], ['Iara', 1600, 9, 10, 0], ['Atlas', 2100, 20, 13, 0]];
@@ -26,8 +27,20 @@ function render() {
   ground.setAutoShapes([]);
   ground.set({fen:game.fen(),orientation:color(side),turnColor:color(game.turn()),check:game.inCheck(),
     lastMove:last?[last.from,last.to]:undefined,movable:{color:game.turn()===side&&!finished?color(side):undefined,dests}});
+  markKings($('board'),game.fen());
   $('top').textContent=bots[bot][0]+'  ·  '+bots[bot][1];
   $('bottom').textContent='Você  ·  '+rating+(assisted?'  ·  Treino sem pontos':'');
+  const captured={w:[],b:[]},pieces={q:'♛',r:'♜',n:'♞',b:'♝',p:'♟'};
+  for(const m of moves)if(m.captured)captured[m.color].push(pieces[m.captured]);
+  for(const id of ['top','bottom']){
+    const c=id==='bottom'?side:side==='w'?'b':'w';
+    const el=$(id).parentElement;
+    el.dataset.turn=String(c===game.turn()&&!finished);
+    const captures=document.createElement('small');
+    captures.title='Peças capturadas';
+    captures.textContent=captured[c].sort().join('');
+    $(id).append(captures);
+  }
   $('status').textContent=(game.inCheck()?'Xeque!  ':'')+(game.turn()===side?'Sua vez':bots[bot][0]+' está pensando…');
   $('moves').textContent=moves.map((m,i)=>(i%2?'':(1+i/2)+'. ')+m.san).join('  ');
   $('moves').scrollTop=$('moves').scrollHeight;
@@ -99,7 +112,7 @@ async function advance() {
   }
 }
 
-function finish(score) {
+function finish(score,reviewNow=true,cause='') {
   if(finished) return;
   clock.stop();
   finished = true;
@@ -109,11 +122,13 @@ function finish(score) {
     const expected = 1 / (1 + Math.pow(10, (bots[bot][1] - rating) / 400));
     rating += Math.round(K * (score - expected));
   }
-  historyList.unshift({ pgn: game.pgn(), bot, side, score, assisted, date: Date.now(), delta: rating-initial });
+  historyList.unshift({ cause, pgn: game.pgn(), bot, side, score, assisted, date: Date.now(), delta: rating-initial });
   localStorage.rating = rating;
   localStorage.games = JSON.stringify(historyList);
   render();
   const delta=rating-initial;
+  markKings($('board'),game.fen(),score===.5?'draw':score===1?side:(side==='w'?'b':'w'));
+  if(reviewNow && !$('modal').open)openReview(historyList[0]);
   $('status').textContent=(score===1?'Vitória':score===0.5?'Empate':'Derrota')+(assisted?' · Treino':' · '+(delta>0?'+':'')+delta+' pontos');
 }
 advance();
@@ -129,7 +144,7 @@ $('close').onclick=()=>$('modal').close();
 $('new').onclick=()=>{
   if(!finished && game.history().length){
     if(!confirm('Encerrar a partida atual como desistência?')) return;
-    finish(0);
+    finish(0,false,'desistência');
   }
   side=$('side').value;
   bot=Number($('bot').value);
@@ -143,7 +158,7 @@ $('new').onclick=()=>{
 $('give').onclick=()=>{
   if(!finished && game.history().length && confirm('Desistir desta partida?')){
     epoch++;
-    finish(0);
+    finish(0,true,'desistência');
   }
 };
 $('undo').onclick=()=>{
@@ -177,7 +192,9 @@ for(const id of ['hint','coach']) $(id).onclick=async()=>{
 };
 async function openReview(entry){
   const {review}=await import('./replay.mjs');
-  review(entry);
+  if(!entry)return;
+  entry.rival=bots[entry.bot]?.[0]||'Bot';
+  await review(entry);
 }
 $('review').onclick=()=>openReview(historyList[0]);
 $('stats').onclick=()=>{
@@ -249,3 +266,5 @@ $('friends').onclick=async()=>{
   };
   $('modal').showModal();
 };
+
+for(const item of document.querySelectorAll('nav button'))item.title=item.title||item.getAttribute('aria-label');

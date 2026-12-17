@@ -66,10 +66,13 @@ const { chromium, _electron } = require("playwright"),
     console.log("sync+reload", await h.textContent("#moves"));
     await g.click("#resign");
     await h.waitForSelector("#again");
+    await h.waitForSelector("#board .kingMark.win[data-king=w]");
+    await g.waitForSelector("#board .kingMark.loss[data-king=b]");
     await h.click("#again");
     await g.waitForTimeout(1500);
     await g.click("#again");
     await g.waitForSelector("#board.orientation-white");
+    assert.equal(await g.locator(".kingMark").count(), 0);
     await move(g, 4, 7, 4, 5);
     await h.waitForFunction(() =>
       document.querySelector("#moves").textContent.includes("d4"),

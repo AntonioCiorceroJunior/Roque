@@ -1,3 +1,4 @@
+import {markKings} from './marks.mjs';
 import { Chess, Chessground } from './lib.js';
 
 const $ = selector => document.querySelector(selector);
@@ -79,6 +80,7 @@ function updateState(data) {
   };
   if(board)board.set(cfg);
   else board=Chessground($('#board'),cfg);
+  markKings($('#board'),data.fen,data.ending);
   $('#moves').scrollTop=$('#moves').scrollHeight;
 }
 

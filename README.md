@@ -4,12 +4,12 @@
 
 [Como instalar](#instalar) · [Primeira partida](#jogar) · [Jogar com amigos](#amigos) · [Análise](#analise) · [História](#historia) · [Arquitetura](#arquitetura) · [Onde paramos](#retomada)
 
-![Roque 2.1 com o tabuleiro inicial, a adversária Luna e os controles de partida](docs/img/partida.png)
+![Roque 2.2 com o tabuleiro inicial, a adversária Luna e os controles de partida](docs/img/partida.png)
 
 | Estado do projeto | O que você encontra |
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
-| [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Rascunho incompleto da nova interface. Há módulos e estilos pendentes. |
+| [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
 | Plataformas | macOS com Apple Silicon testado. Pacote Windows x64 gerado e conferido, ainda sem teste de execução no Windows. |
 | Internet | O código está público no GitHub. As partidas entre amigos ainda exigem a mesma rede local. |
 
@@ -27,11 +27,11 @@ O Roque é um projeto independente. Os bots, as classificações e as estimativa
 O repositório contém o código e os dados do jogo. Os aplicativos empacotados em `dist/` ficam fora do Git. Para executar a partir do código, use Git, Node.js e npm. O ambiente testado usou Node.js 22.23.5 em um Mac com Apple Silicon.
 
 ```sh
-git clone --branch main https://github.com/AntonioCiorceroJunior/Roque.git
-cd Roque
 npm ci
 npm start
 ```
+
+Execute os comandos acima dentro da pasta do código da 2.2. Para baixar a versão pública estável, use a [branch principal](https://github.com/AntonioCiorceroJunior/Roque/tree/main) e consulte as instruções daquela versão.
 
 A primeira instalação precisa de internet para baixar dependências e o Electron. Com os arquivos instalados, bots, revisão e exercícios funcionam localmente. **Ollama é opcional.** Nenhuma chave de API é necessária para jogar.
 
@@ -44,7 +44,7 @@ Se você já recebeu um pacote pronto, abra `Roque.app` no Mac. No Windows, extr
 2. Selecione **Brancas** e **Sem relógio**. Clique em **Nova partida**. Também há controles de 1, 3, 5, 10 e 15 minutos por jogador.
 3. Clique na peça e no destino ou arraste a peça. Experimente levar o peão de e2 para e4 e observe o nome da abertura.
 4. Use **Dica** se travar. **Voltar** desfaz a sequência até chegar à sua vez. **Explicar com Ollama** pede uma explicação curta sobre a sugestão do motor.
-5. Ao terminar, abra **Revisar partida**. Depois da análise, vá a **Maior erro** e experimente **Refazer este lance**.
+5. Ao terminar uma partida contra bot, a revisão abre automaticamente. Para voltar a ela, use **Revisar partida** ou o histórico. Depois da análise, vá a **Maior erro** e experimente **Refazer este lance**.
 
 Usar ajuda ou voltar uma jogada transforma a partida em **treino sem pontos**. O relógio continua correndo durante consultas. Iniciar outra partida após já ter jogado pede confirmação de desistência. O histórico guarda jogos encerrados. Fechar o aplicativo durante uma partida contra bot descarta o jogo em curso.
 
@@ -94,6 +94,10 @@ As salas atuais são para duas pessoas, sem relógio, dicas, ranking, revisão p
 <a name="analise"></a>
 ## Como interpretar a revisão
 
+![Resumo da partida com indicadores nos reis, precisão e categorias por jogador](docs/img/resumo.png)
+
+Use **Resumo** para comparar os dois lados. Clique em uma contagem para chegar a uma jogada daquela cor. **Lances** permite percorrer a partida. **Estatísticas** compara capturas, xeques e desempenho por trecho.
+
 ![Revisão do mate do pastor com avaliação, gráfico e opção de refazer o lance](docs/img/revisao.png)
 
 Na posição acima, as pretas acabaram de jogar **3...Cf6**. A dama branca já ataca f7 com apoio do bispo de c4. A revisão aponta o mate em f7 e permite voltar ao momento da decisão. O tabuleiro usa a notação internacional em inglês, por isso o cavalo aparece como `N` e a dama como `Q`.
@@ -108,7 +112,7 @@ Na posição acima, as pretas acabaram de jogar **3...Cf6**. A dama branca já a
 
 O Stockfish analisa as posições em sequência, com profundidade 11 e até duas opções para comparação. O painel mostra uma sugestão de cada vez. Na avaliação numérica, valores positivos favorecem as brancas e negativos favorecem as pretas. Uma unidade corresponde aproximadamente ao valor de um peão. Uma sequência de mate recebe tratamento próprio.
 
-### Classificações da versão 2.1
+### Classificações na revisão
 
 O motor avalia a posição antes e depois da jogada. O Roque calcula a perda do ponto de vista de quem jogou e verifica primeiro os casos especiais.
 
@@ -123,11 +127,12 @@ O motor avalia a posição antes e depois da jogada. O Roque calcula a perda do 
 
 Os detalhes estão em [analysis.mjs](analysis.mjs). Uma análise mais profunda pode chegar a outra conclusão.
 
-### Três números diferentes
+### Quatro números diferentes
 
 - **Rating pessoal** começa em 800. Partidas contra bots sem ajuda usam uma atualização Elo com fator 32. Contra um adversário do mesmo rating, uma vitória vale 16 pontos, uma derrota tira 16 e um empate mantém o valor.
 - **Rating tático** começa em 600. Resolver de primeira soma 10. Resolver depois de errar ou pedir dica desconta 5. Os limites são 300 e 2.400.
-- **Precisão** estima a qualidade das escolhas naquela partida. A versão estável mostra a precisão dos dois lados e uma divisão por trechos do jogo. O rating de desempenho por partida está em desenvolvimento.
+- **Precisão** estima a qualidade das escolhas naquela partida. A versão estável mostra a precisão dos dois lados e uma divisão por trechos do jogo. A precisão inclui os lances de livro.
+- **Rating da partida** é uma escala experimental do Roque. Para cada lado, considera a qualidade média fora do livro, suavizada com quatro lances de referência a 75%. A estimativa é arredondada à dezena mais próxima usando `300 + 2300 × qualidade⁴`, com qualidade entre 0 e 1. Sem lances fora do livro, o painel mostra um traço. Com menos de oito, aparece um asterisco. Não há calibração com o Elo oficial.
 
 <details>
 <summary>Como a precisão é calculada</summary>
@@ -218,8 +223,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3 e repetição de um erro. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v2.1/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v2.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v2.2/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v2.2/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -228,6 +233,8 @@ npx esbuild human.mjs --bundle --alias:onnxruntime-web=onnxruntime-web/wasm --fo
 ```
 
 Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comando de Windows produz uma pasta. A criação do ZIP é uma etapa separada. Os scripts foram usados no macOS.
+
+**Validação da 2.2.** As duas suítes passaram no Mac, inclusive para a revanche, a navegação pelos erros e os indicadores nos reis. O pacote do Mac passou pela suíte de jogo. O ZIP do Windows foi conferido, sem execução nesse sistema.
 
 **Validação da 2.1.** Os dois testes automatizados passaram em uma cópia limpa da `main` no Mac. O teste da sala usa dois clientes no mesmo computador, com o navegador em dimensões de celular. Também foram exercitados turnos inválidos, revisão desatualizada, reconexão, lances simultâneos e votos de revanche. A integridade do ZIP do Windows e a igualdade do conteúdo `app.asar` entre os pacotes foram verificadas. Ainda faltam testes em Windows real e em aparelhos físicos distintos.
 
@@ -244,29 +251,9 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 <a name="retomada"></a>
 ## Onde paramos e como retomar
 
-**A última entrega funcional é a versão 2.1.0.** O passo seguinte é terminar a experiência pós-partida. A publicação do código no GitHub não colocou o jogo em um servidor público.
+Na versão 2.2 a aba **Resumo** apresenta as dez categorias dos dois jogadores. **Ótimo** corresponde a Excelente e **Capivarada** a Erro grave. Os símbolos também aparecem na posição revisada e na lista de lances. O troféu marca o rei vencedor, a bandeira indica derrota e os sinais de igualdade mostram empate. O xeque tem destaque vermelho. Os indicadores também aparecem nas salas, que continuam sem análise pós-partida.
 
-### O que está em andamento
-
-A branch [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) contém mudanças na navegação, ícones Lucide, a fonte Nunito Sans, um rascunho de cálculo de desempenho, abas de revisão e um primeiro módulo de indicadores dos reis. **As capturas deste README são da versão 2.1.**
-
-| Experiência pretendida | Situação na pausa |
-|---|---|
-| **Resumo** | Comparar precisão, rating estimado da partida e contagem por categoria dos dois lados. A 2.1 já mostra as duas precisões, mas a contagem detalhada é do jogador. |
-| **Lances** | Clicar em uma categoria, ir à posição, ler uma explicação e refazer a jogada. Preservar as setas, a navegação pelo gráfico e uma sugestão por vez. |
-| **Estatísticas** | Comparar fases, quantidade de lances, capturas, xeques e decisões fora da teoria. Sinalizar amostras pequenas e separar o desempenho da partida do rating pessoal. |
-| **Tabuleiro** | Reforçar o destaque de xeque, marcar vitória e derrota nos reis e mostrar igualdade nos dois reis em caso de empate. |
-| **Organização visual** | Agrupar navegação, controles da partida e preferências. Testar contraste, legibilidade e tamanhos menores de janela. |
-
-A legenda desejada inclui **!!** verde para genial, **!** azul para grande lance ou única boa resposta, **★** verde para melhor lance, um polegar para ótimo, **!?** amarelo para imprecisão, **?** laranja para erro, **×** para chance perdida e **??** vermelho para capivarada. A revisão deve manter também as categorias de lance bom e de teoria, com texto visível além das cores.
-
-### Checklist para continuar o desenvolvimento
-
-1. Conferir a [diferença entre as branches](https://github.com/AntonioCiorceroJunior/Roque/compare/main...wip/revisao-visual). No ponto de pausa `701d554`, o GitHub ainda não continha `report.mjs`, `studio.css` nem `review.css`, embora houvesse referências a esses arquivos. Verificar os rascunhos locais antes de recriá-los.
-2. Integrar a montagem do placar em `replay.mjs`. A função `scorecard()` foi iniciada, mas falta ligá-la ao fluxo de análise e validar as abas e a seleção de categorias.
-3. Revisar a fórmula experimental de desempenho por cor. Validar partidas curtas, lances de livro, posições forçadas e casos sem dados suficientes. Não apresentar a estimativa como rating oficial.
-4. Integrar e testar `marks.mjs` nas duas orientações. Conferir xeque, mate, empate, desistência, tempo esgotado e limpeza dos indicadores ao navegar ou iniciar outra partida.
-5. Atualizar os testes para os novos textos e abas. Rodar as duas suítes, testar os pacotes e conferir que a revisão não afetou o modo offline nem as salas antes de integrar à `main`.
+A interface usa [Lucide](https://github.com/lucide-icons/lucide) e Nunito Sans, com licenças em [ui/](ui/). As próximas verificações incluem o uso no Windows e a calibração da estimativa de desempenho com partidas de diferentes durações.
 
 ### Ideias para etapas posteriores
 

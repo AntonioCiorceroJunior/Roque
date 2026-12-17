@@ -19,7 +19,7 @@ module.exports = async function start(address = '127.0.0.1') {
     const pathname=req.url;
 
     if (req.method === 'GET') {
-      if (['/', '/board.mjs', '/table.css', '/pieces.css', '/ground.css', '/lib.js'].includes(pathname)) {
+      if (['/', '/board.mjs', '/table.css', '/pieces.css', '/ground.css', '/lib.js','/marks.mjs','/marks.css'].includes(pathname)) {
         const assets='node_modules/@lichess-org/chessground/assets/chessground.';
         const filePath=path.join(__dirname,({'/':'table.html','/pieces.css':assets+'cburnett.css','/ground.css':assets+'base.css'})[pathname]||pathname.slice(1));
         const extname = String(path.extname(filePath)).toLowerCase();
