@@ -126,6 +126,67 @@ async function run(){
     await p.keyboard.press('End');
     assert.equal(await p.locator('#replay .kingMark.draw').count(),2);
     await p.click('#close');
+    // Fluxos v3.1: avatares locais, galeria interativa de bots, roteiro diário, dicas didáticas e conexão pós-jogo
+    assert.equal(await p.locator('#topAvatar svg').count(),1);
+    assert.equal(await p.locator('#bottomAvatar svg').count(),1);
+    assert.equal(await p.locator('#botAvatarBtn svg').count(),1);
+    await p.click('#openBots');
+    await p.waitForSelector('#botGallery');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),53);
+    assert.equal(await p.locator('#botGrid .bot-card svg').count(),53);
+    assert.equal(await p.locator('#botRecs .rec-card').count(),3);
+    await p.click('#botEngines [data-engine="stockfish"]');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),5);
+    await p.click('#botEngines [data-engine="maia"]');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),48);
+    await p.click('#botEngines [data-engine="all"]');
+    await p.fill('#botSearch','Atlas');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),1);
+    await p.fill('#botSearch','');
+    await p.click('#botTiers [data-tier="casual"]');
+    await p.click('#botGrid [data-bot-index="18"]');
+    assert.equal(await p.locator('#bot').inputValue(),'18');
+    assert.match(await p.textContent('#bio'),/Disputa o centro/);
+    await p.click('#botStartMatch');
+    await p.waitForFunction(()=>!document.getElementById('modal').open);
+    assert.match(await p.textContent('#top'),/Caio/);
+    await p.evaluate(async()=>{
+      const {didacticMoveHint,recommendPostGameAction}=await import('./study.mjs');
+      const {Chess}=await import('./node_modules/chess.js/dist/esm/chess.js');
+      const h=didacticMoveHint(new Chess(),'e2e4');
+      if(!h || /[a-h][1-8]/.test(h)) throw Error('Dica didática inválida: '+h);
+      const rec=recommendPostGameAction({phases:[55,80,90],mistakesCount:2,accuracy:68,opening:'Abertura'});
+      if(!rec.lessonTitle || !rec.focusTitle) throw Error('Recomendação pós-jogo inválida');
+    });
+    const studyBefore=await p.evaluate(()=>JSON.parse(localStorage.studyPlan||'{}'));
+    assert(studyBefore.lessonsToday>=20,'Aulas do dia não registradas');
+    assert(studyBefore.reviewsToday>=1,'Revisões do dia não registradas');
+    assert(studyBefore.errorsToday>=1,'Erros revisados do dia não registrados');
+    await p.click('#plan');
+    await p.waitForSelector('#dailyPlan');
+    assert.equal(await p.locator('#planSteps .plan-card').count(),3);
+    await p.click('#planSteps [data-action="tactics"]');
+    await p.waitForSelector('#drill cg-board piece');
+    assert((await p.textContent('#studyTip')).trim().length>15);
+    for(let step=0;step<6;step++){
+      if((await p.textContent('#feedback')).includes('Resolvido')) break;
+      await p.click('#solveHint');
+      const sqs=(await p.textContent('#feedback')).match(/[a-h][1-8]/g)||[];
+      assert.equal(sqs.length,2,'Dica deve conter exatamente origem e destino');
+      for(const square of sqs) await click('#drill',square);
+      await p.waitForTimeout(80);
+    }
+    await p.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('Resolvido'));
+    const studyAfter=await p.evaluate(()=>JSON.parse(localStorage.studyPlan||'{}'));
+    assert(studyAfter.tacticsToday>=1,'Tática concluída não registrada no roteiro');
+    await p.click('#close');
+    await p.evaluate(async()=>{const {review}=await import('./replay.mjs');await review({pgn:'1. f3 e5 2. g4 Qh4#',side:'w'})});
+    await p.waitForSelector('#postGameStudy:not([hidden])');
+    assert.equal(await p.locator('#reviewTrainErrors').count(),1);
+    assert.equal(await p.locator('#reviewOpenLesson').count(),1);
+    await p.click('#reviewOpenPlan');
+    await p.waitForSelector('#dailyPlan');
+    await p.click('#close');
     assert.deepEqual(errors,[]);
     console.log('OK');
   }finally{await app.close();fs.rmSync(profile,{recursive:true,force:true})}

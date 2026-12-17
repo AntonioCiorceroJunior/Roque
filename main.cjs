@@ -9,7 +9,7 @@ function createWindow () {
     minWidth: 940,
     minHeight: 720,
     title: 'Roque',
-    backgroundColor: '#101c20',
+    backgroundColor: '#16191c',
     autoHideMenuBar: true,
     webPreferences: {
       nodeIntegration: false,

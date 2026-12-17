@@ -10,7 +10,7 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
-| `feature/academia` · 3.0 local | Academia, comparação de lances e revisão espaçada. |
+| `3.1.0` · local | Visual unificado, galeria interativa de bots com avatares locais, roteiro diário personalizado, dicas didáticas e conexão pós-jogo. |
 | Plataformas | macOS com Apple Silicon testado. Pacote Windows x64 gerado e conferido, ainda sem teste de execução no Windows. |
 | Internet | O código está público no GitHub. As partidas entre amigos ainda exigem a mesma rede local. |
 
@@ -51,7 +51,9 @@ Usar ajuda ou voltar uma jogada transforma a partida em **treino sem pontos**. O
 
 ### Escolher um adversário
 
-Há **53 perfis**. Os cinco primeiros usam o Stockfish. Os outros 48 usam o Maia-3, com preferências e níveis de variação diferentes. Os perfis iniciais também podem escolher lances aleatórios.
+Há **53 perfis offline**. Os cinco primeiros usam o Stockfish. Os outros 48 usam o Maia-3, com preferências e níveis de variação diferentes. Os perfis iniciais também podem escolher lances aleatórios.
+
+Clique em **Galeria · 53** (ou no avatar do adversário) para abrir a galeria interativa com avatares locais originais em SVG, busca por nome/estilo/motor/rating, filtros por nível e recomendações calculadas para o seu rating (**Treino tranquilo**, **Na sua faixa** e **Desafio leve**). A seleção fica sincronizada com o seletor rápido da tela de jogo.
 
 | Adversário | Rating interno | Perfil |
 |---|---:|---|
@@ -67,9 +69,10 @@ O Stockfish procura lances fortes. O Maia-3 estima quais lances uma pessoa escol
 
 | Área | Como usar |
 |---|---|
-| **Aprender** | 20 lições em cinco módulos. A última série vira o tabuleiro para treinar com as pretas. |
+| **Roteiro** | Roteiro diário personalizado com 3 passos acionáveis (Academia, Táticas e Meus erros / Pós-jogo), progresso real salvo localmente, sequência de dias e dica de estudo. |
+| **Aprender** | 20 lições em cinco módulos com barra de progresso e dica conceitual por tema. A última série vira o tabuleiro para treinar com as pretas. |
 | **Aberturas** | Pesquise pelo nome ou pelo código ECO, como `C50`. Pratique uma das 3.732 linhas com qualquer cor. O exercício pede a sequência escolhida, mesmo quando existem outras jogadas válidas. |
-| **Táticas** | Resolva posições entre 7.568 exercícios locais. O app procura problemas próximos da sua pontuação e executa as respostas do adversário. |
+| **Táticas** | Resolva posições entre 7.568 exercícios locais com dicas didáticas por tema e seta explicativa. O app procura problemas próximos da sua pontuação e executa as respostas do adversário. |
 | **Meus erros** | Refaça até 250 posições selecionadas em revisões concluídas. O treino do dia inclui as novas posições e aquelas cuja data de revisão chegou. |
 | **Histórico** | Consulte resultados, variações de rating, vitórias por cor, treinos e precisão das partidas revisadas. Clique em uma partida para reabri-la. |
 
@@ -193,10 +196,10 @@ flowchart TD
 | Arquivos | Responsabilidade |
 |---|---|
 | [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, comunicação com o Ollama, seleção de rede e abertura da sala. |
-| [index.html](index.html), [style.css](style.css) e [app.mjs](app.mjs) | Interface principal, partida, escolha de bot, controles, pontos e histórico. |
-| [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs) e [ai/](ai/) | Relógio, escolha ponderada de lances e execução local do modelo Maia-3 5M com ONNX Runtime Web. |
-| [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico e navegação. |
-| [learn.mjs](learn.mjs) e [tactics.mjs](tactics.mjs) | Lições, exercícios, dicas e repetição de posições. |
+| [index.html](index.html), [style.css](style.css), [studio.css](studio.css), [v31.css](v31.css) e [app.mjs](app.mjs) | Interface principal unificada, partida, controles, pontos, histórico e integração com a galeria e o roteiro. |
+| [bots.mjs](bots.mjs), [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs) e [ai/](ai/) | Avatares SVG locais, galeria interativa e recomendações por rating, relógio, escolha ponderada de lances e execução local do modelo Maia-3 5M com ONNX Runtime Web. |
+| [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico, navegação e conexão pós-jogo. |
+| [study.mjs](study.mjs), [learn.mjs](learn.mjs), [tactics.mjs](tactics.mjs) e [spacing.mjs](spacing.mjs) | Roteiro diário personalizado, progresso local, dicas didáticas, lições, exercícios e repetição espaçada. |
 | [openings/](openings/), [openings.json](openings.json) e [lines.json](lines.json) | Dados de origem, nomes traduzidos, índice por posição e sequências de estudo. |
 | [lessons.json](lessons.json), [puzzles.json](puzzles.json) e [rivals.json](rivals.json) | Conteúdo das lições, exercícios táticos e parâmetros dos 48 perfis adicionais. |
 | [room.cjs](room.cjs) e [match.cjs](match.cjs) | Servidor HTTP, credenciais por vaga, estado da sala, regras de turno, desistência e revanche. |
@@ -221,11 +224,11 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | Comando | Resultado |
 |---|---|
 | `npm start` | Abre o aplicativo desktop. |
-| `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3 e repetição de um erro. |
+| `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3, repetição de erros, galeria de bots, roteiro diário e conexão pós-jogo. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.1/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -251,6 +254,12 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 
 <a name="retomada"></a>
 ## Onde paramos e como retomar
+
+### Novidades da versão 3.1
+
+1. **Tela de jogo coesa e responsiva:** barra lateral clara com acesso ao **Roteiro**, cabeçalhos de jogador com avatares locais, destaque de turno, tabuleiro responsivo em todas as janelas e modais unificados (incluindo Histórico com cartões de resumo).
+2. **Galeria interativa de bots:** 53 avatares originais gerados localmente em SVG offline, busca instantânea, filtros por motor (**Maia-3** e **Stockfish**) e por faixa de nível, recomendações personalizadas pelo seu rating e sincronização direta com `#bot` e **Nova partida** — preservando intactos os parâmetros reais de cada adversário.
+3. **Roteiro diário e conexão pós-jogo:** meta diária em 3 etapas personalizadas (Academia, Táticas e Meus erros/Pós-jogo) com registro real salvo em `localStorage` (`studyPlan`), sequência de dias, dicas didáticas nos exercícios e painel de **Conexão pós-jogo** na revisão ligando erros e fases mais fracas diretamente aos treinos e aulas.
 
 ### Academia Roque · 3.0 local
 
