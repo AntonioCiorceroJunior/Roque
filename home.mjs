@@ -1,5 +1,4 @@
-import { portrait } from './portraits.mjs';
-import { getBotMeta } from './bots.mjs';
+import { getBotMeta, botAvatarSvg } from './bots.mjs';
 import { buildDailyPlan } from './study.mjs';
 
 let activeController = null;
@@ -111,15 +110,18 @@ function pickBotsAroundRating(bots, rating) {
     meta: getBotMeta(idx, bots)
   }));
 
-  if (all.length <= 6) {
-    const sorted = [...all].sort((a, b) => a.elo - b.elo || a.idx - b.idx);
+  const normalOnly = all.filter(b => b.meta.kind === 'bot');
+  const pool = rating < 1950 && normalOnly.length >= 6 ? normalOnly : all;
+
+  if (pool.length <= 6) {
+    const sorted = [...pool].sort((a, b) => a.elo - b.elo || a.idx - b.idx);
     const closest = sorted.reduce((best, cur) =>
       Math.abs(cur.elo - rating) < Math.abs(best.elo - rating) ? cur : best, sorted[0]);
     return { items: sorted, matchIdx: closest ? closest.idx : -1 };
   }
 
-  const minElo = Math.min(...all.map(b => b.elo));
-  const maxElo = Math.max(...all.map(b => b.elo));
+  const minElo = Math.min(...pool.map(b => b.elo));
+  const maxElo = Math.max(...pool.map(b => b.elo));
   const offsets = [-180, -80, 0, 80, 160, 260];
 
   let shift = 0;
@@ -133,10 +135,10 @@ function pickBotsAroundRating(bots, rating) {
     const target = rating + offset + shift;
     let best = null;
     let bestScore = Infinity;
-    for (const candidate of all) {
+    for (const candidate of pool) {
       if (used.has(candidate.idx)) continue;
       const dist = Math.abs(candidate.elo - target);
-      const maiaTieBreak = candidate.meta.engineKey === 'maia' ? -3 : 0;
+      const maiaTieBreak = candidate.meta.kind === 'bot' && candidate.meta.engineKey === 'maia' ? -3 : 0;
       const score = dist + maiaTieBreak;
       if (score < bestScore) {
         bestScore = score;
@@ -343,7 +345,7 @@ export function initHome({ bots = [], getRating, getHistory, onReview, hasGame, 
           aria-label="Jogar contra ${esc(item.name)}, rating ${esc(item.elo)}, ${esc(item.meta.style)}"
         >
           ${tagHtml}
-          <span class="home-bot-face">${portrait(item.idx)}</span>
+          <span class="home-bot-face">${botAvatarSvg(item.idx, bots)}</span>
           <span class="home-bot-info">
             <strong class="home-bot-name">${esc(item.name)}</strong>
             <span class="home-bot-meta">
@@ -368,7 +370,7 @@ export function initHome({ bots = [], getRating, getHistory, onReview, hasGame, 
           const subLine = metaParts.filter(Boolean).join(' · ') || 'Clique para revisar';
           return `
             <button type="button" class="home-game-row" data-recent-index="${idx}" aria-label="Revisar partida contra ${esc(rivalName)}, ${outcome.label}">
-              <span class="home-game-avatar">${portrait(botIdx)}</span>
+              <span class="home-game-avatar">${botAvatarSvg(botIdx, bots)}</span>
               <span class="home-game-main">
                 <span class="home-game-top">
                   <strong class="home-game-rival">${esc(rivalName)}</strong>

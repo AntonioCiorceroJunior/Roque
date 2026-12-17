@@ -16,6 +16,7 @@ import {
 } from './notation.mjs';
 import book from './openings.json' with { type: 'json' };
 import mentorData from './mentor-data.json' with { type: 'json' };
+import { mountContinuation } from './continuation.mjs';
 
 const TEACHER_PORTRAIT_IDS = {
   clara: 53,
@@ -882,9 +883,10 @@ export async function openMentor(options = {}) {
   let statusFilter = 'all';
   let queryText = options.query || '';
   let visibleLimit = 30;
-  let view = 'explorer'; // 'explorer' | 'session'
+  let view = 'explorer'; // 'explorer' | 'session' | 'continuation'
   let catalog = [];
   let closed = false;
+  let continuationCtrl = null;
 
   // Session state
   let board = null;
@@ -908,6 +910,18 @@ export async function openMentor(options = {}) {
   let activeTipTarget = null;
 
   const getTeacher = () => mentorData.teachers.find(t => t.id === selectedTeacherId) || mentorData.teachers[0];
+
+  function destroyContinuation() {
+    if (continuationCtrl) {
+      try { continuationCtrl.destroy(); } catch {}
+      continuationCtrl = null;
+    }
+    const contEl = document.getElementById('mentorContinuation');
+    if (contEl) {
+      contEl.hidden = true;
+      contEl.replaceChildren();
+    }
+  }
 
   function clearTimersAndBoard() {
     if (autoMoveTimer) {
@@ -965,6 +979,7 @@ export async function openMentor(options = {}) {
     if (closed) return;
     closed = true;
     hideNotationTooltip();
+    destroyContinuation();
     clearTimersAndBoard();
     window.removeEventListener('keydown', onKeyDown);
     if (activeCleanup === cleanup) activeCleanup = null;
@@ -1083,20 +1098,26 @@ export async function openMentor(options = {}) {
           </div>
 
           <div id="mentorCompleteTools" class="mentor-complete-tools" hidden>
-            <button type="button" id="mentorRepeatLine" class="primary">Repetir linha</button>
-            <button type="button" id="mentorFlipColor">Inverter cor</button>
-            <button type="button" id="mentorNextVariant">Próxima variante</button>
+            <button type="button" id="mentorContinuePlay" class="primary mentor-continue-cta">Continuar jogando com <span id="mentorContinueTeacher"></span></button>
+            <div class="mentor-complete-secondary">
+              <button type="button" id="mentorRepeatLine">Repetir linha</button>
+              <button type="button" id="mentorFlipColor">Inverter cor</button>
+              <button type="button" id="mentorNextVariant">Próxima variante</button>
+            </div>
           </div>
 
           <div id="mentorAiBox" class="mentor-ai-box" hidden></div>
 
           <div class="mentor-action-bar">
             <button type="button" id="mentorHint">Dica (1/3)</button>
+            <button type="button" id="mentorPlayFromHere" class="mentor-play-here-btn" title="Continuar jogando livremente com o professor a partir desta posição">Jogar daqui</button>
             <button type="button" id="mentorRestart">Reiniciar</button>
             <button type="button" id="mentorAiExplain" title="Explicação opcional com IA local via Ollama">Explicar com IA</button>
           </div>
         </div>
       </div>
+
+      <div id="mentorContinuation" class="mentor-continuation" hidden></div>
     </div>
   `;
 
@@ -1132,8 +1153,13 @@ export async function openMentor(options = {}) {
     if (!guideEl) return;
     guideEl.hidden = !notationGuideOpen;
     if (!notationGuideOpen) return;
-    const hist = view === 'session' && game ? game.history({ verbose: true }) : [];
-    const sampleMove = hist.length ? hist.at(-1) : null;
+    let sampleMove = null;
+    if (view === 'continuation' && continuationCtrl) {
+      sampleMove = continuationCtrl.getLastMove();
+    } else if (view === 'session' && game) {
+      const hist = game.history({ verbose: true });
+      sampleMove = hist.length ? hist.at(-1) : null;
+    }
     guideEl.innerHTML = renderNotationGuideHtml(sampleMove);
   }
 
@@ -1154,7 +1180,9 @@ export async function openMentor(options = {}) {
         notationMode
       );
     }
-    if (view === 'session' && currentEntry) {
+    if (view === 'continuation' && continuationCtrl) {
+      continuationCtrl.setNotationMode(notationMode);
+    } else if (view === 'session' && currentEntry) {
       renderSessionUI();
     } else {
       renderExplorerResults();
@@ -1400,17 +1428,66 @@ export async function openMentor(options = {}) {
 
   function showExplorer() {
     hideNotationTooltip();
+    destroyContinuation();
     clearTimersAndBoard();
     view = 'explorer';
     el('mentorExplorer').hidden = false;
     el('mentorSession').hidden = true;
+    el('mentorContinuation').hidden = true;
     updateHeaderKpi();
     renderExplorerResults();
     renderNotationGuide();
   }
 
+  function startContinuationFromLesson() {
+    if (closed || !currentEntry || !game || deviation) return;
+    hideNotationTooltip();
+    clearTimersAndBoard();
+    destroyContinuation();
+
+    const fen = game.fen();
+    const openingMoves = game.history({ verbose: true });
+    const teacher = getTeacher();
+
+    view = 'continuation';
+    el('mentorExplorer').hidden = true;
+    el('mentorSession').hidden = true;
+    const contEl = el('mentorContinuation');
+    contEl.hidden = false;
+
+    continuationCtrl = mountContinuation(contEl, {
+      fen,
+      openingMoves,
+      playerColor: selectedColor,
+      teacher,
+      teacherAvatarHtml: teacherAvatarSvg(teacher),
+      entry: currentEntry,
+      notationMode,
+      onBackToLesson: returnToLessonFromContinuation,
+      onBackToExplorer: showExplorer,
+      onGameChange: renderNotationGuide
+    });
+    renderNotationGuide();
+  }
+
+  function returnToLessonFromContinuation() {
+    destroyContinuation();
+    if (closed || !currentEntry || !game) return showExplorer();
+    hideNotationTooltip();
+    view = 'session';
+    el('mentorExplorer').hidden = true;
+    el('mentorContinuation').hidden = true;
+    el('mentorSession').hidden = false;
+    renderSessionUI();
+    syncBoard();
+    if (!completed && !deviation && game.turn() !== selectedColor && ply < currentEntry.moves.length) {
+      scheduleOpponentMove();
+    }
+  }
+
   function startSession(entry, color = selectedColor) {
     hideNotationTooltip();
+    destroyContinuation();
     clearTimersAndBoard();
     view = 'session';
     selectedColor = color;
@@ -1441,6 +1518,7 @@ export async function openMentor(options = {}) {
     updateHeaderKpi();
 
     el('mentorExplorer').hidden = true;
+    el('mentorContinuation').hidden = true;
     el('mentorSession').hidden = false;
     el('mentorLineEco').textContent = entry.eco || 'ECO';
     el('mentorLineTitle').textContent = `${entry.family}${entry.variant && entry.variant !== 'Linha principal' ? ' · ' + entry.variant : ''}`;
@@ -1628,6 +1706,8 @@ export async function openMentor(options = {}) {
       const lineHtml = playedMoves.length
         ? formatLineHtml(playedMoves, notationMode)
         : formatEntryMovesHtml(currentEntry, notationMode);
+      const contTeacherEl = el('mentorContinueTeacher');
+      if (contTeacherEl) contTeacherEl.textContent = teacher.shortName;
       fb.className = 'mentor-feedback tone-success';
       fb.innerHTML = `
         <div class="mentor-fb-head">
@@ -1635,6 +1715,7 @@ export async function openMentor(options = {}) {
           <small>${mistakes === 0 && hintsUsed === 0 ? 'Sem desvios nem dicas!' : `${mistakes} ${mistakes === 1 ? 'desvio' : 'desvios'} · ${hintsUsed} ${hintsUsed === 1 ? 'dica' : 'dicas'}`}</small>
         </div>
         <p>${esc(teacher.voice.complete)}</p>
+        <p class="mentor-fb-continue-hint">Pronto para jogar a partida real a partir daqui? Clique em <strong>Continuar jogando com ${esc(teacher.shortName)}</strong> para seguir com comentários a cada lance!</p>
         <p class="mentor-fb-sub">Linha completa: <span class="mentor-complete-line">${lineHtml}</span></p>
       `;
       devTools.hidden = true;
@@ -1758,11 +1839,20 @@ export async function openMentor(options = {}) {
       completeTools.hidden = true;
     }
 
-    // Hint button label & disabled state
+    // Hint button & Play from here button
     const hintBtn = el('mentorHint');
     const nextHint = Math.min(3, hintLevel + 1);
     hintBtn.textContent = hintLevel >= 3 ? 'Seta visível (3/3)' : `Dica (${nextHint}/3)`;
     hintBtn.disabled = completed || Boolean(deviation) || game.turn() !== selectedColor;
+
+    const playHereBtn = el('mentorPlayFromHere');
+    if (playHereBtn) {
+      playHereBtn.hidden = completed;
+      playHereBtn.disabled = Boolean(deviation);
+      playHereBtn.title = deviation
+        ? 'Resolva o desvio ou clique em Tentar de novo antes de jogar desta posição'
+        : `Continuar jogando livremente com ${teacher.shortName} a partir desta posição`;
+    }
 
     // AI explain box
     const aiBox = el('mentorAiBox');
@@ -2080,8 +2170,10 @@ export async function openMentor(options = {}) {
   el('mentorRestart').onclick = () => {
     if (currentEntry) startSession(currentEntry, selectedColor);
   };
+  el('mentorPlayFromHere').onclick = startContinuationFromLesson;
   el('mentorAiExplain').onclick = requestAiExplanation;
 
+  el('mentorContinuePlay').onclick = startContinuationFromLesson;
   el('mentorRepeatLine').onclick = () => {
     if (currentEntry) startSession(currentEntry, selectedColor);
   };

@@ -1168,3 +1168,229 @@ html #modal #content #botGallery .gallery-reset-btn:hover {
     align-items: stretch;
   }
 }
+
+/* ==========================================================================
+   Roque 3.6 — Emblemas de Mestres e Motores, filtros destacados e avisos
+   ========================================================================== */
+
+html .roque-portrait.roque-emblem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  line-height: 0;
+  font-size: 0;
+}
+
+html .roque-portrait.roque-emblem .roque-emblem-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Filtros destacados Mestres e Motores junto aos bots normais */
+
+html #modal #content #botGallery .gallery-filters {
+  flex-wrap: wrap;
+}
+
+html #modal #content #botGallery #botSearch {
+  flex: 1 1 180px;
+}
+
+html #modal #content #botGallery .engine-row .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+html #modal #content #botGallery .engine-row .chip-count {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 850;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(25, 38, 46, 0.1);
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-ui-theme="dark"] #modal #content #botGallery .engine-row .chip-count {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+html #modal #content #botGallery .engine-row .chip-legend:not(.active) {
+  background: var(--gal-warm-soft);
+  border-color: rgba(122, 84, 54, 0.28);
+  color: var(--gal-warm);
+}
+
+html #modal #content #botGallery .engine-row .chip-legend:not(.active):hover {
+  border-color: var(--gal-warm);
+  color: var(--gal-ink);
+}
+
+html #modal #content #botGallery .engine-row .chip-legend.active {
+  background: linear-gradient(180deg, #8c6239 0%, #704b28 100%);
+  color: #fffaf2;
+  border-color: transparent;
+}
+
+html[data-ui-theme="dark"] #modal #content #botGallery .engine-row .chip-legend.active {
+  background: linear-gradient(180deg, #deb978 0%, #c69a50 100%);
+  color: #1a1207;
+}
+
+html #modal #content #botGallery .engine-row .chip-engine:not(.active) {
+  background: var(--gal-accent-soft);
+  border-color: var(--gal-accent-soft-2);
+  color: var(--gal-accent);
+}
+
+html #modal #content #botGallery .engine-row .chip-engine:not(.active):hover {
+  border-color: var(--gal-accent);
+  color: var(--gal-ink);
+}
+
+html #modal #content #botGallery .engine-row .chip.active .chip-count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+html[data-ui-theme="dark"] #modal #content #botGallery .engine-row .chip.active .chip-count {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* Spotlight adaptado para nomes longos, selos e indicação de simulação */
+
+html #modal #content #botGallery .spotlight-identity {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+html #modal #content #botGallery .spotlight-name {
+  font-size: 21px;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+html #modal #content #botGallery .spotlight-tier.is-legend-badge {
+  background: var(--gal-warm-soft);
+  color: var(--gal-warm);
+  border-color: rgba(122, 84, 54, 0.28);
+}
+
+html #modal #content #botGallery .spotlight-engine.engine-legend {
+  background: var(--gal-accent-soft);
+  color: var(--gal-accent);
+  border: 1px solid var(--gal-accent-soft-2);
+}
+
+html #modal #content #botGallery .spotlight-engine.engine-legend.is-fictional {
+  background: var(--gal-warm-soft);
+  color: var(--gal-warm);
+  border-color: rgba(122, 84, 54, 0.34);
+}
+
+html #modal #content #botGallery .spotlight-tier.is-engine-badge {
+  background: var(--gal-accent-soft);
+  color: var(--gal-accent);
+  border-color: var(--gal-accent-soft-2);
+}
+
+html #modal #content #botGallery .spotlight-notice {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2px 0 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--gal-motto-bg);
+  border: 1px solid var(--gal-border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+html #modal #content #botGallery .spotlight-notice strong {
+  font-size: 11.5px;
+  font-weight: 850;
+  letter-spacing: 0.15px;
+  color: var(--gal-ink);
+  line-height: 1.3;
+}
+
+html #modal #content #botGallery .spotlight-notice span {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--gal-muted);
+}
+
+html #modal #content #botGallery .spotlight-notice.is-fictional {
+  background: var(--gal-warm-soft);
+  border-color: rgba(122, 84, 54, 0.32);
+}
+
+html #modal #content #botGallery .spotlight-notice.is-fictional strong {
+  color: var(--gal-warm);
+}
+
+html #modal #content #botGallery .spotlight-notice.is-engine-notice {
+  background: var(--gal-accent-soft);
+  border-color: var(--gal-accent-soft-2);
+}
+
+html #modal #content #botGallery .spotlight-notice.is-engine-notice strong {
+  color: var(--gal-accent);
+}
+
+/* Seções e cards de Mestres e Motores na grade */
+
+html #modal #content #botGallery .bot-tier-group.is-legend-group .bot-tier-title {
+  color: var(--gal-warm);
+}
+
+html #modal #content #botGallery .bot-tier-group.is-engine-group .bot-tier-title {
+  color: var(--gal-accent);
+}
+
+html #modal #content #botGallery .bot-card.is-legend,
+html #modal #content #botGallery .bot-card.is-engine {
+  padding: 7px 6px 8px;
+}
+
+html #modal #content #botGallery .bot-card.is-legend .bot-face-name,
+html #modal #content #botGallery .bot-card.is-engine .bot-face-name {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.15;
+  min-height: 2.3em;
+  font-size: 11.8px;
+}
+
+html #modal #content #botGallery .bot-card.is-legend:not(.active) {
+  border-color: rgba(122, 84, 54, 0.22);
+}
+
+html[data-ui-theme="dark"] #modal #content #botGallery .bot-card.is-legend:not(.active) {
+  border-color: rgba(214, 178, 130, 0.2);
+}
+
+html #modal #content #botGallery .bot-card.is-engine:not(.active) {
+  border-color: var(--gal-accent-soft-2);
+}
+
+@media (max-width: 980px), (max-height: 750px) {
+  html #modal #content #botGallery .spotlight-name {
+    font-size: 18.5px;
+  }
+
+  html #modal #content #botGallery .spotlight-notice {
+    padding: 6px 9px;
+  }
+}

@@ -1,29 +1,36 @@
 import { predict } from './ai/human.js';
+import { best, analyzeCandidates } from './engine.mjs';
+import { styleCandidates } from './style-book.mjs';
+import { chooseMove, inspectProfile } from './strength.mjs';
 
-export async function choose(game, profile, rating) {
-  const [name, elo, skill, depth, randomChance, style, temperature] = profile;
-  const map = await predict(game.fen(), game.history({ verbose: true }).slice(-7).map(m => m.before), elo, rating);
-  const moves = game.moves({ verbose: true });
-  const weights=moves.map(m=>{
-    const boost=[false,/[+#]/.test(m.san),m.captured,/^[de][45]$/.test(m.to),
-      (!m.captured && 'nb'.includes(m.piece))||m.san.startsWith('O-O')][style];
-    return Math.pow(map.get(m.lan)||0,1/temperature)*(boost?2.6:1);
+let playersBookPromise = null;
+
+async function getPlayersBook() {
+  if (!playersBookPromise) {
+    playersBookPromise = import('./players-book.json', { with: { type: 'json' } })
+      .then(mod => mod?.default || mod || {})
+      .catch(() => ({}));
+  }
+  return playersBookPromise;
+}
+
+export async function chooseDetailed(game, profile, rating = 800, options = {}) {
+  const info = inspectProfile(profile);
+  const playersBook = info.kind === 'legend' ? await getPlayersBook() : null;
+
+  return chooseMove(game, profile, {
+    rating,
+    predict,
+    analyzeCandidates,
+    best,
+    playersBook,
+    styleCandidates,
+    signal: options?.signal || null,
+    rng: options?.rng || Math.random
   });
+}
 
-  if (weights.every(w => w <= 0)) {
-    throw new Error("No positive weights");
-  }
-
-  const totalWeight = weights.reduce((a, b) => a + b, 0);
-  const random = Math.random() * totalWeight;
-  let cumulativeWeight = 0;
-
-  for (let i = 0; i < moves.length; i++) {
-    cumulativeWeight += weights[i];
-    if (random < cumulativeWeight) {
-      return moves[i].lan;
-    }
-  }
-
-  throw new Error("Failed to choose a move");
+export async function choose(game, profile, rating = 800, options = {}) {
+  const result = await chooseDetailed(game, profile, rating, options);
+  return result.move;
 }

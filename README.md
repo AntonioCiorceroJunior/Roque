@@ -10,6 +10,7 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
+| `3.6.0` · local | Revisão com exploração livre de posição e retorno à partida, professores com continuação jogável após a linha, novos perfis de mestres e Napoleão além dos 53 bots originais, opções diretas de Stockfish 17.1 Lite e Maia-3, e aberturas por contagens de partidas em `players-book.json` com fallback curado em `style-book.mjs`. |
 | `3.5.0` · local | Painel offline de **Estatísticas** pessoais (`#insights`, acessível pela barra lateral e pelo cartão de perfil no **Início**), baseado nos dados salvos no perfil local (`localStorage`). |
 | `3.3.0` · local | Nova galeria com retratos originais para os 53 bots e 4 professores, notação didática em 3 modos e tema claro **Névoa** reequilibrado (cinza claro/pérola neutro, cartões brancos, barra lateral cinza grafite, tipografia antracite, detalhes bronze sutis e botões azul petróleo) no desktop e no portal web, preservando o tema **Escuro** alternativo e as cores do tabuleiro e das peças. |
 | `3.2.0` · local | Navegação 940×720 aprimorada sem rolagem indevida, botão **Internet** (portal web separado no navegador padrão via IPC seguro), botão **Professores** (`mentor.mjs`), avatares variados com falas contextuais dos bots, explicação de iniciante e ponte ao professor na revisão, e Academia com trilhas guiadas. |
@@ -56,9 +57,9 @@ Usar ajuda ou voltar uma jogada transforma a partida em **treino sem pontos**. O
 
 ### Escolher um adversário
 
-Há **53 perfis offline**. Os cinco primeiros usam o Stockfish. Os outros 48 usam o Maia-3, com preferências e níveis de variação diferentes. Os perfis iniciais também podem escolher lances aleatórios.
+A galeria offline mantém os **53 bots originais** (5 com Stockfish e 48 com Maia-3, com preferências e níveis de variação diferentes; os perfis iniciais também podem escolher lances aleatórios) e acrescenta **perfis de mestres**, **Napoleão** e opções diretas de **Stockfish 17.1 Lite** e **Maia-3**.
 
-Clique em **Galeria · 53** (ou no avatar do adversário) para abrir a galeria interativa com avatares locais originais em SVG, busca por nome/estilo/motor/rating, filtros por nível e recomendações calculadas para o seu rating (**Treino tranquilo**, **Na sua faixa** e **Desafio leve**). A seleção fica sincronizada com o seletor rápido da tela de jogo.
+Clique em **Galeria** (ou no avatar do adversário) para abrir a galeria interativa com avatares locais originais em SVG, busca por nome/estilo/motor/rating, filtros e recomendações calculadas para o seu rating (**Treino tranquilo**, **Na sua faixa** e **Desafio leve**). A seleção fica sincronizada com o seletor rápido da tela de jogo.
 
 | Adversário | Rating interno | Perfil |
 |---|---:|---|
@@ -68,13 +69,17 @@ Clique em **Galeria · 53** (ou no avatar do adversário) para abrir a galeria i
 | Iara | 1.600 | Avançado |
 | Atlas | 2.100 | Especialista |
 
-O Stockfish procura lances fortes. O Maia-3 estima quais lances uma pessoa escolheria a partir da posição, das jogadas recentes e dos níveis dos dois jogadores. O Roque ajusta essas probabilidades de acordo com o estilo do perfil, como buscar xeques, capturar, disputar o centro ou desenvolver as peças. São perfis de um mesmo modelo, cada um com parâmetros diferentes.
+O Stockfish 17.1 Lite procura lances fortes. O Maia-3 estima quais lances uma pessoa escolheria a partir da posição, das jogadas recentes e dos níveis dos dois jogadores. Nos perfis originais do Maia-3, o Roque ajusta essas probabilidades de acordo com o estilo do perfil, como buscar xeques, capturar, disputar o centro ou desenvolver as peças.
+
+Nos perfis de mestres, a abertura consulta contagens de partidas por jogador em `players-book.json` — compiladas a partir do [PGN Mentor](https://www.pgnmentor.com/files.html) e do [TWIC](https://theweekinchess.com/twic) — quando houver amostra disponível. Sem amostra ou ao sair do livro, o perfil usa o fallback curado em `style-book.mjs` e depois simulação baseada em motores. **Napoleão** é uma interpretação livre, diante das lacunas históricas documentadas sobre suas partidas ([Chess Notes / Edward Winter](https://chesshistory.com/winter/extra/napoleon.html)).
+
+> **Estimativas internas.** Estilos e níveis internos são aproximações próprias do Roque, sem equivalência verificada com rating de site ou FIDE. Os perfis não representam identidade real nem qualquer endosso.
 
 ### Aprender e praticar
 
 | Área | Como usar |
 |---|---|
-| **Professores** | Mentoria interativa local (`mentor.mjs`) acessível pela navegação lateral e diretamente pela revisão pós-jogo. |
+| **Professores** | Mentoria interativa local (`mentor.mjs`) acessível pela navegação lateral e diretamente pela revisão pós-jogo, permitindo continuar jogando a partir da posição após concluir a linha. |
 | **Roteiro** | Roteiro diário personalizado com 3 passos acionáveis (Academia, Táticas e Meus erros / Pós-jogo), progresso real salvo localmente, sequência de dias e dica de estudo. |
 | **Aprender** | 20 lições organizadas em 3 trilhas guiadas (*Fundamentos*, *Tática e Pretas* e *Finais*) e cinco módulos com barra de progresso e dica conceitual por tema. A última série vira o tabuleiro para treinar com as pretas. |
 | **Aberturas** | Pesquise pelo nome ou pelo código ECO, como `C50`. Pratique uma das 3.732 linhas com qualquer cor. O exercício pede a sequência escolhida, mesmo quando existem outras jogadas válidas. |
@@ -127,27 +132,34 @@ Na posição acima, as pretas acabaram de jogar **3...Cf6**. A dama branca já a
 | Gráfico | Clicar em um ponto para ir àquela posição. |
 | **Maior erro** e **Próximo erro** | Percorrer seus lances com perda relevante e chances perdidas. |
 | **Refazer este lance** | Tentar a primeira escolha do motor a partir da posição anterior. |
+| **Explorar posição** e **Voltar à partida** | Testar variantes livres no tabuleiro durante a revisão e retornar à posição original da partida. |
 
-O Stockfish analisa as posições em sequência, com profundidade 11 e até duas opções para comparação. O painel mostra uma sugestão de cada vez. Na avaliação numérica, valores positivos favorecem as brancas e negativos favorecem as pretas. Uma unidade corresponde aproximadamente ao valor de um peão. Uma sequência de mate recebe tratamento próprio.
+O Stockfish analisa as posições em sequência, com profundidade de 12 plies e até duas opções para comparação. O painel mostra uma sugestão de cada vez. Na avaliação numérica, valores positivos favorecem as brancas e negativos favorecem as pretas. Uma unidade corresponde aproximadamente ao valor de um peão. Uma sequência de mate recebe tratamento próprio.
 
 ### Classificações na revisão
 
-O motor avalia a posição antes e depois da jogada. O Roque calcula a perda do ponto de vista de quem jogou e verifica primeiro os casos especiais.
+O motor avalia a posição antes e depois da jogada em **12 meios-lances**. Para quedas de pelo menos 10 pontos percentuais na expectativa, confere a posição resultante em profundidade 17 se ainda houver jogo. A partir dessas avaliações, o Roque aplica um **modelo heurístico próprio** baseado em **perda de expectativa logística ajustada conforme o rating** do lado que jogou, verificando primeiro os casos especiais. Assim, o impacto de um lance depende tanto do contexto da posição quanto da faixa de rating estimada.
 
 | Categoria | Critério resumido |
 |---|---|
-| Lance de livro | A nova posição tem uma identificação de abertura diferente da anterior e a perda fica abaixo de 50 centésimos de peão. |
-| Genial | A primeira escolha do motor oferece material e passa pelas verificações de captura, compensação e equilíbrio. É uma heurística de sacrifício. |
-| Grande lance | A primeira opção supera a segunda em pelo menos 150 centésimos e atende aos critérios de equilíbrio da posição. |
-| Melhor lance | O lance coincide com a primeira opção do motor e não recebeu uma classificação mais específica. |
-| Chance perdida | O jogador deixa escapar um mate detectado ou uma vantagem recém-oferecida pelo adversário. |
-| Excelente, bom, imprecisão, erro ou erro grave | A perda fica, respectivamente, abaixo de 20, de 20 a 49, de 50 a 99, de 100 a 199 ou a partir de 200 centésimos. |
+| Lance de livro | A nova posição tem uma identificação de abertura diferente da anterior sem perda relevante de expectativa. |
+| Lance forçado | Quando existe apenas um lance legal na posição, ele é tratado como lance forçado, preservando o motivo específico sem inflar brilho nem marcar erro indevido. |
+| Genial (`!!`) | Sacrifício justificado: oferece material real com compensação tática ou posicional confirmada pelas verificações heurísticas da revisão. |
+| Grande lance (`!`) | Única boa opção na posição (vantagem clara sobre a segunda alternativa) ou lance de virada decisiva. |
+| Melhor lance (`★`) | Coincide com a primeira escolha do motor (ou com o único lance legal forçado) quando não recebe uma classificação mais específica. |
+| Chance perdida (`×`) | Deixa escapar um mate detectado ou uma oportunidade clara de vantagem recém-oferecida pelo adversário. |
+| Excelente, bom, imprecisão, erro ou erro grave | Definidos pelas faixas de perda de expectativa logística conforme o rating de quem jogou. Lances críticos alimentam os filtros de erros e a fila de **Meus erros**, ordenados pela maior perda de expectativa. |
 
-Os detalhes estão em [analysis.mjs](analysis.mjs). Uma análise mais profunda pode chegar a outra conclusão.
+> **Modelo próprio sem alegação de paridade.** As classificações do Roque seguem critérios heurísticos próprios a 12 plies e não reivindicam paridade nem precisão idêntica às classificações de plataformas externas. Uma análise mais profunda pode chegar a outra conclusão. Os detalhes estão em [analysis.mjs](analysis.mjs) e [replay.mjs](replay.mjs).
+
+Referências públicas consultadas no desenho conceitual da classificação de lances:
+- [Chess.com Support — How are moves classified?](https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-etc)
+- [Chess Review — Calibração de lances brilhantes (`BRILLIANT_MOVES.md`)](https://github.com/T-Julsgaard/Chess-Review/blob/main/tools/calibration/BRILLIANT_MOVES.md)
+- [chess.com.puter — Documentação de classificação de lances (`MOVE_CLASSIFICATION.md`)](https://github.com/reynoldsnlp/chess.com.puter/blob/main/MOVE_CLASSIFICATION.md)
 
 ### Quatro números diferentes
 
-- **Rating pessoal** começa em 800. Partidas contra bots sem ajuda usam uma atualização Elo com fator 32. Contra um adversário do mesmo rating, uma vitória vale 16 pontos, uma derrota tira 16 e um empate mantém o valor.
+- **Rating pessoal** começa em 800. Partidas contra mestres simulados ou com falha de motor são treinos sem pontos. As demais partidas contra bots sem ajuda usam uma atualização Elo com fator 32. Contra um adversário do mesmo rating, uma vitória vale 16 pontos, uma derrota tira 16 e um empate mantém o valor.
 - **Rating tático** começa em 600. Resolver de primeira soma 10. Resolver depois de errar ou pedir dica desconta 5. Os limites são 300 e 2.400.
 - **Precisão** estima a qualidade das escolhas naquela partida. A versão estável mostra a precisão dos dois lados e uma divisão por trechos do jogo. A precisão inclui os lances de livro.
 - **Rating da partida** é uma escala experimental do Roque. Para cada lado, considera a qualidade média fora do livro, suavizada com quatro lances de referência a 75%. A estimativa é arredondada à dezena mais próxima usando `300 + 2300 × qualidade⁴`, com qualidade entre 0 e 1. Sem lances fora do livro, o painel mostra um traço. Com menos de oito, aparece um asterisco. Não há calibração com o Elo oficial.
@@ -155,10 +167,10 @@ Os detalhes estão em [analysis.mjs](analysis.mjs). Uma análise mais profunda p
 <details>
 <summary>Como a precisão é calculada</summary>
 
-Para cada lance classificado, o Roque aplica a fórmula abaixo à perda em centésimos de peão, já ajustada pela classificação.
+Para cada lance classificado, o Roque aplica a fórmula abaixo à perda de expectativa, de 0 a 1.
 
 ```text
-pontos do lance = arredondar(100 × exp(−mínimo(perda, 1000) / 300))
+pontos do lance = arredondar(100 × exp(−3,5 × perda))
 precisão da cor = arredondar(média(pontos dos lances daquela cor))
 ```
 
@@ -212,14 +224,14 @@ flowchart TD
 |---|---|
 | [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, comunicação com o Ollama, seleção de rede LAN, abertura da sala e IPC seguro do portal **Internet** (`ROQUE_ONLINE_URL` HTTPS / loopback `127.0.0.1:8787`). |
 | [index.html](index.html), [style.css](style.css), [studio.css](studio.css), [v31.css](v31.css), [cafe.css](cafe.css), [cafe.mjs](cafe.mjs), `gallery.css` e [app.mjs](app.mjs) | Interface principal responsiva (940×720+), tema claro **Névoa** / **Escuro** alternativo, nova galeria de retratos, notação didática em 3 modos, partida, falas contextuais dos bots, controles, pontos, histórico, portal Internet e integração com roteiro e professores. |
-| [bots.mjs](bots.mjs), [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs) e [ai/](ai/) | Avatares SVG variados e originais, personalidades e falas contextuais, galeria interativa e recomendações por rating, relógio, escolha ponderada de lances e execução local do modelo Maia-3 5M com ONNX Runtime Web. |
-| [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico, navegação, explicação de iniciante e ponte ao professor na revisão. |
+| [bots.mjs](bots.mjs), [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs), `style-book.mjs` e [ai/](ai/) | Avatares SVG variados e originais, bots originais, perfis de mestres, Napoleão, opções diretas de Stockfish 17.1 Lite e Maia-3, fallback curado de estilos, falas contextuais, galeria interativa, relógio e inferência local do Maia-3 5M com ONNX Runtime Web. |
+| [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish 17.1 Lite em Web Worker, classificação, precisão, gráfico, navegação, exploração livre de posição com retorno à partida, explicação de iniciante e ponte ao professor na revisão. |
 | [study.mjs](study.mjs), [learn.mjs](learn.mjs), [tactics.mjs](tactics.mjs) e [spacing.mjs](spacing.mjs) | Roteiro diário personalizado, trilhas da Academia, explicações didáticas para iniciantes, progresso local, lições, exercícios e repetição espaçada. |
-| `mentor.mjs` e `mentor.css` | Módulo de professores integrado ao botão **Professores** (`#teachers`) e à ponte da revisão. |
+| `mentor.mjs` e `mentor.css` | Módulo de professores integrado ao botão **Professores** (`#teachers`), à ponte da revisão e com continuação jogável após a linha. |
 | `insights.mjs` e `insights.css` | Painel offline de **Estatísticas** pessoais (`#insights`), consolidando o histórico e os resumos de revisão salvos no perfil local. |
 | `online/server.cjs` | Servidor web separado iniciado com `npm run online`, aberto no navegador padrão via botão **Internet**. |
 | [openings/](openings/), [openings.json](openings.json) e [lines.json](lines.json) | Dados de origem, nomes traduzidos, índice por posição e sequências de estudo. |
-| [lessons.json](lessons.json), [puzzles.json](puzzles.json) e [rivals.json](rivals.json) | Conteúdo das lições, exercícios táticos e parâmetros dos 48 perfis adicionais. |
+| [lessons.json](lessons.json), [puzzles.json](puzzles.json), [rivals.json](rivals.json) e `players-book.json` | Conteúdo das lições, exercícios táticos, parâmetros dos 48 perfis adicionais do Maia-3 e contagens de abertura por jogador (PGN Mentor e TWIC). |
 | [room.cjs](room.cjs) e [match.cjs](match.cjs) | Servidor HTTP, credenciais por vaga, estado da sala, regras de turno, desistência e revanche. |
 | [table.html](table.html), [table.css](table.css), [board.mjs](board.mjs) e [lib.js](lib.js) | Tela compartilhada entre o anfitrião e o navegador convidado, com as bibliotecas do tabuleiro empacotadas. |
 
@@ -245,9 +257,17 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm run online` | Inicia o servidor web separado (`online/server.cjs`) em loopback local (`http://127.0.0.1:8787`). |
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3, repetição de erros, galeria de bots, roteiro diário e conexão pós-jogo. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
+| `npm run test:mentor` | Exercita o módulo de professores (`mentor-test.cjs`). |
+| `npm run test:online` | Executa os testes do portal web separado (`online/test.cjs`). |
+| `npm run test:variation` | Exercita a exploração de posição e o retorno à partida na revisão (`variation-test.cjs`). |
+| `npm run test:continuation` | Exercita a continuação jogável após a linha no professor (`continuation-test.cjs`). |
+| `npm run test:strength` | Exercita os perfis de força e motores (`strength-test.cjs`). |
+| `npm run test:style` | Exercita o livro de abertura por jogador e o fallback curado de estilos (`style-book-test.cjs`). |
+| `npm run test:insights` | Exercita o painel offline de Estatísticas (`insights-test.cjs`). |
+| `npm run test:grading` | Exercita o modelo heurístico de classificação de lances (`grading-test.cjs`). |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.5/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.5/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.6/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.6/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -273,6 +293,13 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 
 <a name="retomada"></a>
 ## Onde paramos e como retomar
+
+### Novidades da versão 3.6
+
+1. **Explorar posição na revisão:** modo para testar variantes livres diretamente no tabuleiro durante a revisão e voltar à posição original da partida.
+2. **Continuação jogável nos Professores:** ao concluir a linha do professor, é possível continuar jogando a partir daquela posição.
+3. **Perfis de mestres, Napoleão e motores diretos:** além dos 53 bots originais, a galeria passa a incluir novos perfis de mestres, Napoleão e opções diretas de **Stockfish 17.1 Lite** e **Maia-3**. Na abertura, quando houver amostra para o jogador, o perfil consulta contagens de partidas em `players-book.json` ([PGN Mentor](https://www.pgnmentor.com/files.html) e [TWIC](https://theweekinchess.com/twic)); sem amostra, recorre ao fallback curado em `style-book.mjs` e depois à simulação baseada em motores. Napoleão é uma interpretação livre em razão das lacunas históricas ([chesshistory.com](https://chesshistory.com/winter/extra/napoleon.html)). Estilos e níveis internos são estimativas sem equivalência verificada com rating de site ou FIDE, sem representar identidade real ou endosso.
+4. **Scripts e empacotamento 3.6.0:** versão atualizada para `3.6.0`, adicionados os scripts `test:variation`, `test:continuation`, `test:strength`, `test:style` e `test:insights`, e `npm run mac` / `npm run win` atualizados para `dist/v3.6` preservando as exclusões.
 
 ### Novidades da versão 3.5
 
@@ -334,3 +361,4 @@ O código do Roque está sob [GPL-3.0-only](LICENSE). As bibliotecas, modelos, f
 - [Stockfish.js](https://github.com/nmrugg/stockfish.js) e [Stockfish](https://github.com/official-stockfish/Stockfish) para análise e jogo.
 - [Maia-3](https://github.com/CSSLab/maia3), [maia3-js](https://www.npmjs.com/package/maia3-js) e [ONNX Runtime](https://github.com/microsoft/onnxruntime) para a previsão local de lances. Consulte os avisos em [ai/](ai/).
 - [Aberturas](https://github.com/lichess-org/chess-openings) e [problemas táticos do Lichess](https://database.lichess.org/#puzzles), disponibilizados sob CC0.
+- Contagens de abertura por jogador em `players-book.json` compiladas a partir do [PGN Mentor](https://www.pgnmentor.com/files.html) e do [TWIC](https://theweekinchess.com/twic); referência histórica sobre lacunas nas partidas atribuídas a Napoleão em [Chess Notes / Edward Winter](https://chesshistory.com/winter/extra/napoleon.html) (sem endosso ou vínculo).

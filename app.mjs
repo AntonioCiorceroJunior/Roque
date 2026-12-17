@@ -6,7 +6,10 @@ import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessg
 import { best } from './engine.mjs';
 import { timer } from './clock.mjs';
 import extra from './rivals.json' with { type: 'json' };
-import { choose } from './rivals.mjs';
+import { LEGENDS } from './legends.mjs';
+import { chooseDetailed } from './rivals.mjs';
+import { inspectProfile } from './strength.mjs';
+import { safeHeuristicMove } from './strength-tactics.mjs';
 import { BASE_BOTS, getBotMeta, botAvatarSvg, playerAvatarSvg, openBotGallery, botContextualLine } from './bots.mjs';
 import { buildDailyPlan, openDailyPlan } from './study.mjs';
 import { openAcademy } from './learn.mjs';
@@ -15,17 +18,54 @@ import { initHome } from './home.mjs';
 const $ = id => document.getElementById(id);
 
 const clock = timer(flag => {
-  epoch++;
+  bumpEpoch();
   $('promote').onclose = null;
   $('promote').close();
   finish(flag === side ? 0 : 1, true, 'tempo');
   $('status').textContent += ' · Tempo';
 });
 
-const bots = [...BASE_BOTS, ...extra];
-let game = new Chess(), side = 'w', bot = 1, matchTime = 0, finished = false, assisted = false, epoch = 0, rating = Number(localStorage.rating || 800), historyList = JSON.parse(localStorage.games || '[]');
-let announcedOpening = false, lastSpeechPly = -10, speechDismissed = false;
+const bots = [...BASE_BOTS, ...extra, ...LEGENDS];
+let game = new Chess(), side = 'w', bot = 1, matchTime = 0, finished = false, assisted = false, engineDegraded = false, epoch = 0, rating = Number(localStorage.rating || 800), historyList = JSON.parse(localStorage.games || '[]');
+let announcedOpening = false, lastSpeechPly = -10, speechDismissed = false, lastBotDecision = null, activeBotAbort = null;
 let ground = Chessground($('board'), { movable: { free: false, events: { after: human } }, premovable: { enabled: false } });
+
+function bumpEpoch() {
+  epoch++;
+  if (activeBotAbort) {
+    try { activeBotAbort.abort(); } catch {}
+    activeBotAbort = null;
+  }
+  return epoch;
+}
+
+function currentBotInfo(idx = bot) {
+  return inspectProfile(bots[idx] || bots[0]);
+}
+
+function updateMatchNotice() {
+  const msg = $('message');
+  if (!msg || finished) return;
+  const info = currentBotInfo(bot);
+  if (engineDegraded) {
+    msg.textContent = 'Motor principal indisponível em um lance · resposta reserva usada e rating preservado.';
+    return;
+  }
+  if (lastBotDecision?.source === 'players-book') {
+    const gamesInfo = lastBotDecision.bookGames ? ` (${lastBotDecision.bookGames} partidas)` : '';
+    msg.textContent = `Livro histórico ativo · base de partidas de ${info.name}${gamesInfo} · simulação sem equivalência oficial de rating.`;
+    return;
+  }
+  if (lastBotDecision?.source === 'style-book') {
+    msg.textContent = `Repertório estilístico ativo · simulação inspirada em ${info.name} · sem equivalência oficial de rating.`;
+    return;
+  }
+  if (info.kind === 'legend') {
+    msg.textContent = `Partida de simulação de estilo · inspirada em ${info.name}, sem equivalência oficial de rating.`;
+    return;
+  }
+  msg.textContent = '';
+}
 
 function sayBot(event, detail = {}, force = false) {
   const box = $('botSpeech');
@@ -64,8 +104,24 @@ function render() {
   markKings($('board'), game.fen());
   if ($('topAvatar')) $('topAvatar').innerHTML = botAvatarSvg(bot, bots);
   if ($('bottomAvatar')) $('bottomAvatar').innerHTML = playerAvatarSvg();
-  $('top').textContent = bots[bot][0] + '  ·  ' + bots[bot][1];
-  $('bottom').textContent = 'Você  ·  ' + rating + (assisted ? '  ·  Treino sem pontos' : '');
+  const botInfo = currentBotInfo(bot);
+  const isLegend = botInfo.kind === 'legend';
+  const topLabel = isLegend
+    ? `${bots[bot][0]}  ·  Simulação de estilo`
+    : botInfo.kind === 'engine'
+      ? `${bots[bot][0]}  ·  Motor offline`
+      : `${bots[bot][0]}  ·  ${bots[bot][1]}`;
+  const bottomSuffix = assisted
+    ? '  ·  Treino sem pontos'
+    : engineDegraded
+      ? '  ·  Motor reserva (sem pontos)'
+      : isLegend
+        ? '  ·  Simulação (sem pontos)'
+        : '';
+  $('top').textContent = topLabel;
+  $('top').dataset.simulation = String(isLegend);
+  $('top').dataset.bookActive = String(Boolean(lastBotDecision?.bookActive));
+  $('bottom').textContent = 'Você  ·  ' + rating + bottomSuffix;
   const captured = { w: [], b: [] }, pieces = { q: '♛', r: '♜', n: '♞', b: '♝', p: '♟' };
   for (const m of moves) if (m.captured) captured[m.color].push(pieces[m.captured]);
   for (const id of ['top', 'bottom']) {
@@ -118,9 +174,10 @@ async function advance() {
   if (game.history().length) moveSound();
   clock.switchTo(game.turn());
   if (finished) return;
-  const ticket = ++epoch;
+  const ticket = bumpEpoch();
   $('message').textContent = '';
   render();
+  updateMatchNotice();
   const moves = game.history({ verbose: true });
   const last = moves.at(-1);
   if (last && !game.isGameOver()) {
@@ -139,26 +196,50 @@ async function advance() {
   if (game.isGameOver()) {
     finish(game.isCheckmate() ? (side === game.turn() ? 0 : 1) : 0.5);
   } else if (game.turn() !== side) {
-    await new Promise(resolve => setTimeout(resolve, 400));
+    await new Promise(resolve => setTimeout(resolve, 350));
     if (ticket !== epoch || finished) return;
-    let move;
-    if (Math.random() < bots[bot][4]) {
-      move = game.moves()[Math.floor(Math.random() * game.moves().length)];
-    } else if (bot >= 5) {
-      move = await choose(game, bots[bot], rating).catch(() => null);
-      if (!move && ticket === epoch) {
-        assisted = true;
-        move = await best(game.fen(), bots[bot][2], 7).catch(() => game.moves()[0]);
-      }
-    } else {
-      move = await best(game.fen(), bots[bot][2], bots[bot][3]).catch(() => null);
-      if (!move && ticket === epoch) {
-        assisted = true;
-        move = game.moves()[0];
-      }
+    const controller = new AbortController();
+    activeBotAbort = controller;
+    let decision = null;
+    try {
+      decision = await chooseDetailed(game, bots[bot], rating, { signal: controller.signal });
+    } catch (err) {
+      if (ticket !== epoch || finished || err?.name === 'AbortError') return;
+      decision = null;
+    } finally {
+      if (activeBotAbort === controller) activeBotAbort = null;
     }
-    if (ticket === epoch && !finished) {
-      game.move(move);
+    if (ticket !== epoch || finished) return;
+
+    const applyUci = (uci) => {
+      if (typeof uci !== 'string' || uci.length < 4) return null;
+      try {
+        return game.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || undefined });
+      } catch {
+        return null;
+      }
+    };
+
+    let applied = decision?.move ? applyUci(decision.move) : null;
+    if (!applied) {
+      engineDegraded = true;
+      const fallbackUci = safeHeuristicMove(game, { style: currentBotInfo(bot).style });
+      if (!fallbackUci) return;
+      applied = applyUci(fallbackUci);
+      decision = {
+        move: fallbackUci,
+        source: 'heuristic-fallback',
+        bookActive: false,
+        simulated: currentBotInfo(bot).simulated,
+        degraded: true,
+        fallback: true
+      };
+    } else if (decision.degraded) {
+      engineDegraded = true;
+    }
+
+    if (ticket === epoch && !finished && applied) {
+      lastBotDecision = decision;
       advance();
     }
   }
@@ -168,13 +249,31 @@ function finish(score, reviewNow = true, cause = '') {
   if (finished) return;
   clock.stop();
   finished = true;
+  if (activeBotAbort) {
+    try { activeBotAbort.abort(); } catch {}
+    activeBotAbort = null;
+  }
   const initial = rating;
-  if (!assisted) {
+  const isLegend = currentBotInfo(bot).kind === 'legend';
+  const unrated = assisted || engineDegraded || isLegend;
+  if (!unrated) {
     const K = 32;
     const expected = 1 / (1 + Math.pow(10, (bots[bot][1] - rating) / 400));
     rating += Math.round(K * (score - expected));
   }
-  historyList.unshift({ cause, pgn: game.pgn(), bot, side, score, assisted, date: Date.now(), delta: rating - initial });
+  historyList.unshift({
+    playerRating: initial, botRating: bots[bot][1],
+    cause,
+    pgn: game.pgn(),
+    bot,
+    side,
+    score,
+    assisted: unrated,
+    simulated: isLegend,
+    engineDegraded,
+    date: Date.now(),
+    delta: rating - initial
+  });
   localStorage.rating = rating;
   localStorage.games = JSON.stringify(historyList);
   render();
@@ -183,13 +282,30 @@ function finish(score, reviewNow = true, cause = '') {
   markKings($('board'), game.fen(), score === .5 ? 'draw' : score === 1 ? side : (side === 'w' ? 'b' : 'w'));
   sayBot(score === 1 ? 'win' : score === 0.5 ? 'draw' : 'loss', { ply: game.history().length }, true);
   if (reviewNow && !$('modal').open) openReview(historyList[0]);
-  $('status').textContent = (score === 1 ? 'Vitória' : score === 0.5 ? 'Empate' : 'Derrota') + (assisted ? ' · Treino' : ' · ' + (delta > 0 ? '+' : '') + delta + ' pontos');
+  const endTag = assisted
+    ? ' · Treino'
+    : engineDegraded
+      ? ' · Sem pontos (motor reserva)'
+      : isLegend
+        ? ' · Simulação'
+        : ' · ' + (delta > 0 ? '+' : '') + delta + ' pontos';
+  $('status').textContent = (score === 1 ? 'Vitória' : score === 0.5 ? 'Empate' : 'Derrota') + endTag;
 }
 
 function syncBotPreview(idx = bot) {
   const safeIdx = Number.isInteger(idx) && bots[idx] ? idx : bot;
   const meta = getBotMeta(safeIdx, bots);
-  $('bio').textContent = meta.summary + ' · ' + meta.pace;
+  const info = currentBotInfo(safeIdx);
+  const isLegend = info.kind === 'legend';
+  const isEngine = info.kind === 'engine';
+  if (isLegend) {
+    const prefix = info.fictional ? 'Interpretação livre' : 'Simulação de estilo';
+    $('bio').textContent = `${prefix} · Sem equivalência oficial de rating`;
+  } else if (isEngine) {
+    $('bio').textContent = info.meta?.description || (meta.summary + ' · ' + meta.pace);
+  } else {
+    $('bio').textContent = meta.summary + ' · ' + meta.pace;
+  }
   if ($('botAvatarBtn')) $('botAvatarBtn').innerHTML = botAvatarSvg(safeIdx, bots);
   if ($('botNameBtn')) {
     $('botNameBtn').replaceChildren();
@@ -198,11 +314,13 @@ function syncBotPreview(idx = bot) {
     nameEl.textContent = meta.name;
     const eloEl = document.createElement('span');
     eloEl.className = 'bot-name-elo';
-    eloEl.textContent = String(meta.elo);
+    eloEl.textContent = isLegend ? 'Simulação' : isEngine ? 'Motor' : String(meta.elo);
     $('botNameBtn').append(nameEl, eloEl);
-    $('botNameBtn').title = `Trocar adversário (atual: ${meta.name} · ${meta.elo})`;
+    $('botNameBtn').title = isLegend
+      ? `Trocar adversário (atual: ${meta.name} · Simulação de estilo)`
+      : `Trocar adversário (atual: ${meta.name} · ${meta.elo})`;
   }
-  if ($('botCard')) $('botCard').title = meta.personality;
+  if ($('botCard')) $('botCard').title = info.meta?.description || meta.personality;
 }
 
 function startMatch({ nextBot = Number($('bot').value), nextSide = $('side').value, nextTime = $('time').value } = {}) {
@@ -232,7 +350,8 @@ function startMatch({ nextBot = Number($('bot').value), nextSide = $('side').val
   syncBotPreview(bot);
 
   game = new Chess();
-  assisted = finished = false;
+  assisted = finished = engineDegraded = false;
+  lastBotDecision = null;
   announcedOpening = false;
   lastSpeechPly = -10;
   speechDismissed = false;
@@ -298,7 +417,11 @@ function refreshStudyUI() {
 advance();
 sayBot('start', { ply: 0 }, true);
 
-bots.forEach(([name, elo], i) => $('bot').add(new Option(name + ' · ' + elo, i, false, i === bot)));
+bots.forEach(([name, elo], i) => {
+  const info = inspectProfile(bots[i]);
+  const tag = info.kind === 'legend' ? 'Simulação' : info.kind === 'engine' ? 'Motor' : elo;
+  $('bot').add(new Option(name + ' · ' + tag, i, false, i === bot));
+});
 syncBotPreview(bot);
 refreshStudyUI();
 
@@ -322,7 +445,7 @@ $('close').onclick = () => $('modal').close();
 $('new').onclick = () => startMatch();
 $('give').onclick = () => {
   if (!finished && game.history().length && confirm('Desistir desta partida?')) {
-    epoch++;
+    bumpEpoch();
     finish(0, true, 'desistência');
   }
 };
@@ -330,11 +453,12 @@ $('undo').onclick = () => {
   if (finished || !game.history().some((_, i) => i % 2 === (side === 'w' ? 0 : 1))) return;
   do { game.undo(); } while (game.turn() !== side && game.history().length);
   assisted = true;
+  lastBotDecision = null;
   advance();
 };
 for (const id of ['hint', 'coach']) $(id).onclick = async () => {
   if (finished || game.turn() !== side) return;
-  const ticket = ++epoch, msg = $('message');
+  const ticket = bumpEpoch(), msg = $('message');
   assisted = true;
   render();
   msg.textContent = 'Calculando…';

@@ -7,6 +7,7 @@ import { summary, graph, formatEvaluation, materialBalance } from './metrics.mjs
 import { grades, icon, compare } from './report.mjs';
 import { markKings } from './marks.mjs';
 import { recordStudyActivity, recommendPostGameAction, explainMoveForBeginner } from './study.mjs';
+import { openVariationExplorer } from './variation.mjs';
 
 const cache = new Map();
 const $ = id => document.getElementById(id);
@@ -19,7 +20,7 @@ export async function review(entry) {
   const them = side === 'w' ? 'b' : 'w';
   const ending = game.isDraw() || entry.score === .5 ? 'draw' : game.isCheckmate() ? (game.turn() === 'w' ? 'b' : 'w') : entry.score === 1 ? side : entry.score === 0 ? them : '';
   const modal = $('modal'), panel = $('content');
-  panel.innerHTML = `<div class="review-head"><h2 id="outcome"></h2><span id="progress"></span></div>
+  panel.innerHTML = `<div class="review-head" id="reviewHead"><h2 id="outcome"></h2><span id="progress"></span><button type="button" id="explorePosition" class="explore-pos-btn" aria-label="Explorar posição atual em tabuleiro jogável"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>Explorar posição</span></button></div>
     <div id="reviewGrid"><div class="stage"><div id="line"></div><div id="position"><div class="practice" id="replay"></div><span id="badge"></span><div id="balance" role="img" aria-label="Barra de avaliação"></div></div>
     <div id="advantageBar" class="advantage-bar" aria-live="polite">
       <div id="stockfishMetric" class="adv-card adv-eval" data-tone="pending">
@@ -45,8 +46,17 @@ export async function review(entry) {
   const board = Chessground($('replay'), { orientation: side === 'w' ? 'white' : 'black', viewOnly: true });
   const scores = [], results = [], names = [];
   let index = moves.length, closed = false, previewIndex = null, previewMode = '', hoverPly = null, hoverX = 0;
+  let activeTab = 'grade', exploring = false, variationSession = null;
   positions.forEach((fen, i) => names.push(book[fen.split(' ').slice(0, 4).join(' ')] || names[i - 1] || 'Posição inicial'));
-  const mistakes = () => results.map((r, i) => r && moves[i - 1].color === side && (r.loss >= 50 || r.label === 'Chance perdida') ? i : 0).filter(Boolean);
+  const numericRating = (value, fallback) => {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : fallback;
+  };
+  const playerRating = numericRating(entry.playerRating, numericRating(localStorage.rating, 800));
+  const botRating = numericRating(entry.botRating, 800);
+  const isCritical = r => Boolean(r && (r.critical ?? (r.loss >= 50 || r.label === 'Chance perdida')));
+  const errorSeverity = r => r ? (r.expectedLoss ?? ((r.loss || 0) / 1000)) : 0;
+  const mistakes = () => results.map((r, i) => isCritical(r) && moves[i - 1]?.color === side ? i : 0).filter(Boolean);
   const rival = String(entry.rival || 'Bot').replace(/[^\p{L}0-9 -]/gu, '').slice(0, 20);
   const pct = n => n == null ? '—' : n + '%';
   const row = (title, a, b) => `<div class="duo"><b>${a}</b><span>${title}</span><b>${b}</b></div>`;
@@ -63,6 +73,8 @@ export async function review(entry) {
       '<p>* Estimativa pouco confiável com menos de oito lances fora da teoria. Sem esses lances, o rating fica em branco.</p><p>A precisão usa as perdas avaliadas pelo Stockfish. O rating é uma estimativa interna de desempenho e não altera seus pontos. As fases usam os primeiros 8 pares de lances, os 22 seguintes e o restante.</p>';
   }
   function tab(name) {
+    if (exploring) return;
+    activeTab = name;
     if ($('compareMoves').querySelector('[data-preview]')) show(index);
     for (const button of $('tabs').children) {
       const active = button.dataset.pane === name;
@@ -158,6 +170,7 @@ export async function review(entry) {
     curve.classList.add('hovering');
   }
   function show(i) {
+    if (exploring || closed) return;
     index = Math.max(0, Math.min(i, moves.length));
     previewIndex = null;
     previewMode = '';
@@ -188,14 +201,18 @@ export async function review(entry) {
     $('verdict').textContent = m ? Math.ceil(index / 2) + (m.color === 'w' ? '. ' : '… ') + m.san + ' · ' + (r ? grades[r.label][2] : 'Analisando…') : 'Posição inicial';
     $('verdict').style.color = r ? 'color-mix(in srgb, ' + grades[r.label][1] + ' 68%, white)' : 'white';
     $('eval').textContent = formatStepEval(index, evalInfo, false);
+    const preserveReason = Boolean(r?.reason && (r.forced || r.label === 'Grande lance' || r.label === 'Genial'));
     $('reason').textContent = r?.reason || '';
-    if (m?.san.endsWith('#')) $('reason').textContent = 'Xeque-mate. O rei não tem como escapar, bloquear o ataque ou capturar a peça atacante.';
-    if (r?.loss >= 50 && scores[index].move) {
-      const reply = new Chess(m.after).move(scores[index].move);
-      const piece = { p: 'peão', n: 'cavalo', b: 'bispo', r: 'torre', q: 'dama' };
-      if (reply.san.endsWith('#')) $('reason').textContent = 'O adversário pode dar mate imediato com ' + reply.san + '.';
-      else if (reply.captured) $('reason').textContent = 'Com ' + reply.san + ', o adversário captura ' + (reply.captured === 'q' || reply.captured === 'r' ? 'uma ' : 'um ') + piece[reply.captured] + '.';
-      else if (reply.san.endsWith('+')) $('reason').textContent = 'A resposta ' + reply.san + ' dá xeque e força uma defesa.';
+    if (!preserveReason) {
+      if (m?.san.endsWith('#')) {
+        $('reason').textContent = 'Xeque-mate. O rei não tem como escapar, bloquear o ataque ou capturar a peça atacante.';
+      } else if (isCritical(r) && scores[index]?.move) {
+        const reply = new Chess(m.after).move(scores[index].move);
+        const piece = { p: 'peão', n: 'cavalo', b: 'bispo', r: 'torre', q: 'dama' };
+        if (reply.san.endsWith('#')) $('reason').textContent = 'O adversário pode dar mate imediato com ' + reply.san + '.';
+        else if (reply.captured) $('reason').textContent = 'Com ' + reply.san + ', o adversário captura ' + (reply.captured === 'q' || reply.captured === 'r' ? 'uma ' : 'um ') + piece[reply.captured] + '.';
+        else if (reply.san.endsWith('+')) $('reason').textContent = 'A resposta ' + reply.san + ' dá xeque e força uma defesa.';
+      }
     }
     $('suggest').textContent = '';
     compareMoves(board, m, null);
@@ -305,13 +322,64 @@ export async function review(entry) {
   $('back').onclick = () => show(index - 1);
   $('step').onclick = () => show(index + 1);
   $('mistake').onclick = () => show(mistakes().find(i => i > index) || mistakes()[0]);
-  $('worst').onclick = () => show(mistakes().sort((a, b) => results[b].loss - results[a].loss)[0]);
+  $('worst').onclick = () => show(mistakes().sort((a, b) => (errorSeverity(results[b]) - errorSeverity(results[a])) || ((results[b]?.loss || 0) - (results[a]?.loss || 0)))[0]);
+  $('explorePosition').onclick = () => {
+    if (closed || exploring) return;
+    const returnIndex = index;
+    const returnTab = activeTab;
+    const viewedIndex = previewMode === 'before' && previewIndex !== null ? previewIndex : index;
+    const viewedFen = positions[viewedIndex];
+    const viewedMove = viewedIndex > 0 ? moves[viewedIndex - 1] : null;
+    const initialScore = scores[viewedIndex] ? { ...scores[viewedIndex] } : null;
+
+    hoverPly = null;
+    $('curve')?.classList.remove('hovering');
+    if ($('curveTip')) $('curveTip').hidden = true;
+
+    exploring = true;
+    $('reviewHead').hidden = true;
+    $('reviewGrid').hidden = true;
+    modal.scrollTop = 0;
+
+    variationSession = openVariationExplorer({
+      container: panel,
+      baseFen: viewedFen,
+      orientation: side === 'w' ? 'white' : 'black',
+      originPly: viewedIndex,
+      originMove: viewedMove,
+      originOpening: names[viewedIndex] || '',
+      originLastMove: viewedMove ? [viewedMove.from, viewedMove.to] : undefined,
+      initialScore,
+      onReturn() {
+        variationSession = null;
+        exploring = false;
+        if (closed) return;
+        $('reviewHead').hidden = false;
+        $('reviewGrid').hidden = false;
+        tab(returnTab);
+        show(returnIndex);
+        modal.scrollTop = 0;
+        requestAnimationFrame(() => {
+          if (!closed) board.redrawAll();
+        });
+        $('explorePosition')?.focus();
+      }
+    });
+  };
   const keydown = e => {
+    if (exploring) return;
     const id = { ArrowLeft: 'back', ArrowRight: 'step', Home: 'first', End: 'last' }[e.key];
     if (id) { tab('walk'); e.preventDefault(); $(id).click(); }
   };
   window.addEventListener('keydown', keydown);
-  modal.addEventListener('close', () => { closed = true; window.removeEventListener('keydown', keydown); board.destroy(); }, { once: true });
+  modal.addEventListener('close', () => {
+    closed = true;
+    exploring = false;
+    variationSession?.destroy();
+    variationSession = null;
+    window.removeEventListener('keydown', keydown);
+    board.destroy();
+  }, { once: true });
   show(index);
   try {
     for (const [i, fen] of positions.entries()) {
@@ -322,18 +390,31 @@ export async function review(entry) {
         cache.set(fen, scores[i]);
       }
       if (closed) return;
-      if (i) results[i] = classify(moves[i - 1], scores[i - 1], scores[i], scores[i - 2]);
       if (i) {
+        const moveRating = moves[i - 1].color === side ? playerRating : botRating;
+        results[i] = classify(moves[i - 1], scores[i - 1], scores[i], scores[i - 2], moveRating);
+        // Confirm large swings before using them as training examples.
+        if (results[i].expectedLoss >= 0.10 && scores[i].move && !scores[i].verified) {
+          const deeper = await evaluate(fen, 17).catch(() => null);
+          if (closed) return;
+          if (deeper) {
+            scores[i] = { ...deeper, verified: true };
+            cache.set(fen, scores[i]);
+            results[i] = classify(moves[i - 1], scores[i - 1], scores[i], scores[i - 2], moveRating);
+          }
+        }
         $('notation').children[i - 1].innerHTML += ' ' + icon(results[i].label);
         scorecard();
       }
-      if (!$('compareMoves').querySelector('[data-preview]')) show(index);
-      else if (previewIndex !== null) {
-        $('curve').innerHTML = graph(scores, moves.length);
-        const { evalInfo: prevEval } = renderAdvantage(previewIndex, { mode: previewMode });
-        $('eval').textContent = formatStepEval(previewIndex, prevEval, previewMode === 'before');
+      if (!exploring) {
+        if (!$('compareMoves').querySelector('[data-preview]')) show(index);
+        else if (previewIndex !== null) {
+          $('curve').innerHTML = graph(scores, moves.length);
+          const { evalInfo: prevEval } = renderAdvantage(previewIndex, { mode: previewMode });
+          $('eval').textContent = formatStepEval(previewIndex, prevEval, previewMode === 'before');
+        }
+        if (hoverPly !== null) updateCurveTip(hoverPly, hoverX);
       }
-      if (hoverPly !== null) updateCurveTip(hoverPly, hoverX);
     }
     const mine = summary(moves, scores, results, side);
     entry.accuracy = mine.accuracy;
@@ -390,7 +471,7 @@ export async function review(entry) {
         modal.close();
       };
       $('reviewOpenTeacher').onclick = () => {
-        const worstIdx = gameMistakes.slice().sort((a, b) => (results[b]?.loss || 0) - (results[a]?.loss || 0))[0];
+        const worstIdx = gameMistakes.slice().sort((a, b) => (errorSeverity(results[b]) - errorSeverity(results[a])) || ((results[b]?.loss || 0) - (results[a]?.loss || 0)))[0];
         openTeacherWithContext({
           source: 'review-summary',
           opening: entry.opening || '',

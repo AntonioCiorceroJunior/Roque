@@ -185,8 +185,200 @@ const VOICE_LINES = {
     win: ['Você desenvolveu com precisão e converteu muito bem!', 'Partida harmoniosa — parabéns pela vitória!'],
     loss: ['Boa partida! Veja na revisão se alguma peça ficou parada demais.', 'Um passo de cada vez — a revisão vai ajudar bastante.'],
     draw: ['Desenvolvimento sólido dos dois lados — empate bonito!']
+  },
+  legend: {
+    start: ['Simulação · nível estimado pronta para a partida.'],
+    opening: ['Abertura identificada: {opening}.'],
+    castle: ['Roque concluído; segurança do rei reforçada.'],
+    playerCapture: ['Captura registrada no tabuleiro.'],
+    botCapture: ['Captura executada pela simulação.'],
+    playerCheck: ['Xeque aplicado sobre o rei adversário.'],
+    botCheck: ['Xeque! Confira saída, bloqueio ou captura.'],
+    win: ['Vitória registrada contra este perfil simulado.'],
+    loss: ['Partida encerrada. Use a revisão para analisar os momentos críticos.'],
+    draw: ['Empate registrado contra este perfil simulado.']
+  },
+  napoleon: {
+    start: ['Simulação · interpretação livre em faixa casual pronta para a partida.'],
+    opening: ['Abertura identificada: {opening}.'],
+    castle: ['Roque concluído; segurança do rei reforçada.'],
+    playerCapture: ['Captura registrada no tabuleiro.'],
+    botCapture: ['Captura executada nesta interpretação livre.'],
+    playerCheck: ['Xeque aplicado sobre o rei adversário.'],
+    botCheck: ['Xeque! Confira saída, bloqueio ou captura.'],
+    win: ['Vitória registrada contra esta interpretação livre.'],
+    loss: ['Partida encerrada. Use a revisão para estudar os lances decisivos.'],
+    draw: ['Empate registrado nesta interpretação livre.']
+  },
+  engine: {
+    start: ['Motor offline pronto · nível estimado interno.'],
+    opening: ['Abertura registrada: {opening}.'],
+    castle: ['Roque concluído no tabuleiro.'],
+    playerCapture: ['Troca de material registrada.'],
+    botCapture: ['Captura calculada pelo motor offline.'],
+    playerCheck: ['Xeque aplicado ao motor.'],
+    botCheck: ['Xeque do motor! Avalie a melhor defesa.'],
+    win: ['Vitória registrada contra o motor offline.'],
+    loss: ['Partida encerrada. Confira os lances críticos na revisão.'],
+    draw: ['Empate registrado contra o motor offline.']
   }
 };
+
+const PIECE_PATHS = {
+  king: '<path d="M53 23h4v4h4v4h-4v3c4.6 1.5 8 5.8 8 11 0 5.3-3.1 9.5-7.4 11.4L61 69H39l3.4-12.6C38.1 54.5 35 50.3 35 45c0-5.2 3.4-9.5 8-11v-3h-4v-4h4v-4h4v4h6zM36 71h28v4H36z"/>',
+  queen: '<path d="M35 34l6 12 9-14 9 14 6-12-3 24H38l-3-24zm3 27h24l2 8H36l2-8zm-2 10h28v4H36v-4z"/><circle cx="35" cy="31" r="2.6"/><circle cx="50" cy="28" r="2.8"/><circle cx="65" cy="31" r="2.6"/>',
+  rook: '<path d="M37 28h6v6h4v-6h6v6h4v-6h6v12l-4 4v17l4 6H37l4-6V44l-4-4V28zm-1 43h28v4H36v-4z"/>',
+  bishop: '<path d="M50 25a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-1.5 10.5c-5.4 3-8.5 8.2-8.5 14.3 0 4.3 1.7 7.8 4.4 10.2L41 69h18l-3.4-9c2.7-2.4 4.4-5.9 4.4-10.2 0-6.1-3.1-11.3-8.5-14.3L50 38l-1.5-2.5zM36 71h28v4H36v-4z"/>',
+  knight: '<path d="M40 69l4.2-12.2-6.8-3.2c-2-1-2.8-3.4-1.8-5.4l6.8-12.4-3.1-6.8h6.4c10.3 0 18.3 7.5 18.3 17.8 0 8.2-2.2 14.8-4.4 20.2L59 69H40zm-4 2h28v4H36v-4z"/>',
+  pawn: '<path d="M50 28a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-6.5 19h13c.8 6.8 3.1 13.8 6.5 20H37c3.4-6.2 5.7-13.2 6.5-20zM36 71h28v4H36v-4z"/>'
+};
+
+const COUNTRY_NAMES = {
+  US: 'EUA',
+  NO: 'Noruega',
+  CN: 'China',
+  FR: 'França',
+  RU: 'Rússia',
+  LV: 'Letônia',
+  IN: 'Índia',
+  AR: 'Argentina',
+  BR: 'Brasil',
+  CU: 'Cuba',
+  HU: 'Hungria',
+  UZ: 'Uzbequistão',
+  DE: 'Alemanha'
+};
+
+function esc(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function flagSvg(code) {
+  const c = String(code || '').toUpperCase();
+  let inner = '';
+  switch (c) {
+    case 'BR':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#15803d"/><polygon points="9,1.8 16.2,6 9,10.2 1.8,6" fill="#facc15"/><circle cx="9" cy="6" r="2.4" fill="#1d4ed8"/><path d="M7.1 5.7c1.2-.5 2.7-.4 3.8.5" stroke="#f8fafc" stroke-width="0.6" fill="none"/>';
+      break;
+    case 'FR':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="6" height="12" rx="1.2" fill="#1d4ed8"/><rect x="12" width="6" height="12" rx="1.2" fill="#dc2626"/>';
+      break;
+    case 'US':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect y="0" width="18" height="2" fill="#dc2626"/><rect y="4" width="18" height="2" fill="#dc2626"/><rect y="8" width="18" height="2" fill="#dc2626"/><rect y="10.5" width="18" height="1.5" fill="#dc2626"/><rect width="8.5" height="6.5" rx="1" fill="#1e3a8a"/><circle cx="2.6" cy="2.3" r="0.65" fill="#f8fafc"/><circle cx="5.7" cy="2.3" r="0.65" fill="#f8fafc"/><circle cx="4.1" cy="4.4" r="0.65" fill="#f8fafc"/>';
+      break;
+    case 'NO':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#c8102e"/><rect x="5" width="3.4" height="12" fill="#f8fafc"/><rect y="4.3" width="18" height="3.4" fill="#f8fafc"/><rect x="5.9" width="1.6" height="12" fill="#00205b"/><rect y="5.2" width="18" height="1.6" fill="#00205b"/>';
+      break;
+    case 'CN':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#d62828"/><circle cx="4.6" cy="4.2" r="1.5" fill="#facc15"/><circle cx="7.8" cy="2.4" r="0.55" fill="#facc15"/><circle cx="8.6" cy="4.1" r="0.55" fill="#facc15"/><circle cx="7.9" cy="5.8" r="0.55" fill="#facc15"/>';
+      break;
+    case 'RU':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect y="4" width="18" height="4" fill="#1d4ed8"/><rect y="8" width="18" height="4" rx="1" fill="#dc2626"/>';
+      break;
+    case 'LV':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#9e1b32"/><rect y="4.8" width="18" height="2.4" fill="#f8fafc"/>';
+      break;
+    case 'IN':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#f97316"/><rect y="8" width="18" height="4" rx="1" fill="#15803d"/><circle cx="9" cy="6" r="1.35" fill="none" stroke="#1e3a8a" stroke-width="0.7"/>';
+      break;
+    case 'AR':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#60a5fa"/><rect y="8" width="18" height="4" rx="1" fill="#60a5fa"/><circle cx="9" cy="6" r="1.3" fill="#f59e0b"/>';
+      break;
+    case 'CU':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#1d4ed8"/><rect y="2.4" width="18" height="2.4" fill="#f8fafc"/><rect y="7.2" width="18" height="2.4" fill="#f8fafc"/><polygon points="0,0.4 7.8,6 0,11.6" fill="#dc2626"/><circle cx="2.7" cy="6" r="1" fill="#f8fafc"/>';
+      break;
+    case 'HU':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#ce2939"/><rect y="8" width="18" height="4" rx="1" fill="#477050"/>';
+      break;
+    case 'UZ':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="3.8" rx="1" fill="#0ea5e9"/><rect y="3.8" width="18" height="0.7" fill="#dc2626"/><rect y="7.5" width="18" height="0.7" fill="#dc2626"/><rect y="8.2" width="18" height="3.8" rx="1" fill="#16a34a"/>';
+      break;
+    case 'DE':
+      inner = '<rect width="18" height="12" rx="1.6" fill="#18181b"/><rect y="4" width="18" height="4" fill="#dc2626"/><rect y="8" width="18" height="4" rx="1" fill="#eab308"/>';
+      break;
+    default:
+      return '';
+  }
+  return `<g transform="translate(8,8)">${inner}<rect x="0.3" y="0.3" width="17.4" height="11.4" rx="1.5" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.65"/></g>`;
+}
+
+function monogramFromName(name) {
+  const parts = String(name || 'M').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  return String(name || 'M').slice(0, 2).toUpperCase();
+}
+
+function legendAvatarSvg(profile, details) {
+  const name = profile?.[0] || 'Mestre';
+  const [bg1, bg2, accent] = Array.isArray(details?.palette) && details.palette.length >= 3
+    ? details.palette
+    : ['#1f364d', '#11202e', '#eab308'];
+  const monogram = String(details?.monogram || monogramFromName(name)).toUpperCase();
+  const monoSize = monogram.length >= 3 ? 21 : 27;
+  const monoTrack = monogram.length >= 3 ? '-0.6' : '0.4';
+  const piecePath = PIECE_PATHS[details?.piece] || PIECE_PATHS.knight;
+  const country = String(details?.country || '').toUpperCase();
+  const flag = flagSvg(country);
+  const countryPill = country
+    ? `<rect x="52" y="8" width="20" height="12" rx="4" fill="rgba(0,0,0,0.28)" stroke="rgba(255,255,255,0.2)" stroke-width="0.6"/><text x="62" y="16.5" text-anchor="middle" fill="#eef4f8" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="800" font-size="7.5" letter-spacing="0.4">${esc(country)}</text>`
+    : '';
+  const fictionalMark = details?.fictional
+    ? `<g opacity="0.92"><circle cx="32" cy="67" r="1.4" fill="${accent}"/><text x="40" y="69.5" text-anchor="middle" fill="${accent}" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="800" font-size="6.4" letter-spacing="0.8">LIVRE</text><circle cx="48" cy="67" r="1.4" fill="${accent}"/></g>`
+    : `<circle cx="40" cy="66.5" r="1.6" fill="${accent}" opacity="0.72"/>`;
+
+  return `<span class="roque-portrait roque-emblem roque-emblem-legend${details?.fictional ? ' is-fictional' : ''}" data-emblem-id="${esc(details?.id || '')}" aria-hidden="true" style="background:linear-gradient(145deg,${bg1} 0%,${bg2} 100%);"><svg class="roque-emblem-svg" viewBox="0 0 80 80" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="66" cy="14" r="24" fill="${accent}" opacity="0.11"/><circle cx="14" cy="70" r="22" fill="#ffffff" opacity="0.05"/><rect x="3" y="3" width="74" height="74" rx="13" fill="none" stroke="${accent}" stroke-opacity="0.34" stroke-width="1.2"/><g opacity="0.2" fill="#ffffff">${piecePath}</g>${flag}${countryPill}<text x="40" y="51" text-anchor="middle" fill="#f8fafc" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="900" font-size="${monoSize}" letter-spacing="${monoTrack}">${esc(monogram)}</text><rect x="25" y="57.5" width="30" height="2.8" rx="1.4" fill="${accent}" opacity="0.92"/>${fictionalMark}</svg></span>`;
+}
+
+function engineAvatarSvg(profile, details) {
+  const id = String(details?.id || 'engine');
+  const isStockfish = details?.engine === 'stockfish' || id === 'stockfish';
+  const [bg1, bg2, accent] = Array.isArray(details?.palette) && details.palette.length >= 3
+    ? details.palette
+    : (isStockfish ? ['#132a2e', '#0a181b', '#4fd1c5'] : ['#281d3d', '#161024', '#f6ad55']);
+
+  const innerArt = isStockfish
+    ? `
+      <g stroke="${accent}" stroke-opacity="0.22" stroke-width="1" fill="none">
+        <path d="M16 12v56M64 12v56M12 20h56M12 60h56"/>
+      </g>
+      <g stroke="${accent}" stroke-width="1.8" stroke-linecap="round" fill="none">
+        <path d="M28 15v5M36 15v5M44 15v5M52 15v5"/>
+        <path d="M28 60v5M36 60v5M44 60v5M52 60v5"/>
+        <path d="M15 28h5M15 36h5M15 44h5M15 52h5"/>
+        <path d="M60 28h5M60 36h5M60 44h5M60 52h5"/>
+      </g>
+      <rect x="21" y="21" width="38" height="38" rx="9" fill="rgba(8,22,26,0.78)" stroke="${accent}" stroke-width="1.8"/>
+      <polygon points="40,26 52,36 47,48 33,48 28,36" fill="${accent}" opacity="0.2"/>
+      <path d="M31 40l9-10 9 10-4.5 9h-9z" fill="none" stroke="#eefafa" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="40" cy="39" r="2.6" fill="${accent}"/>
+      <rect x="24" y="62.5" width="32" height="11" rx="4" fill="rgba(0,0,0,0.38)" stroke="${accent}" stroke-opacity="0.45" stroke-width="0.8"/>
+      <text x="40" y="70.3" text-anchor="middle" fill="#e6fffa" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="900" font-size="7.2" letter-spacing="0.6">SF 17.1</text>
+    `
+    : `
+      <g stroke="${accent}" stroke-opacity="0.34" stroke-width="1.3" fill="none">
+        <line x1="20" y1="24" x2="40" y2="18"/><line x1="40" y1="18" x2="60" y2="24"/>
+        <line x1="20" y1="24" x2="18" y2="46"/><line x1="60" y1="24" x2="62" y2="46"/>
+        <line x1="18" y1="46" x2="40" y2="56"/><line x1="62" y1="46" x2="40" y2="56"/>
+        <line x1="20" y1="24" x2="40" y2="38"/><line x1="60" y1="24" x2="40" y2="38"/>
+        <line x1="18" y1="46" x2="40" y2="38"/><line x1="62" y1="46" x2="40" y2="38"/>
+      </g>
+      <circle cx="40" cy="38" r="16" fill="rgba(20,13,34,0.72)" stroke="${accent}" stroke-width="1.6"/>
+      <g fill="${accent}">
+        <circle cx="20" cy="24" r="3"/><circle cx="40" cy="18" r="3"/><circle cx="60" cy="24" r="3"/>
+        <circle cx="18" cy="46" r="3"/><circle cx="62" cy="46" r="3"/><circle cx="40" cy="56" r="2.6"/>
+      </g>
+      <path d="M34 48l2.2-6.5-3.6-1.7c-1-.5-1.5-1.8-.9-2.8l3.5-6.4-1.6-3.4h3.5c5.5 0 9.6 4 9.6 9.5 0 4.3-1.2 7.8-2.4 11.3H34z" fill="#faf5ff"/>
+      <circle cx="38.2" cy="32.4" r="1.2" fill="#221636"/>
+      <rect x="23" y="62.5" width="34" height="11" rx="4" fill="rgba(0,0,0,0.38)" stroke="${accent}" stroke-opacity="0.45" stroke-width="0.8"/>
+      <text x="40" y="70.3" text-anchor="middle" fill="#fff7ed" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="900" font-size="7.2" letter-spacing="0.6">MAIA-3</text>
+    `;
+
+  return `<span class="roque-portrait roque-emblem roque-emblem-engine" data-emblem-id="${esc(id)}" aria-hidden="true" style="background:linear-gradient(145deg,${bg1} 0%,${bg2} 100%);"><svg class="roque-emblem-svg" viewBox="0 0 80 80" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="38" r="32" fill="${accent}" opacity="0.09"/><rect x="3" y="3" width="74" height="74" rx="13" fill="none" stroke="${accent}" stroke-opacity="0.42" stroke-width="1.3"/>${innerArt}</svg></span>`;
+}
 
 export function tierForElo(elo) {
   return TIERS.find(t => t.id !== 'all' && elo >= t.min && elo <= t.max) || TIERS[1];
@@ -194,9 +386,97 @@ export function tierForElo(elo) {
 
 export function getBotMeta(index, bots) {
   const profile = bots[index] || bots[0];
-  const [name, elo, , , randomChance = 0, styleIndex, temperature] = profile;
-  const isMaia = profile.length > 5;
+  const [name, elo, , , randomChance = 0, styleIndex, temperature, rawDetails] = profile;
+  const details = rawDetails && typeof rawDetails === 'object' ? rawDetails : null;
+  const kind = details?.kind === 'legend' || details?.kind === 'engine' ? details.kind : 'bot';
+  const id = details?.id ? String(details.id) : '';
+  const country = details?.country ? String(details.country).toUpperCase() : '';
+  const countryLabel = details?.countryLabel || (country ? COUNTRY_NAMES[country] || country : '');
+  const aliases = Array.isArray(details?.aliases) ? details.aliases : [];
+  const fictional = Boolean(details?.fictional);
   const tier = tierForElo(elo);
+
+  if (kind === 'legend') {
+    const safeStyleIndex = Number.isInteger(styleIndex) && STYLES[styleIndex] ? styleIndex : 0;
+    const style = STYLES[safeStyleIndex];
+    const engineKey = details?.engine === 'stockfish' ? 'stockfish' : 'maia';
+    const engine = engineKey === 'stockfish' ? 'Stockfish' : 'Maia-3';
+    const disclaimer = fictional
+      ? 'Simulação · nível estimado · interpretação livre'
+      : 'Simulação · nível estimado';
+    const personality = details?.description || STYLE_NOTES[safeStyleIndex];
+
+    return {
+      index,
+      id,
+      kind,
+      kindLabel: 'Mestre',
+      filterKey: 'legend',
+      isCustom: true,
+      fictional,
+      country,
+      countryLabel,
+      aliases,
+      disclaimer,
+      name,
+      elo,
+      engine,
+      engineKey,
+      tier: tier.id,
+      tierLabel: tier.label,
+      style,
+      styleIndex: safeStyleIndex,
+      pace: fictional ? 'Interpretação livre' : style,
+      archetype: fictional ? 'Interpretação livre' : 'Mestre',
+      voice: fictional ? 'napoleon' : 'legend',
+      motto: '',
+      summary: 'Simulação · nível estimado',
+      personality,
+      traits: [fictional ? 'Interpretação livre' : 'Mestre', style, countryLabel || 'Simulação']
+    };
+  }
+
+  if (kind === 'engine') {
+    const isStockfishEngine = details?.engine === 'stockfish' || id === 'stockfish';
+    const safeStyleIndex = Number.isInteger(styleIndex) && STYLES[styleIndex] ? styleIndex : 0;
+    const engine = isStockfishEngine ? 'Stockfish' : 'Maia-3';
+    const engineKey = isStockfishEngine ? 'stockfish' : 'maia';
+    const style = isStockfishEngine ? 'Cálculo direto' : 'Rede neural humana';
+    const pace = isStockfishEngine ? 'Força de cálculo' : 'Padrão humano';
+    const disclaimer = 'Simulação · nível estimado';
+    const personality = details?.description || 'Motor offline local para partidas e treino sem internet.';
+
+    return {
+      index,
+      id,
+      kind,
+      kindLabel: 'Motor',
+      filterKey: 'engine',
+      isCustom: true,
+      fictional: false,
+      country: '',
+      countryLabel: '',
+      aliases,
+      disclaimer,
+      name,
+      elo,
+      engine,
+      engineKey,
+      tier: tier.id,
+      tierLabel: tier.label,
+      style,
+      styleIndex: safeStyleIndex,
+      pace,
+      archetype: 'Motor offline',
+      voice: 'engine',
+      motto: '',
+      summary: 'Motor offline · nível estimado',
+      personality,
+      traits: ['Motor offline', style, 'Nível estimado']
+    };
+  }
+
+  const isMaia = profile.length > 5;
   const style = isMaia ? STYLES[styleIndex] : STOCKFISH_LABELS[index] || tier.label;
 
   let pace = '';
@@ -235,6 +515,16 @@ export function getBotMeta(index, bots) {
 
   return {
     index,
+    id: '',
+    kind: 'bot',
+    kindLabel: 'Bot',
+    filterKey: isMaia ? 'maia' : 'stockfish',
+    isCustom: false,
+    fictional: false,
+    country: '',
+    countryLabel: '',
+    aliases: [],
+    disclaimer: '',
     name,
     elo,
     engine: isMaia ? 'Maia-3' : 'Stockfish',
@@ -268,9 +558,14 @@ export function botContextualLine(index, bots, event, detail = {}) {
 }
 
 export function botAvatarSvg(index, bots) {
-  const max = Array.isArray(bots) && bots.length ? bots.length - 1 : 52;
+  const hasList = Array.isArray(bots) && bots.length > 0;
+  const max = hasList ? bots.length - 1 : 52;
   const n = Number(index);
   const idx = Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
+  const profile = hasList ? bots[idx] : null;
+  const details = profile && profile[7] && typeof profile[7] === 'object' ? profile[7] : null;
+  if (details?.kind === 'engine') return engineAvatarSvg(profile, details);
+  if (details?.kind === 'legend' || idx >= 53) return legendAvatarSvg(profile, details || { id: 'legend-' + idx });
   return portrait(idx);
 }
 
@@ -286,14 +581,19 @@ export function playerAvatarSvg() {
 
 export function recommendBots(rating, bots) {
   const metas = bots.map((_, i) => getBotMeta(i, bots));
+  const normalMetas = metas.filter(m => m.kind === 'bot');
+  const pool = rating < 1950 && normalMetas.length >= 3 ? normalMetas : metas;
+  const maxElo = Math.max(...pool.map(m => m.elo), 2180);
+
   const pickClosest = (target, exclude = new Set()) => {
     let best = null;
     let bestScore = Infinity;
-    for (const m of metas) {
+    for (const m of pool) {
       if (exclude.has(m.index)) continue;
       const diff = Math.abs(m.elo - target);
-      const maiaBonus = m.engineKey === 'maia' ? -8 : 0;
-      const score = diff + maiaBonus;
+      const maiaBonus = m.kind === 'bot' && m.engineKey === 'maia' ? -8 : 0;
+      const botBonus = m.kind === 'bot' ? -12 : 0;
+      const score = diff + maiaBonus + botBonus;
       if (score < bestScore) {
         bestScore = score;
         best = m;
@@ -305,7 +605,7 @@ export function recommendBots(rating, bots) {
   const used = new Set();
   const match = pickClosest(rating, used);
   if (match) used.add(match.index);
-  const challenge = pickClosest(Math.min(2180, rating + 140), used);
+  const challenge = pickClosest(Math.min(maxElo, rating + 140), used);
   if (challenge) used.add(challenge.index);
   const comfort = pickClosest(Math.max(300, rating - 160), used);
 
@@ -326,6 +626,8 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
   const metas = bots.map((_, i) => getBotMeta(i, bots));
   const recs = recommendBots(rating, bots);
   const recByIndex = new Map(recs.map(r => [r.bot.index, r]));
+  const legendCount = metas.filter(m => m.kind === 'legend').length;
+  const engineCount = metas.filter(m => m.kind === 'engine').length;
 
   let selected = Number.isInteger(currentBot) && bots[currentBot] ? currentBot : 1;
   let selectedSide = currentSide === 'b' ? 'b' : 'w';
@@ -342,7 +644,7 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
       <div class="gallery-main">
         <div class="gallery-topbar">
           <div class="gallery-title-wrap">
-            <span class="gallery-eyebrow">53 adversários offline</span>
+            <span class="gallery-eyebrow">${metas.length} adversários offline</span>
             <h2>Escolher adversário</h2>
           </div>
           <div class="rating-pill" title="Seu rating atual no Roque">
@@ -358,8 +660,8 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
 
         <div class="gallery-controls">
           <div class="gallery-filters">
-            <input id="botSearch" type="search" placeholder="Buscar nome, estilo ou rating…" aria-label="Buscar adversário">
-            <div id="botEngines" class="chip-row engine-row" role="group" aria-label="Filtrar por motor"></div>
+            <input id="botSearch" type="search" placeholder="Buscar nome, apelido, país, estilo…" aria-label="Buscar adversário">
+            <div id="botEngines" class="chip-row engine-row" role="group" aria-label="Filtrar por categoria ou motor"></div>
           </div>
           <div class="gallery-subfilters">
             <div id="botTiers" class="chip-row tier-row" role="group" aria-label="Filtrar por nível"></div>
@@ -367,7 +669,7 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
           </div>
         </div>
 
-        <div id="botGrid" class="bot-grid" role="region" aria-label="Adversários agrupados por dificuldade"></div>
+        <div id="botGrid" class="bot-grid" role="region" aria-label="Adversários agrupados por categoria e dificuldade"></div>
       </div>
     </div>
   `;
@@ -413,29 +715,63 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
   function renderSpotlight() {
     const m = metas[selected] || metas[0];
     const rec = recByIndex.get(m.index);
+
+    let topBadges = '';
+    if (m.kind === 'legend') {
+      const origin = m.countryLabel ? `Mestre · ${esc(m.countryLabel)}` : 'Mestre';
+      topBadges = `
+        <span class="spotlight-tier is-legend-badge">${origin}</span>
+        <span class="spotlight-engine engine-legend${m.fictional ? ' is-fictional' : ''}">${m.fictional ? 'Interpretação livre' : 'Simulação'}</span>
+      `;
+    } else if (m.kind === 'engine') {
+      topBadges = `
+        <span class="spotlight-tier is-engine-badge">Motor offline</span>
+        <span class="spotlight-engine engine-${m.engineKey}">${esc(m.engine)}</span>
+      `;
+    } else {
+      topBadges = `
+        <span class="spotlight-tier">${esc(m.tierLabel)}</span>
+        <span class="spotlight-engine engine-${m.engineKey}">${esc(m.engine)}</span>
+      `;
+    }
+
+    const middleBlock = m.isCustom
+      ? `
+        <div class="spotlight-notice${m.fictional ? ' is-fictional' : ''}${m.kind === 'engine' ? ' is-engine-notice' : ''}">
+          <strong>${esc(m.disclaimer)}</strong>
+          <span>${m.fictional
+            ? 'Perfil fictício em faixa casual, sem equivalência com pontuação real.'
+            : m.kind === 'engine'
+              ? 'Nível interno virtual de dificuldade; não equivale a rating oficial.'
+              : 'Nível interno virtual inspirado em estilo; não equivale a rating oficial.'}</span>
+        </div>
+      `
+      : `<div class="spotlight-motto">“${esc(m.motto)}”</div>`;
+
+    const metaLine = m.kind === 'legend'
+      ? `${esc(m.tierLabel)} · ${esc(m.style)}`
+      : `${esc(m.archetype)} · ${esc(m.style)}`;
+
     spotlightEl.innerHTML = `
       <div class="spotlight-body">
-        <div class="spotlight-top">
-          <span class="spotlight-tier">${m.tierLabel}</span>
-          <span class="spotlight-engine engine-${m.engineKey}">${m.engine}</span>
-        </div>
+        <div class="spotlight-top">${topBadges}</div>
 
         <div class="spotlight-hero">
           <div class="spotlight-portrait">${botAvatarSvg(m.index, bots)}</div>
-          ${rec ? `<span class="spotlight-rec-pill">${rec.tag}</span>` : ''}
+          ${rec ? `<span class="spotlight-rec-pill">${esc(rec.tag)}</span>` : ''}
         </div>
 
         <div class="spotlight-copy">
           <div class="spotlight-identity">
-            <h3 class="spotlight-name">${m.name}</h3>
-            <span class="spotlight-elo">${m.elo}</span>
+            <h3 class="spotlight-name">${esc(m.name)}</h3>
+            <span class="spotlight-elo" title="${m.isCustom ? 'Nível interno estimado de dificuldade' : 'Rating do adversário'}">${m.elo}</span>
           </div>
 
-          <div class="spotlight-meta">${m.archetype} · ${m.style}</div>
+          <div class="spotlight-meta">${metaLine}</div>
 
-          <div class="spotlight-motto">“${m.motto}”</div>
+          ${middleBlock}
 
-          <p class="spotlight-desc">${m.personality}</p>
+          <p class="spotlight-desc">${esc(m.personality)}</p>
         </div>
       </div>
 
@@ -460,7 +796,7 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
             </select>
           </label>
         </div>
-        <button type="button" id="botStartMatch" class="spotlight-play primary">Jogar com ${m.name}</button>
+        <button type="button" id="botStartMatch" class="spotlight-play primary">Jogar com ${esc(m.name)}</button>
       </div>
     `;
 
@@ -485,8 +821,8 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
       btn.title = `${rec.tag}: ${rec.reason}`;
       btn.setAttribute('aria-pressed', String(isSelected));
       btn.innerHTML = `
-        <span class="rec-tag">${rec.tag}</span>
-        <span class="rec-id"><strong>${m.name}</strong><em>${m.elo}</em></span>
+        <span class="rec-tag">${esc(rec.tag)}</span>
+        <span class="rec-id"><strong>${esc(m.name)}</strong><em>${m.elo}</em></span>
       `;
       btn.onclick = () => selectBot(m.index, true);
       btn.ondblclick = () => playSelected(m.index);
@@ -496,14 +832,30 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
 
   function renderFilters() {
     enginesEl.replaceChildren();
-    for (const [key, label] of [['all', 'Todos'], ['maia', 'Maia-3'], ['stockfish', 'Stockfish']]) {
+    const filterItems = [
+      { key: 'all', label: 'Todos', cls: '' },
+      { key: 'maia', label: 'Maia-3', cls: '' },
+      { key: 'stockfish', label: 'Stockfish', cls: '' }
+    ];
+    if (legendCount > 0) filterItems.push({ key: 'legend', label: 'Mestres', cls: 'chip-legend', count: legendCount });
+    if (engineCount > 0) filterItems.push({ key: 'engine', label: 'Motores', cls: 'chip-engine', count: engineCount });
+
+    for (const item of filterItems) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'chip' + (activeEngine === key ? ' active' : '');
-      b.dataset.engine = key;
-      b.setAttribute('aria-pressed', String(activeEngine === key));
-      b.textContent = label;
-      b.onclick = () => { activeEngine = key; renderFilters(); renderGrid(); };
+      b.className = 'chip' + (item.cls ? ' ' + item.cls : '') + (activeEngine === item.key ? ' active' : '');
+      b.dataset.engine = item.key;
+      if (item.key === 'legend' || item.key === 'engine') b.dataset.kind = item.key;
+      b.setAttribute('aria-pressed', String(activeEngine === item.key));
+      b.innerHTML = item.count != null
+        ? `<span>${esc(item.label)}</span><em class="chip-count">${item.count}</em>`
+        : esc(item.label);
+      b.onclick = () => {
+        activeEngine = item.key;
+        if (item.key === 'legend' || item.key === 'engine') activeTier = 'all';
+        renderFilters();
+        renderGrid();
+      };
       enginesEl.append(b);
     }
 
@@ -520,18 +872,92 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
     }
   }
 
+  function buildCard(m) {
+    const isSelected = selected === m.index;
+    const isRec = recByIndex.has(m.index);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'bot-card'
+      + (isSelected ? ' active' : '')
+      + (isRec ? ' is-rec' : '')
+      + (m.kind === 'legend' ? ' is-legend' : '')
+      + (m.kind === 'engine' ? ' is-engine' : '');
+    card.dataset.botIndex = String(m.index);
+    card.dataset.botKind = m.kind;
+    if (m.id) card.dataset.botId = m.id;
+    card.setAttribute('role', 'listitem');
+    card.setAttribute('aria-pressed', String(isSelected));
+    card.setAttribute('aria-label', `${m.name}, nível ${m.elo}, ${m.kind === 'bot' ? m.tierLabel : m.disclaimer}, ${m.style}`);
+    card.innerHTML = `
+      <span class="bot-face-frame">
+        ${botAvatarSvg(m.index, bots)}
+        ${isRec ? '<span class="bot-rec-dot" title="Recomendado para o seu nível" aria-hidden="true">★</span>' : ''}
+      </span>
+      <span class="bot-face-name">${esc(m.name)}</span>
+      <span class="bot-face-elo">${m.fictional ? `${m.elo} · livre` : m.elo}</span>
+    `;
+    card.onclick = () => selectBot(m.index, false);
+    card.ondblclick = () => playSelected(m.index);
+    return card;
+  }
+
+  function appendSection({ groupKey, title, rangeText, groupBots, extraClass = '' }) {
+    if (!groupBots.length) return;
+    const section = document.createElement('section');
+    section.className = 'bot-tier-group' + (extraClass ? ' ' + extraClass : '');
+    section.dataset.tierGroup = groupKey;
+
+    const head = document.createElement('div');
+    head.className = 'bot-tier-head';
+    head.innerHTML = `
+      <span class="bot-tier-title">${esc(title)}</span>
+      <span class="bot-tier-meta">
+        <span class="bot-tier-range">${esc(rangeText)}</span>
+        <span class="bot-tier-count">${groupBots.length}</span>
+      </span>
+    `;
+
+    const row = document.createElement('div');
+    row.className = 'bot-tier-row';
+    row.setAttribute('role', 'list');
+
+    for (const m of groupBots) {
+      row.append(buildCard(m));
+    }
+
+    section.append(head, row);
+    gridEl.append(section);
+  }
+
   function renderGrid() {
     const q = normalize(query);
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const filtered = metas.filter(m => {
       if (activeTier !== 'all' && m.tier !== activeTier) return false;
-      if (activeEngine !== 'all' && m.engineKey !== activeEngine) return false;
-      if (!q) return true;
-      const hay = normalize(`${m.name} ${m.elo} ${m.engine} ${m.style} ${m.tierLabel} ${m.archetype} ${m.personality}`);
-      return hay.includes(q);
+      if (activeEngine !== 'all' && m.filterKey !== activeEngine) return false;
+      if (!tokens.length) return true;
+      const hay = normalize([
+        m.name,
+        m.id,
+        m.elo,
+        m.engine,
+        m.style,
+        m.tierLabel,
+        m.archetype,
+        m.kindLabel,
+        m.kind === 'legend' ? 'mestres lenda lendas' : '',
+        m.kind === 'engine' ? 'motores motor ia engine' : '',
+        m.country,
+        m.countryLabel,
+        m.disclaimer,
+        m.personality,
+        m.aliases.join(' ')
+      ].join(' '));
+      return tokens.every(t => hay.includes(t));
     });
 
     countEl.textContent = filtered.length === metas.length
-      ? `${metas.length} bots`
+      ? `${metas.length} perfis`
       : `${filtered.length} de ${metas.length}`;
     gridEl.replaceChildren();
 
@@ -558,58 +984,37 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
 
     for (const tier of DISPLAY_TIERS) {
       const groupBots = filtered
-        .filter(m => m.tier === tier.id)
+        .filter(m => m.kind === 'bot' && m.tier === tier.id)
         .sort((a, b) => a.elo - b.elo || a.index - b.index);
       if (!groupBots.length) continue;
 
       const minElo = groupBots[0].elo;
       const maxElo = groupBots[groupBots.length - 1].elo;
       const rangeText = minElo === maxElo ? String(minElo) : `${minElo}–${maxElo}`;
-
-      const section = document.createElement('section');
-      section.className = 'bot-tier-group';
-      section.dataset.tierGroup = tier.id;
-
-      const head = document.createElement('div');
-      head.className = 'bot-tier-head';
-      head.innerHTML = `
-        <span class="bot-tier-title">${tier.label}</span>
-        <span class="bot-tier-meta">
-          <span class="bot-tier-range">${rangeText}</span>
-          <span class="bot-tier-count">${groupBots.length}</span>
-        </span>
-      `;
-
-      const row = document.createElement('div');
-      row.className = 'bot-tier-row';
-      row.setAttribute('role', 'list');
-
-      for (const m of groupBots) {
-        const isSelected = selected === m.index;
-        const isRec = recByIndex.has(m.index);
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'bot-card' + (isSelected ? ' active' : '') + (isRec ? ' is-rec' : '');
-        card.dataset.botIndex = String(m.index);
-        card.setAttribute('role', 'listitem');
-        card.setAttribute('aria-pressed', String(isSelected));
-        card.setAttribute('aria-label', `${m.name}, rating ${m.elo}, ${m.tierLabel}, ${m.style}`);
-        card.innerHTML = `
-          <span class="bot-face-frame">
-            ${botAvatarSvg(m.index, bots)}
-            ${isRec ? '<span class="bot-rec-dot" title="Recomendado para o seu nível" aria-hidden="true">★</span>' : ''}
-          </span>
-          <span class="bot-face-name">${m.name}</span>
-          <span class="bot-face-elo">${m.elo}</span>
-        `;
-        card.onclick = () => selectBot(m.index, false);
-        card.ondblclick = () => playSelected(m.index);
-        row.append(card);
-      }
-
-      section.append(head, row);
-      gridEl.append(section);
+      appendSection({ groupKey: tier.id, title: tier.label, rangeText, groupBots });
     }
+
+    const legendBots = filtered
+      .filter(m => m.kind === 'legend')
+      .sort((a, b) => a.index - b.index);
+    appendSection({
+      groupKey: 'mestres',
+      title: 'Mestres',
+      rangeText: 'Simulação · nível estimado',
+      groupBots: legendBots,
+      extraClass: 'is-legend-group'
+    });
+
+    const engineBots = filtered
+      .filter(m => m.kind === 'engine')
+      .sort((a, b) => a.index - b.index);
+    appendSection({
+      groupKey: 'motores',
+      title: 'Motores',
+      rangeText: 'Offline · nível estimado',
+      groupBots: engineBots,
+      extraClass: 'is-engine-group'
+    });
   }
 
   searchEl.oninput = () => {

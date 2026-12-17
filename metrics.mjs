@@ -5,27 +5,34 @@ export function summary(moves, scores, results, side) {
   let totalAccuracy = 0;
   let count = 0;
 
+  const moveQuality = (result) => {
+    if (Number.isFinite(result.expectedLoss)) {
+      const expLoss = Math.max(0, Math.min(1, result.expectedLoss));
+      return Math.exp(-3.5 * expLoss);
+    }
+    const cpLoss = Math.max(0, Number.isFinite(result.loss) ? result.loss : 0);
+    return Math.exp(-Math.min(1000, cpLoss) / 300);
+  };
+
   for (let i = 0; i < moves.length; i++) {
     const result = results[i+1];
     if(moves[i].color!==side || !result) continue;
     const phaseIndex = i < 16 ? 0 : i < 60 ? 1 : 2;
-    const accuracy = result ? Math.round(100 * Math.exp(-Math.min(1000, result.loss) / 300)) : null;
+    const accuracy = Math.round(100 * moveQuality(result));
 
-    if (accuracy !== null) {
-      totalAccuracy += accuracy;
-      count++;
-      phases[phaseIndex] += accuracy;
-      sizes[phaseIndex]++;
-    }
+    totalAccuracy += accuracy;
+    count++;
+    phases[phaseIndex] += accuracy;
+    sizes[phaseIndex]++;
 
-    counts[result ? result.label : 'null'] = (counts[result ? result.label : 'null'] || 0) + 1;
+    counts[result.label] = (counts[result.label] || 0) + 1;
   }
 
   const accuracy = count === 0 ? null : Math.round(totalAccuracy / count);
   phases.forEach((sum,i)=>phases[i]=sizes[i]?Math.round(sum/sizes[i]):null);
 
-  const sample=moves.flatMap((m,i)=>m.color===side&&results[i+1]&&results[i+1].label!=='Lance de livro'?[results[i+1].loss]:[]);
-  const quality=sample.reduce((sum,loss)=>sum+Math.exp(-Math.min(1000,loss)/300),0);
+  const sample=moves.flatMap((m,i)=>m.color===side&&results[i+1]&&results[i+1].label!=='Lance de livro'?[results[i+1]]:[]);
+  const quality=sample.reduce((sum,result)=>sum+moveQuality(result),0);
   const adjusted=(quality+3)/(sample.length+4);
   const rating=sample.length?Math.round((300+2300*Math.pow(adjusted,4))/10)*10:null;
   return {accuracy,phases,counts,rating,sample:sample.length,

@@ -32,7 +32,7 @@ async function run(){
     await p.waitForSelector('#board cg-board piece');
     assert.equal(await p.locator('#board cg-board piece').count(),32);
     assert.equal(await p.locator('#bot').isHidden(),true);
-    assert.equal(await p.locator('#bot option').count(),53);
+    assert.equal(await p.locator('#bot option').count(),81);
     const setHiddenBot=v=>p.evaluate(val=>{document.getElementById('bot').value=String(val)},v);
     const click=async(id,square)=>{
       const b=await p.locator(id).boundingBox();
@@ -134,6 +134,16 @@ async function run(){
     await p.keyboard.press('End');
     assert.equal(await p.locator('#replay .kingMark.draw').count(),2);
     await p.click('#close');
+    for (const [pgn, side, ply, mark] of [
+      ['1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3#', 'b', 10, '!'],
+      ['1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8#', 'w', 31, '!!']
+    ]) {
+      await p.evaluate(async entry => (await import('./replay.mjs')).review(entry), {pgn,side,playerRating:800,botRating:800});
+      const moves = p.locator('#notation button');
+      assert.equal(await moves.nth(ply - 1).locator('.gem').textContent(), mark);
+      if (ply === 31) assert.equal(await moves.nth(28).locator('.gem svg').count(),1);
+      await p.click('#close');
+    }
     // Fluxos v3.3/v3.4: retratos ilustrados locais, galeria inequívoca de bots, Caio real, retorno à partida, roteiro diário e revisão
     assert.equal(await p.locator('#topAvatar .roque-portrait').count(),1);
     assert.equal(await p.locator('#bottomAvatar svg').count(),1);
@@ -142,19 +152,56 @@ async function run(){
     await p.click('#openBots');
     await p.waitForSelector('#botGallery');
     assert.equal(await p.locator('#botSpotlight .roque-portrait').count(),1);
-    assert.equal(await p.locator('#botGrid .bot-tier-group').count(),5);
-    assert.equal(await p.locator('#botGrid .bot-card').count(),53);
-    assert.equal(await p.locator('#botGrid .bot-card .roque-portrait').count(),53);
+    assert.equal(await p.locator('#botGrid .bot-tier-group').count(),7);
+    assert.equal(await p.locator('#botGrid .bot-card').count(),81);
+    assert.equal(await p.locator('#botGrid .bot-card .roque-portrait').count(),81);
+    assert.equal(await p.locator('#botGrid .bot-card .roque-emblem').count(),28);
     assert.equal(await p.locator('#botRecs .rec-card').count(),3);
     assert.equal(await p.locator('#botRecs .roque-portrait').count(),0);
     assert.equal(await p.locator('#botConfirm').count(),0);
     assert.equal(await p.locator('#gallerySide').inputValue(),'b');
     assert.equal(await p.locator('#galleryTime').inputValue(),'180');
+    await p.evaluate(async()=>{
+      const {LEGENDS}=await import('./legends.mjs');
+      const expected=['fischer','carlsen','nakamura','ding','firouzja','mvl','kasparov','karpov','tal','kramnik','nepo','anand','gukesh','prag','arjun','oro','supi','krikor','capablanca','polgar','morphy','napoleon','abdusattorov','keymer','caruana','bacrot','stockfish','maia'];
+      const actual=LEGENDS.map(entry=>entry?.[7]?.id);
+      if(actual.length!==28 || actual.join(',')!==expected.join(','))throw Error('Ordem fixa de LEGENDS inválida: '+actual.join(','));
+    });
     await p.click('#botEngines [data-engine="stockfish"]');
     assert.equal(await p.locator('#botGrid .bot-card').count(),5);
     await p.click('#botEngines [data-engine="maia"]');
     assert.equal(await p.locator('#botGrid .bot-card').count(),48);
+    await p.click('#botEngines [data-engine="legend"]');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),26);
+    await p.click('#botEngines [data-engine="engine"]');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),2);
+    assert.match(await p.textContent('#botGrid'),/Stockfish 17\.1 Lite/);
+    assert.match(await p.textContent('#botGrid'),/Maia-3/);
     await p.click('#botEngines [data-engine="all"]');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),81);
+    await p.fill('#botSearch','Bob Fisher');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),1);
+    await p.click('#botGrid [data-bot-index="53"]');
+    assert.match(await p.textContent('#botSpotlight'),/Bobby Fischer/);
+    assert.match(await p.textContent('#botSpotlight'),/Simulação · nível estimado/);
+    await p.fill('#botSearch','Supi');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),1);
+    assert.match(await p.textContent('#botGrid'),/Luis Paulo Supi/);
+    await p.fill('#botSearch','Jing Liren');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),1);
+    await p.fill('#botSearch','Pragg');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),1);
+    await p.fill('#botSearch','francês');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),4);
+    await p.fill('#botSearch','Napoleão');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),1);
+    await p.click('#botGrid [data-bot-index="74"]');
+    assert.match(await p.textContent('#botSpotlight'),/Napoleão Bonaparte/);
+    assert.match(await p.textContent('#botSpotlight'),/interpretação livre/i);
+    await p.fill('#botSearch','motores');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),2);
+    assert.match(await p.textContent('#botGrid'),/Stockfish 17\.1 Lite/);
+    assert.match(await p.textContent('#botGrid'),/Maia-3/);
     await p.fill('#botSearch','Atlas');
     assert.equal(await p.locator('#botGrid .bot-card').count(),1);
     await p.fill('#botSearch','');
