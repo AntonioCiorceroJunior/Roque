@@ -1,0 +1,500 @@
+/* Roque — Mini ficha de repertório do Duelo (#duelScout, #duelScoutWhite, #duelScoutBlack)
+ * Escopado exclusivamente a #duelScout e aos gatilhos nos cartões de jogadores do Duelo.
+ * Compatível com o tema padrão Névoa claro e o tema escuro (html[data-ui-theme="dark"]).
+ */
+
+/* ==========================================================================
+   Gatilhos nos cartões de jogadores (sem alterar largura do cartão/tabuleiro)
+   ========================================================================== */
+
+#duelDialog .duel-player-card .ds-trigger {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+#duelDialog .duel-player-card .ds-trigger:focus-visible {
+  outline: 2px solid var(--duel-accent);
+  outline-offset: 2px;
+}
+
+#duelDialog .duel-player-card .ds-trigger:hover .duel-player-name,
+#duelDialog .duel-player-card .ds-trigger:focus-visible .duel-player-name {
+  color: var(--duel-accent);
+}
+
+#duelDialog .duel-player-card .ds-trigger:hover .duel-portrait,
+#duelDialog .duel-player-card .ds-trigger:focus-visible .duel-portrait {
+  border-color: var(--duel-accent);
+}
+
+#duelDialog .duel-player-card .duel-color-tag {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#duelDialog .duel-player-card .ds-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--duel-border);
+  background: var(--duel-surface-2);
+  color: var(--duel-muted);
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#duelDialog .duel-player-card .ds-book {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+#duelDialog .duel-player-card .ds-trigger:hover .ds-cue,
+#duelDialog .duel-player-card .ds-trigger:focus-visible .ds-cue {
+  background: var(--duel-accent-soft);
+  border-color: var(--duel-accent-border);
+  color: var(--duel-accent);
+}
+
+@media (max-width: 1020px), (max-height: 750px) {
+  #duelDialog .duel-player-card .ds-trigger {
+    gap: 8px;
+  }
+}
+
+/* ==========================================================================
+   Tokens isolados da ficha (#duelScout) — Névoa claro / Escuro
+   ========================================================================== */
+
+html:not([data-ui-theme="dark"]) #duelScout {
+  --ds-bg: #eef1f4;
+  --ds-surface: #ffffff;
+  --ds-surface-2: #f4f6f8;
+  --ds-surface-3: #e6ebf0;
+  --ds-border: rgba(25, 38, 46, 0.13);
+  --ds-border-strong: rgba(25, 38, 46, 0.24);
+  --ds-ink: #1b242b;
+  --ds-ink-2: #3b4852;
+  --ds-muted: #5d6c77;
+  --ds-accent: #1a5f6d;
+  --ds-accent-soft: rgba(26, 95, 109, 0.12);
+  --ds-accent-border: rgba(26, 95, 109, 0.34);
+  --ds-warm: #7a522f;
+  --ds-warm-soft: rgba(153, 107, 67, 0.13);
+  --ds-warm-border: rgba(153, 107, 67, 0.32);
+  --ds-bar-track: rgba(25, 38, 46, 0.09);
+  --ds-bar-fill: linear-gradient(90deg, #1a5f6d, #2b8394);
+  --ds-bar-small: linear-gradient(90deg, #a67449, #c08a5a);
+  --ds-shadow: 0 22px 54px rgba(18, 28, 36, 0.32);
+}
+
+html[data-ui-theme="dark"] #duelScout {
+  --ds-bg: #171c20;
+  --ds-surface: #1f262c;
+  --ds-surface-2: #262e36;
+  --ds-surface-3: #303a44;
+  --ds-border: rgba(232, 241, 246, 0.11);
+  --ds-border-strong: rgba(232, 241, 246, 0.22);
+  --ds-ink: #eef3f5;
+  --ds-ink-2: #c5d1d8;
+  --ds-muted: #93a2ac;
+  --ds-accent: #4bb3bc;
+  --ds-accent-soft: rgba(75, 179, 188, 0.16);
+  --ds-accent-border: rgba(75, 179, 188, 0.38);
+  --ds-warm: #e9c983;
+  --ds-warm-soft: rgba(233, 201, 131, 0.14);
+  --ds-warm-border: rgba(233, 201, 131, 0.34);
+  --ds-bar-track: rgba(232, 241, 246, 0.11);
+  --ds-bar-fill: linear-gradient(90deg, #3ea3ac, #62cad3);
+  --ds-bar-small: linear-gradient(90deg, #c9a65d, #e9c983);
+  --ds-shadow: 0 26px 64px rgba(0, 0, 0, 0.72);
+}
+
+/* ==========================================================================
+   Dialog filho independente (#duelScout)
+   ========================================================================== */
+
+html #duelScout {
+  padding: 0;
+  margin: auto;
+  width: min(560px, 92vw);
+  max-width: 92vw;
+  max-height: min(640px, 86vh);
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 16px;
+  box-shadow: var(--ds-shadow);
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: "Nunito Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.35;
+}
+
+html #duelScout[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html #duelScout::backdrop {
+  background: rgba(8, 12, 16, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+#duelScout *,
+#duelScout *::before,
+#duelScout *::after {
+  box-sizing: border-box;
+}
+
+#duelScout .ds-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  max-height: min(640px, 86vh);
+}
+
+#duelScout .ds-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  background: var(--ds-surface);
+  border-bottom: 1px solid var(--ds-border);
+  flex: none;
+}
+
+#duelScout .ds-head-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#duelScout .ds-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+#duelScout .ds-kicker {
+  font-size: 10.5px;
+  font-weight: 850;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  color: var(--ds-accent);
+}
+
+#duelScout .ds-country {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-border);
+  color: var(--ds-ink-2);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+#duelScout .ds-country[hidden] {
+  display: none;
+}
+
+#duelScout .ds-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.25px;
+  color: var(--ds-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html #duelScout .ds-close {
+  width: auto;
+  flex: none;
+  margin: 0;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-surface-2);
+  color: var(--ds-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html #duelScout .ds-close:hover {
+  background: var(--ds-surface-3);
+  border-color: var(--ds-accent);
+}
+
+html #duelScout .ds-close:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Corpo do relatório
+   ========================================================================== */
+
+#duelScout .ds-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 15px 15px;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+
+#duelScout .ds-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+}
+
+#duelScout .ds-sample {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+#duelScout .ds-note {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ds-muted);
+}
+
+#duelScout .ds-group-label {
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+  color: var(--ds-muted);
+  margin: 2px 0 -4px 2px;
+}
+
+#duelScout .ds-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#duelScout .ds-box {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+#duelScout .ds-box-white {
+  border-left: 3px solid var(--ds-accent);
+}
+
+#duelScout .ds-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#duelScout .ds-box-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 850;
+  color: var(--ds-ink);
+}
+
+#duelScout .ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--ds-accent-soft);
+  border: 1px solid var(--ds-accent-border);
+  color: var(--ds-accent);
+}
+
+#duelScout .ds-badge-warn {
+  background: var(--ds-warm-soft);
+  border-color: var(--ds-warm-border);
+  color: var(--ds-warm);
+}
+
+#duelScout .ds-badge-muted {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border);
+  color: var(--ds-muted);
+}
+
+#duelScout .ds-moves {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#duelScout .ds-move {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#duelScout .ds-move-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+#duelScout .ds-move-id {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+#duelScout .ds-san {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ds-ink);
+}
+
+#duelScout .ds-piece {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--ds-muted);
+}
+
+#duelScout .ds-stat {
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--ds-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#duelScout .ds-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ds-bar-track);
+  overflow: hidden;
+}
+
+#duelScout .ds-fill {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 999px;
+  background: var(--ds-bar-fill);
+}
+
+#duelScout .ds-bar-small .ds-fill {
+  background: var(--ds-bar-small);
+}
+
+#duelScout .ds-empty,
+#duelScout .ds-loading {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-muted);
+}
+
+#duelScout .ds-loading {
+  padding: 16px 4px;
+  text-align: center;
+  font-weight: 700;
+}
+
+#duelScout .ds-notice {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#duelScout .ds-notice-free {
+  background: var(--ds-warm-soft);
+  border-color: var(--ds-warm-border);
+}
+
+#duelScout .ds-notice-title {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--ds-ink);
+}
+
+#duelScout .ds-notice-free .ds-notice-title {
+  color: var(--ds-warm);
+}
+
+#duelScout .ds-notice-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ds-ink-2);
+}
+
+@media (max-width: 520px) {
+  #duelScout .ds-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #duelDialog .duel-player-card .ds-trigger,
+  #duelDialog .duel-player-card .ds-cue,
+  html #duelScout .ds-close {
+    transition: none;
+  }
+}

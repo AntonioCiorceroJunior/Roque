@@ -2,14 +2,16 @@ import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
 import book from './openings.json' with { type: 'json' };
 import { markKings } from './marks.mjs';
-import { LEGENDS } from './legends.mjs';
+import { mountDuelScout } from './duel-scout.mjs';
+import { DUEL_PROFILES, mountRosterPicker } from './duel-roster.mjs';
+import { mountDuelExplorer } from './duel-explore.mjs';
 import { chooseDuelMove } from './duel-engine.mjs';
 import { createLiveEval } from './live-eval.mjs';
 import { mountDuelClock } from './duel-clock.mjs';
 
 const $ = id => document.getElementById(id);
 
-const MASTER_PROFILES = LEGENDS.filter(profile => profile?.[7]?.kind === 'legend');
+const MASTER_PROFILES = DUEL_PROFILES.filter(profile => profile?.[7]?.kind === 'legend');
 const MASTER_BY_ID = new Map(MASTER_PROFILES.map(profile => [profile[7].id, profile]));
 
 const DEFAULT_WHITE_ID = MASTER_BY_ID.has('carlsen') ? 'carlsen' : (MASTER_PROFILES[0]?.[7]?.id || '');
@@ -71,7 +73,7 @@ function ratingMeta(profile) {
       sub: fide.period ? `Ref. ${fide.period}` : 'Ref. FIDE',
       optionTag: `FIDE ${Math.round(fideNum)}`,
       pgnElo: String(Math.round(fideNum)),
-      title: `Pico clássico FIDE: ${Math.round(fideNum)}${period} · simulação de estilo com força aproximada`
+      title: `${details.rosterOnly ? 'Referência FIDE' : 'Pico clássico FIDE'} · ${Math.round(fideNum)}${period} · simulação de estilo com força aproximada`
     };
   }
   const approx = Math.round(Number(elo) || 2000);
@@ -111,7 +113,7 @@ function renderPortrait(container, profile) {
   mono.textContent = monogram;
   container.appendChild(mono);
 
-  if (/^[a-z0-9_-]+$/i.test(id)) {
+  if (!details.rosterOnly && /^[a-z0-9_-]+$/i.test(id)) {
     const img = document.createElement('img');
     img.src = `portraits/${encodeURIComponent(id)}.jpg`;
     img.alt = `Retrato de ${name}`;
@@ -451,7 +453,7 @@ function updateSourcePanel(errorText = '') {
 
   let detailText = '';
   if (source === 'history') {
-    const frac = total > 0 ? `${formatInt(count)}/${formatInt(total)} na posição (${pct}%)` : 'posição encontrada na base';
+    const frac = total > 0 ? `${formatInt(count)}/${formatInt(total)} na posição${total < 5 ? ' (poucos registros)' : ` (${pct}%)`}` : 'posição encontrada na base';
     const sample = games > 0 ? ` · amostra de ${formatInt(games)} ${games === 1 ? 'partida' : 'partidas'}` : '';
     detailText = `Histórico de ${playerName}: ${frac}${sample}.`;
   } else if (source === 'style') {
@@ -1064,6 +1066,9 @@ function initDuel() {
   }
 
   populateSelectors();
+  mountRosterPicker();
+  mountDuelScout({getWhiteProfile, getBlackProfile});
+  mountDuelExplorer({dialog, getGame: () => game, getStatus: () => $('duelStatus').textContent});
   updatePlayerCards();
   updateModeLegend();
   updateMovesList();

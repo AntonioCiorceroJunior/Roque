@@ -1,0 +1,1006 @@
+/* Roque — Explorador isolado do espectador em Duelo de Mestres
+ * Escopado a #duelDialog (#duelExplore / #duelMoves) e #duelExploreDialog (.dex-*).
+ * Compatível com tema padrão Névoa claro e tema escuro (html[data-ui-theme="dark"]).
+ * Responsivo em 940x720 e telas desktop maiores.
+ */
+
+/* ==========================================================================
+   Integração no diálogo principal do Duelo (#duelDialog)
+   ========================================================================== */
+
+#duelDialog .duel-actions-sub:has(#duelExplore) {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.08fr) minmax(0, 1.02fr);
+  gap: 6px;
+}
+
+#duelDialog #duelExplore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  padding: 8px 8px;
+  background: var(--duel-accent-soft);
+  border-color: var(--duel-accent-border);
+  color: var(--duel-accent);
+}
+
+#duelDialog #duelExplore svg {
+  flex: none;
+}
+
+#duelDialog #duelExplore:not(:disabled):hover {
+  background: var(--duel-accent);
+  border-color: var(--duel-accent);
+  color: var(--duel-on-accent);
+}
+
+#duelDialog #duelExplore:focus-visible {
+  outline: 2px solid var(--duel-accent);
+  outline-offset: 2px;
+}
+
+#duelDialog .duel-moves-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#duelDialog .duel-moves-head::after {
+  content: 'Clique no lance p/ explorar';
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--duel-muted);
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+#duelDialog #duelMoves .duel-move-san:not(:empty) {
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+#duelDialog #duelMoves .duel-move-san:not(:empty):hover {
+  background: var(--duel-accent-soft);
+  color: var(--duel-accent);
+}
+
+@media (max-width: 1020px), (max-height: 750px) {
+  #duelDialog .duel-actions-sub:has(#duelExplore) .duel-btn {
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+
+  #duelDialog #duelExplore {
+    gap: 4px;
+  }
+
+  #duelDialog #duelExplore svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* ==========================================================================
+   Tokens isolados do explorador filho (#duelExploreDialog)
+   ========================================================================== */
+
+html:not([data-ui-theme="dark"]) #duelExploreDialog {
+  --dex-bg: #eef1f4;
+  --dex-surface: #ffffff;
+  --dex-surface-2: #f4f6f8;
+  --dex-surface-3: #e6ebf0;
+  --dex-border: rgba(25, 38, 46, 0.12);
+  --dex-border-strong: rgba(25, 38, 46, 0.22);
+  --dex-ink: #1b242b;
+  --dex-ink-2: #3b4852;
+  --dex-muted: #5d6c77;
+  --dex-accent: #1a5f6d;
+  --dex-accent-hi: #227687;
+  --dex-accent-shadow: #103e48;
+  --dex-on-accent: #f6fbfc;
+  --dex-accent-soft: rgba(26, 95, 109, 0.11);
+  --dex-accent-border: rgba(26, 95, 109, 0.34);
+  --dex-warm: #7a522f;
+  --dex-warm-soft: rgba(153, 107, 67, 0.12);
+  --dex-warm-border: rgba(153, 107, 67, 0.34);
+  --dex-live: #15803d;
+  --dex-live-soft: rgba(22, 163, 74, 0.13);
+  --dex-danger: #a11f1f;
+  --dex-danger-soft: rgba(210, 48, 48, 0.12);
+  --dex-danger-border: rgba(196, 38, 38, 0.45);
+  --dex-shadow: 0 26px 68px rgba(18, 28, 36, 0.34);
+  --dex-board-shadow: 0 10px 26px rgba(18, 28, 36, 0.16);
+}
+
+html[data-ui-theme="dark"] #duelExploreDialog {
+  --dex-bg: #15191d;
+  --dex-surface: #1e242a;
+  --dex-surface-2: #252c33;
+  --dex-surface-3: #2f3840;
+  --dex-border: rgba(232, 241, 246, 0.1);
+  --dex-border-strong: rgba(232, 241, 246, 0.2);
+  --dex-ink: #eef3f5;
+  --dex-ink-2: #c5d1d8;
+  --dex-muted: #93a2ac;
+  --dex-accent: #4bb3bc;
+  --dex-accent-hi: #60c6cf;
+  --dex-accent-shadow: #1e6268;
+  --dex-on-accent: #09181a;
+  --dex-accent-soft: rgba(75, 179, 188, 0.15);
+  --dex-accent-border: rgba(75, 179, 188, 0.36);
+  --dex-warm: #e9c983;
+  --dex-warm-soft: rgba(233, 201, 131, 0.14);
+  --dex-warm-border: rgba(233, 201, 131, 0.36);
+  --dex-live: #4ade80;
+  --dex-live-soft: rgba(74, 222, 128, 0.14);
+  --dex-danger: #ffb4ad;
+  --dex-danger-soft: rgba(242, 139, 130, 0.16);
+  --dex-danger-border: rgba(242, 139, 130, 0.52);
+  --dex-shadow: 0 30px 76px rgba(0, 0, 0, 0.72);
+  --dex-board-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+}
+
+/* ==========================================================================
+   Estrutura do diálogo filho (#duelExploreDialog)
+   ========================================================================== */
+
+html #duelExploreDialog {
+  padding: 0;
+  margin: auto;
+  width: min(1060px, 96vw);
+  max-width: 96vw;
+  height: min(760px, 94vh);
+  max-height: 94vh;
+  background: var(--dex-bg);
+  color: var(--dex-ink);
+  border: 1px solid var(--dex-border-strong);
+  border-radius: 18px;
+  box-shadow: var(--dex-shadow);
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+  line-height: 1.35;
+}
+
+html #duelExploreDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html #duelExploreDialog::backdrop {
+  background: rgba(8, 12, 16, 0.74);
+  backdrop-filter: blur(4px);
+}
+
+html #duelExploreDialog *,
+html #duelExploreDialog *::before,
+html #duelExploreDialog *::after {
+  box-sizing: border-box;
+}
+
+html #duelExploreDialog [hidden] {
+  display: none !important;
+}
+
+#duelExploreDialog .dex-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Cabeçalho: Voltar ao vivo + origem + placar compacto ao vivo
+   ========================================================================== */
+
+#duelExploreDialog .dex-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  height: auto;
+  background: var(--dex-surface);
+  border-bottom: 1px solid var(--dex-border);
+  color: var(--dex-ink);
+  font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+  flex: none;
+  min-width: 0;
+}
+
+#duelExploreDialog #duelBackLive {
+  width: auto;
+  flex: none;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--dex-accent);
+  color: var(--dex-on-accent);
+  box-shadow: 0 2px 0 var(--dex-accent-shadow);
+  font: 850 13px/1.15 "Nunito Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#duelExploreDialog #duelBackLive:hover {
+  background: var(--dex-accent-hi);
+}
+
+#duelExploreDialog #duelBackLive:focus-visible,
+#duelExploreDialog button:focus-visible {
+  outline: 2px solid var(--dex-accent);
+  outline-offset: 2px;
+}
+
+#duelExploreDialog .dex-origin-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+#duelExploreDialog .dex-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#duelExploreDialog #duelExploreTitle {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: -0.25px;
+  color: var(--dex-ink);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+#duelExploreDialog .dex-copy-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: var(--dex-accent-soft);
+  border: 1px solid var(--dex-accent-border);
+  color: var(--dex-accent);
+  white-space: nowrap;
+  flex: none;
+}
+
+#duelExploreDialog .dex-origin-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dex-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Placar compacto ao vivo */
+#duelExploreDialog .dex-live-ticker {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 1 320px;
+  min-width: 190px;
+  max-width: 340px;
+  padding: 5px 10px;
+  border-radius: 11px;
+  background: var(--dex-surface-2);
+  border: 1px solid var(--dex-border);
+}
+
+#duelExploreDialog .dex-live-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+#duelExploreDialog .dex-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  background: var(--dex-surface-3);
+  color: var(--dex-ink-2);
+  white-space: nowrap;
+  flex: none;
+}
+
+#duelExploreDialog .dex-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dex-muted);
+  flex: none;
+}
+
+#duelExploreDialog .dex-live-ticker[data-state="running"] .dex-live-pill {
+  background: var(--dex-live-soft);
+  color: var(--dex-live);
+}
+
+#duelExploreDialog .dex-live-ticker[data-state="running"] .dex-live-dot {
+  background: var(--dex-live);
+  box-shadow: 0 0 0 3px var(--dex-live-soft);
+}
+
+#duelExploreDialog .dex-live-ticker[data-state="paused"] .dex-live-pill {
+  background: var(--dex-warm-soft);
+  color: var(--dex-warm);
+}
+
+#duelExploreDialog .dex-live-ticker[data-state="paused"] .dex-live-dot {
+  background: var(--dex-warm);
+}
+
+#duelExploreDialog .dex-live-ticker[data-state="finished"] .dex-live-pill {
+  background: var(--dex-accent-soft);
+  color: var(--dex-accent);
+}
+
+#duelExploreDialog .dex-live-ticker[data-state="finished"] .dex-live-dot {
+  background: var(--dex-accent);
+}
+
+#duelExploreDialog .dex-live-plies {
+  font-size: 11.5px;
+  font-weight: 850;
+  color: var(--dex-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+}
+
+#duelExploreDialog .dex-live-clocks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex: none;
+}
+
+#duelExploreDialog .dex-clock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--dex-surface);
+  border: 1px solid var(--dex-border);
+  font: 800 11px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--dex-ink-2);
+}
+
+#duelExploreDialog .dex-clock-chip[data-active="true"] {
+  background: var(--dex-accent-soft);
+  border-color: var(--dex-accent-border);
+  color: var(--dex-accent);
+}
+
+#duelExploreDialog .dex-clock-chip[data-low="true"] {
+  background: var(--dex-warm-soft);
+  border-color: var(--dex-warm-border);
+  color: var(--dex-warm);
+}
+
+#duelExploreDialog .dex-clock-chip[data-flagged="true"] {
+  background: var(--dex-danger-soft);
+  border-color: var(--dex-danger-border);
+  color: var(--dex-danger);
+}
+
+#duelExploreDialog .dex-clock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--dex-border-strong);
+  flex: none;
+}
+
+#duelExploreDialog .dex-clock-dot-w {
+  background: #f5ebd6;
+}
+
+#duelExploreDialog .dex-clock-dot-b {
+  background: #1a2127;
+}
+
+#duelExploreDialog .dex-live-status {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--dex-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Aviso para posição terminal sem lances legais */
+#duelExploreDialog .dex-terminal-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--dex-warm-soft);
+  border-bottom: 1px solid var(--dex-warm-border);
+  color: var(--dex-warm);
+  font-size: 12.5px;
+  font-weight: 750;
+  flex: none;
+}
+
+#duelExploreDialog .dex-terminal-text {
+  min-width: 0;
+  line-height: 1.3;
+}
+
+#duelExploreDialog .dex-terminal-btn {
+  width: auto;
+  flex: none;
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--dex-surface);
+  color: var(--dex-ink);
+  border: 1px solid var(--dex-warm-border);
+  font: 800 12px/1.15 "Nunito Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#duelExploreDialog .dex-terminal-btn:hover {
+  background: var(--dex-surface-2);
+  border-color: var(--dex-accent);
+  color: var(--dex-accent);
+}
+
+/* ==========================================================================
+   Corpo e estilização temática do #variationLayer reutilizado
+   ========================================================================== */
+
+#duelExploreDialog .dex-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 16px 14px;
+  scrollbar-width: thin;
+}
+
+#duelExploreDialog #variationLayer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  color: var(--dex-ink);
+  white-space: normal;
+}
+
+#duelExploreDialog #variationLayer button {
+  margin-top: 0;
+}
+
+#duelExploreDialog #variationLayer .var-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(308px, 344px);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+#duelExploreDialog #variationLayer .var-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#duelExploreDialog #variationLayer .var-board-meta {
+  width: min(472px, calc(100% - 24px), calc(94vh - 236px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+#duelExploreDialog #variationLayer .var-turn-badge {
+  background: var(--dex-surface);
+  border: 1px solid var(--dex-border-strong);
+  color: var(--dex-ink);
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+#duelExploreDialog #variationLayer .var-turn-badge[data-turn="over"] {
+  background: var(--dex-warm-soft);
+  border-color: var(--dex-warm-border);
+  color: var(--dex-warm);
+}
+
+#duelExploreDialog #variationLayer .var-orient-badge {
+  color: var(--dex-muted);
+  font-size: 11.5px;
+}
+
+#duelExploreDialog #variationLayer .var-flip-btn {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font: 750 12px/1.15 "Nunito Sans", system-ui, sans-serif;
+  background: var(--dex-surface);
+  border: 1px solid var(--dex-border-strong);
+  color: var(--dex-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#duelExploreDialog #variationLayer .var-flip-btn:hover {
+  background: var(--dex-surface-2);
+  border-color: var(--dex-accent);
+}
+
+#duelExploreDialog #varPosition.var-position {
+  width: min(472px, calc(100% - 28px), calc(94vh - 236px));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  position: relative;
+}
+
+#duelExploreDialog[data-terminal="true"] #varPosition.var-position {
+  width: min(440px, calc(100% - 28px), calc(94vh - 282px));
+}
+
+#duelExploreDialog[data-terminal="true"] #varBoard cg-board {
+  cursor: not-allowed;
+}
+
+#duelExploreDialog #varPosition #varBoard {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  box-shadow: var(--dex-board-shadow), 0 0 0 1px var(--dex-border-strong);
+}
+
+#duelExploreDialog #varBoard cg-board {
+  border-radius: 8px;
+}
+
+#duelExploreDialog #varBalance.var-balance {
+  border-color: var(--dex-border-strong);
+}
+
+/* Promoção dentro do explorador */
+#duelExploreDialog .var-promote-card {
+  background: var(--dex-surface);
+  border: 1px solid var(--dex-border-strong);
+  color: var(--dex-ink);
+}
+
+#duelExploreDialog .var-promote-card strong {
+  color: var(--dex-ink);
+}
+
+#duelExploreDialog .var-promote-sub {
+  color: var(--dex-muted);
+}
+
+#duelExploreDialog #variationLayer .var-promo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 8px;
+  border-radius: 9px;
+  background: var(--dex-surface-2);
+  border: 1px solid var(--dex-border-strong);
+  color: var(--dex-ink);
+  font: 750 13px/1.1 "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#duelExploreDialog #variationLayer .var-promo-btn:hover {
+  background: var(--dex-accent-soft);
+  border-color: var(--dex-accent);
+}
+
+#duelExploreDialog #variationLayer .var-promote-cancel {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--dex-border-strong);
+  color: var(--dex-ink-2);
+  font: 750 12.5px/1.2 "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#duelExploreDialog #variationLayer .var-promote-cancel:hover {
+  background: var(--dex-surface-2);
+  color: var(--dex-ink);
+}
+
+/* Métricas Stockfish + material */
+#duelExploreDialog #varAdvantageBar.var-adv-bar {
+  width: min(472px, calc(100% - 24px), calc(94vh - 236px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
+#duelExploreDialog[data-terminal="true"] #varAdvantageBar.var-adv-bar,
+#duelExploreDialog[data-terminal="true"] #variationLayer .var-board-meta,
+#duelExploreDialog[data-terminal="true"] #variationLayer .var-best-row {
+  width: min(440px, calc(100% - 24px), calc(94vh - 282px));
+}
+
+#duelExploreDialog #variationLayer .adv-card {
+  background: var(--dex-surface);
+  border-color: var(--dex-border);
+  padding: 5px 9px 5px 11px;
+}
+
+#duelExploreDialog #variationLayer .adv-kicker {
+  color: var(--dex-muted);
+  font-size: 10px;
+}
+
+#duelExploreDialog #variationLayer .adv-label {
+  color: var(--dex-ink);
+  font-size: 12px;
+}
+
+#duelExploreDialog #variationLayer .adv-card[data-tone="pending"] .adv-label {
+  color: var(--dex-muted);
+}
+
+#duelExploreDialog #variationLayer .adv-value {
+  background: var(--dex-surface-2);
+  color: var(--dex-ink);
+  border-color: var(--dex-border-strong);
+  font-size: 12.5px;
+}
+
+#duelExploreDialog #variationLayer .adv-card[data-tone="white"] .adv-value {
+  background: #f5f2ea;
+  color: #15191c;
+  border-color: rgba(30, 36, 43, 0.25);
+}
+
+#duelExploreDialog #variationLayer .adv-card[data-tone="black"] .adv-value {
+  background: #171c21;
+  color: #f4f7f9;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+#duelExploreDialog #variationLayer .var-best-row {
+  width: min(472px, calc(100% - 24px), calc(94vh - 236px));
+  background: var(--dex-surface);
+  border-color: var(--dex-border);
+  padding: 5px 9px;
+}
+
+#duelExploreDialog #variationLayer .var-best-move {
+  color: var(--dex-accent);
+  font-size: 12px;
+}
+
+#duelExploreDialog #variationLayer .var-arrow-btn {
+  width: auto;
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font: 750 11.5px/1.2 "Nunito Sans", system-ui, sans-serif;
+  background: var(--dex-surface-2);
+  border: 1px solid var(--dex-border-strong);
+  color: var(--dex-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#duelExploreDialog #variationLayer .var-arrow-btn[aria-pressed="true"] {
+  background: var(--dex-accent);
+  border-color: transparent;
+  color: var(--dex-on-accent);
+}
+
+#duelExploreDialog #variationLayer .var-arrow-btn:not(:disabled):hover {
+  border-color: var(--dex-accent);
+}
+
+/* Painel direito da simulação */
+#duelExploreDialog #variationLayer .var-panel {
+  background: var(--dex-surface);
+  border: 1px solid var(--dex-border);
+  border-radius: 12px;
+  padding: 12px;
+  gap: 9px;
+}
+
+#duelExploreDialog #variationLayer .var-focus-card {
+  background: var(--dex-accent-soft);
+  border: 1px solid var(--dex-accent-border);
+  padding: 9px 11px;
+}
+
+#duelExploreDialog #variationLayer .var-focus-card.is-terminal {
+  background: var(--dex-warm-soft);
+  border-color: var(--dex-warm-border);
+}
+
+#duelExploreDialog #variationLayer .var-focus-kicker {
+  color: var(--dex-accent);
+}
+
+#duelExploreDialog #variationLayer .var-focus-card.is-terminal .var-focus-kicker {
+  color: var(--dex-warm);
+}
+
+#duelExploreDialog #variationLayer .var-focus-title {
+  color: var(--dex-ink);
+  font-size: 14.5px;
+}
+
+#duelExploreDialog #variationLayer .var-focus-body {
+  color: var(--dex-ink-2);
+  font-size: 12.5px;
+  line-height: 1.38;
+}
+
+#duelExploreDialog #variationLayer .var-controls {
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 6px;
+}
+
+#duelExploreDialog #variationLayer .var-controls button {
+  padding: 7px 6px;
+  border-radius: 8px;
+  font: 750 12px/1.15 "Nunito Sans", system-ui, sans-serif;
+  background: var(--dex-surface-2);
+  border: 1px solid var(--dex-border-strong);
+  color: var(--dex-ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#duelExploreDialog #variationLayer .var-controls button:not(:disabled):hover {
+  background: var(--dex-surface-3);
+  border-color: var(--dex-accent);
+}
+
+#duelExploreDialog #variationLayer .var-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#duelExploreDialog #variationLayer .var-not-label {
+  color: var(--dex-muted);
+  font-size: 11px;
+}
+
+#duelExploreDialog #variationLayer .var-not-modes {
+  background: var(--dex-surface-2);
+  border: 1px solid var(--dex-border);
+}
+
+#duelExploreDialog #variationLayer .var-not-modes button {
+  width: auto;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font: 750 11.5px/1.2 "Nunito Sans", system-ui, sans-serif;
+  background: transparent;
+  border: 0;
+  color: var(--dex-ink-2);
+  cursor: pointer;
+}
+
+#duelExploreDialog #variationLayer .var-not-modes button:hover {
+  background: var(--dex-surface-3);
+  color: var(--dex-ink);
+}
+
+#duelExploreDialog #variationLayer .var-not-modes button[aria-pressed="true"] {
+  background: var(--dex-accent);
+  color: var(--dex-on-accent);
+}
+
+#duelExploreDialog #variationLayer .var-seq-head strong {
+  color: var(--dex-ink);
+  font-size: 12.5px;
+}
+
+#duelExploreDialog #variationLayer .var-move-count,
+#duelExploreDialog #variationLayer .var-moves-empty {
+  color: var(--dex-muted);
+  font-size: 12px;
+}
+
+#duelExploreDialog #variationLayer .var-moves {
+  background: var(--dex-surface-2);
+  border: 1px solid var(--dex-border);
+  max-height: min(240px, 28vh);
+  padding: 7px;
+  gap: 4px;
+}
+
+#duelExploreDialog #variationLayer .var-move-btn {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--dex-surface);
+  border: 1px solid var(--dex-border);
+  color: var(--dex-ink);
+  font: 650 12.5px/1.25 "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#duelExploreDialog #variationLayer .var-move-btn:hover {
+  background: var(--dex-surface-3);
+  border-color: var(--dex-accent-border);
+}
+
+#duelExploreDialog #variationLayer .var-move-btn.active {
+  background: var(--dex-accent);
+  border-color: transparent;
+  color: var(--dex-on-accent);
+}
+
+#duelExploreDialog #variationLayer .var-move-btn.active .var-move-san {
+  color: inherit;
+}
+
+#duelExploreDialog #variationLayer .var-move-san {
+  color: var(--dex-accent);
+  font-size: 12px;
+}
+
+#duelExploreDialog #variationLayer .var-move-root {
+  font-weight: 800;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--dex-muted);
+}
+
+#duelExploreDialog #variationLayer .var-move-root.active {
+  color: var(--dex-on-accent);
+}
+
+/* ==========================================================================
+   Responsividade refinada para 940x720 e janelas compactas
+   ========================================================================== */
+
+@media (max-width: 1020px), (max-height: 750px) {
+  html #duelExploreDialog {
+    width: min(1020px, 97vw);
+    height: min(736px, 95vh);
+    max-height: 95vh;
+    border-radius: 14px;
+  }
+
+  #duelExploreDialog .dex-head {
+    padding: 7px 11px;
+    gap: 9px;
+  }
+
+  #duelExploreDialog #duelBackLive {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+
+  #duelExploreDialog #duelExploreTitle {
+    font-size: 15px;
+  }
+
+  #duelExploreDialog .dex-copy-pill {
+    display: none;
+  }
+
+  #duelExploreDialog .dex-origin-meta {
+    font-size: 11.5px;
+  }
+
+  #duelExploreDialog .dex-live-ticker {
+    flex: 0 1 286px;
+    min-width: 170px;
+    padding: 4px 8px;
+  }
+
+  #duelExploreDialog .dex-body {
+    padding: 9px 12px 10px;
+  }
+
+  #duelExploreDialog #variationLayer .var-grid {
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 12px;
+  }
+
+  #duelExploreDialog #variationLayer .var-stage {
+    gap: 6px;
+  }
+
+  #duelExploreDialog #varPosition.var-position,
+  #duelExploreDialog #variationLayer .var-board-meta,
+  #duelExploreDialog #varAdvantageBar.var-adv-bar,
+  #duelExploreDialog #variationLayer .var-best-row {
+    width: min(444px, calc(100% - 26px), calc(95vh - 222px));
+  }
+
+  #duelExploreDialog[data-terminal="true"] #varPosition.var-position,
+  #duelExploreDialog[data-terminal="true"] #variationLayer .var-board-meta,
+  #duelExploreDialog[data-terminal="true"] #varAdvantageBar.var-adv-bar,
+  #duelExploreDialog[data-terminal="true"] #variationLayer .var-best-row {
+    width: min(408px, calc(100% - 26px), calc(95vh - 264px));
+  }
+
+  #duelExploreDialog #variationLayer .var-panel {
+    padding: 10px;
+    gap: 7px;
+  }
+
+  #duelExploreDialog #variationLayer .var-focus-card {
+    padding: 7px 9px;
+  }
+
+  #duelExploreDialog #variationLayer .var-moves {
+    max-height: 24vh;
+    padding: 6px;
+  }
+}
+
+@media (max-width: 780px) {
+  #duelExploreDialog .dex-head {
+    flex-wrap: wrap;
+  }
+
+  #duelExploreDialog .dex-live-ticker {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  #duelExploreDialog #variationLayer .var-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #duelExploreDialog #varPosition.var-position,
+  #duelExploreDialog #variationLayer .var-board-meta,
+  #duelExploreDialog #varAdvantageBar.var-adv-bar,
+  #duelExploreDialog #variationLayer .var-best-row {
+    width: min(420px, calc(100% - 24px));
+  }
+}

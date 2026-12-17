@@ -51,6 +51,12 @@ export function openVariationExplorer({
   originOpening = '',
   originLastMove = undefined,
   initialScore = null,
+  hideHeader = false,
+  resetLabel = 'Nova sequência',
+  resetTitle = 'Limpar lances e explorar nova sequência',
+  rootMoveLabel = 'Ponto da partida',
+  rootHint = 'Jogue livremente por Brancas e Pretas para testar alternativas. Nada aqui modifica sua partida nem seu histórico.',
+  terminalRootHint = '',
   onReturn
 }) {
   const state = createVariationState(baseFen, {
@@ -79,7 +85,7 @@ export function openVariationExplorer({
   layer.className = 'variation-layer';
   layer.setAttribute('aria-label', 'Explorar posição hipotética');
 
-  layer.innerHTML = `
+  const headHtml = hideHeader ? '' : `
     <div class="var-head">
       <button type="button" id="varBackToGame" class="primary var-back-btn">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -91,6 +97,10 @@ export function openVariationExplorer({
       </div>
       <span id="varSandboxBadge" class="var-sandbox-pill">Simulação livre · não altera a partida</span>
     </div>
+  `;
+
+  layer.innerHTML = `
+    ${headHtml}
 
     <div class="var-grid">
       <div class="var-stage">
@@ -150,7 +160,7 @@ export function openVariationExplorer({
         <div class="controls var-controls" role="group" aria-label="Controles da sequência">
           <button type="button" id="varUndo" title="Desfazer lance (seta esquerda)">← Desfazer</button>
           <button type="button" id="varRedo" title="Refazer lance (seta direita)">Refazer →</button>
-          <button type="button" id="varReset" title="Limpar lances e explorar nova sequência">Nova sequência</button>
+          <button type="button" id="varReset" title="${escHtml(resetTitle)}">${escHtml(resetLabel)}</button>
         </div>
 
         <div class="var-not-bar" role="group" aria-label="Estilo de notação">
@@ -204,7 +214,9 @@ export function openVariationExplorer({
   const moveCountEl = q('varMoveCount');
   const modeButtons = Array.from(layer.querySelectorAll('.var-not-modes button'));
 
-  originMetaEl.textContent = buildOriginSummary(originPly, originMove, originOpening);
+  if (originMetaEl) {
+    originMetaEl.textContent = buildOriginSummary(originPly, originMove, originOpening);
+  }
 
   const board = Chessground(boardEl, {
     fen: rootSnap.fen,
@@ -379,7 +391,7 @@ export function openVariationExplorer({
         body.textContent = `${snap.endingDetail}${info.originShort ? ` (${info.originShort})` : ''} Use Desfazer ou Nova sequência para testar outra continuação.`;
       } else {
         title.textContent = snap.endingLabel;
-        body.textContent = `${snap.endingDetail} Volte à partida para escolher outro lance anterior.`;
+        body.textContent = terminalRootHint || `${snap.endingDetail} Volte à partida para escolher outro lance anterior.`;
       }
     } else if (snap.currentMove) {
       const info = describeMove(snap.currentMove);
@@ -397,7 +409,7 @@ export function openVariationExplorer({
       } else {
         title.textContent = 'Posição inicial do tabuleiro';
       }
-      body.textContent = 'Jogue livremente por Brancas e Pretas para testar alternativas. Nada aqui modifica sua partida nem seu histórico.';
+      body.textContent = rootHint;
     }
 
     focusCardEl.append(kicker, title, body);
@@ -418,7 +430,7 @@ export function openVariationExplorer({
 
     const items = [];
     items.push(
-      `<button type="button" class="var-move-btn var-move-root${snap.cursor === 0 ? ' active' : ''}" data-step="0">Ponto da partida</button>`
+      `<button type="button" class="var-move-btn var-move-root${snap.cursor === 0 ? ' active' : ''}" data-step="0">${escHtml(rootMoveLabel)}</button>`
     );
 
     snap.moves.forEach((mv, idx) => {
@@ -609,10 +621,12 @@ export function openVariationExplorer({
     layer.remove();
   }
 
-  backBtn.onclick = () => {
-    destroy();
-    onReturn?.();
-  };
+  if (backBtn) {
+    backBtn.onclick = () => {
+      destroy();
+      onReturn?.();
+    };
+  }
 
   renderAll(rootSnap, { evaluate: true });
   requestAnimationFrame(() => {
@@ -621,6 +635,9 @@ export function openVariationExplorer({
 
   return {
     destroy,
-    isOpen: () => !destroyed
+    isOpen: () => !destroyed,
+    redraw: () => { if (!destroyed) board.redrawAll(); },
+    reset: () => resetBtn.click(),
+    getSnapshot: () => state.getSnapshot()
   };
 }

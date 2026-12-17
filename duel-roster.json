@@ -1,0 +1,4628 @@
+[
+  {
+    "id": "carlsen",
+    "name": "Magnus Carlsen",
+    "country": "NO",
+    "rating": 2804,
+    "period": "12/2026",
+    "events": [
+      "Norway Chess 2026",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 7812,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "caruana",
+    "name": "Fabiano Caruana",
+    "country": "US",
+    "rating": 2792,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Grand Chess Tour Romania 2026",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 6496,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "nakamura",
+    "name": "Hikaru Nakamura",
+    "country": "US",
+    "rating": 2792,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 10215,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14205483",
+    "name": "Javokhir Sindarov",
+    "country": "UZ",
+    "rating": 2782,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Tata Steel Masters 2026",
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 61,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8603405",
+    "name": "Wei Yi",
+    "country": "CN",
+    "rating": 2758,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5202213",
+    "name": "Wesley So",
+    "country": "US",
+    "rating": 2757,
+    "period": "12/2026",
+    "events": [
+      "Norway Chess 2026",
+      "Grand Chess Tour Romania 2026",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 20,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "firouzja",
+    "name": "Alireza Firouzja",
+    "country": "FR",
+    "rating": 2756,
+    "period": "12/2026",
+    "events": [
+      "Norway Chess 2026",
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 5100,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24116068",
+    "name": "Anish Giri",
+    "country": "NL",
+    "rating": 2756,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Tata Steel Masters 2026",
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 51,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "abdusattorov",
+    "name": "Nodirbek Abdusattorov",
+    "country": "UZ",
+    "rating": 2751,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 3435,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "prag",
+    "name": "Rameshbabu Praggnanandhaa",
+    "country": "IN",
+    "rating": 2751,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Tata Steel Masters 2026",
+      "Norway Chess 2026",
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 2902,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "keymer",
+    "name": "Vincent Keymer",
+    "country": "DE",
+    "rating": 2750,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Norway Chess 2026",
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 2990,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1170546",
+    "name": "Jan-Krzysztof Duda",
+    "country": "PL",
+    "rating": 2740,
+    "period": "12/2026",
+    "events": [
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 450,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "anand",
+    "name": "Viswanathan Anand",
+    "country": "IN",
+    "rating": 2739,
+    "period": "12/2026",
+    "events": [
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 4255,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3503240",
+    "name": "Leinier Domínguez Pérez",
+    "country": "US",
+    "rating": 2732,
+    "period": "12/2026",
+    "events": [
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 450,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12401137",
+    "name": "Le Quang Liem",
+    "country": "VN",
+    "rating": 2731,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "nepo",
+    "name": "Ian Nepomniachtchi",
+    "country": "RU",
+    "rating": 2725,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 5161,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "arjun",
+    "name": "Arjun Erigaisi",
+    "country": "IN",
+    "rating": 2724,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 4644,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1039784",
+    "name": "Jorden Van Foreest",
+    "country": "NL",
+    "rating": 2722,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 36,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13300474",
+    "name": "Levon Aronian",
+    "country": "US",
+    "rating": 2720,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12521213",
+    "name": "M. Amin Tabatabaei",
+    "country": "IR",
+    "rating": 2720,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Top 20 FIDE Aberto (12/2026)"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide44599790",
+    "name": "Yagiz Kaan Erdogmus",
+    "country": "TR",
+    "rating": 2719,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 30,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide738590",
+    "name": "Richard Rapport",
+    "country": "HU",
+    "rating": 2715,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2093596",
+    "name": "Hans Moke Niemann",
+    "country": "US",
+    "rating": 2712,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 26,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "mvl",
+    "name": "Maxime Vachier-Lagrave",
+    "country": "FR",
+    "rating": 2712,
+    "period": "12/2026",
+    "events": [
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 5767,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide25092340",
+    "name": "Nihal Sarin",
+    "country": "IN",
+    "rating": 2711,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "gukesh",
+    "name": "Dommaraju Gukesh",
+    "country": "IN",
+    "rating": 2710,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Norway Chess 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 2402,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13401319",
+    "name": "Shakhriyar Mamedyarov",
+    "country": "AZ",
+    "rating": 2707,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12539929",
+    "name": "Parham Maghsoodloo",
+    "country": "IR",
+    "rating": 2705,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8603820",
+    "name": "Yu Yangyi",
+    "country": "CN",
+    "rating": 2702,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14203987",
+    "name": "Nodirbek Yakubboev",
+    "country": "UZ",
+    "rating": 2698,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 25,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13306553",
+    "name": "Haik M. Martirosyan",
+    "country": "AM",
+    "rating": 2695,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5029465",
+    "name": "Santosh Gujrathi Vidit",
+    "country": "IN",
+    "rating": 2693,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13413937",
+    "name": "Aydin Suleymanli",
+    "country": "AZ",
+    "rating": 2692,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24130737",
+    "name": "Vladimir Fedoseev",
+    "country": "SI",
+    "rating": 2691,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2056437",
+    "name": "Awonder Liang",
+    "country": "US",
+    "rating": 2685,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24133795",
+    "name": "Alexey Sarana",
+    "country": "RS",
+    "rating": 2684,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24175439",
+    "name": "Andrey Esipenko",
+    "country": "RU",
+    "rating": 2684,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 39,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2040506",
+    "name": "Samuel Sevian",
+    "country": "US",
+    "rating": 2684,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide35028600",
+    "name": "Pranesh M",
+    "country": "IN",
+    "rating": 2680,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 6,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5072786",
+    "name": "Chithambaram VR. Aravindh",
+    "country": "IN",
+    "rating": 2677,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2047640",
+    "name": "Jeffery Xiong",
+    "country": "US",
+    "rating": 2671,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide25060783",
+    "name": "V Pranav",
+    "country": "IN",
+    "rating": 2666,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24651516",
+    "name": "Matthias Bluebaum",
+    "country": "DE",
+    "rating": 2664,
+    "period": "12/2026",
+    "events": [
+      "Candidatos 2026",
+      "Tata Steel Masters 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 44,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide44155573",
+    "name": "Volodar Murzin",
+    "country": "XX",
+    "rating": 2664,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4152956",
+    "name": "Nikita Vitiugov",
+    "country": "GB",
+    "rating": 2663,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide703303",
+    "name": "Peter Leko",
+    "country": "HU",
+    "rating": 2663,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24101605",
+    "name": "Vladislav Artemiev",
+    "country": "RU",
+    "rating": 2663,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14102951",
+    "name": "Pavel Eljanov",
+    "country": "UA",
+    "rating": 2662,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1226380",
+    "name": "Bogdan-Daniel Deac",
+    "country": "RO",
+    "rating": 2661,
+    "period": "12/2026",
+    "events": [
+      "Grand Chess Tour Romania 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 23,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24126055",
+    "name": "Daniil Dubov",
+    "country": "RU",
+    "rating": 2661,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2285525",
+    "name": "David Anton Guijarro",
+    "country": "ES",
+    "rating": 2661,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12923044",
+    "name": "Frederik Svane",
+    "country": "DE",
+    "rating": 2657,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 20,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5007003",
+    "name": "Pentala Harikrishna",
+    "country": "IN",
+    "rating": 2657,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24125890",
+    "name": "Grigoriy Oparin",
+    "country": "US",
+    "rating": 2656,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5074452",
+    "name": "Murali Karthikeyan",
+    "country": "IN",
+    "rating": 2655,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1118358",
+    "name": "Radoslaw Wojtaszek",
+    "country": "PL",
+    "rating": 2655,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3805662",
+    "name": "Jose Eduardo Martinez Alcantara",
+    "country": "MX",
+    "rating": 2654,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13306766",
+    "name": "Shant Sargsyan",
+    "country": "AM",
+    "rating": 2653,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1510045",
+    "name": "Aryan Tari",
+    "country": "NO",
+    "rating": 2650,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide44507356",
+    "name": "Ediz Gurel",
+    "country": "TR",
+    "rating": 2649,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2004887",
+    "name": "Sam Shankland",
+    "country": "US",
+    "rating": 2648,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 21,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5084423",
+    "name": "Aryan Chopra",
+    "country": "IN",
+    "rating": 2646,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8601445",
+    "name": "Bu Xiangzhi",
+    "country": "CN",
+    "rating": 2646,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide36083534",
+    "name": "MarcAndria Maurizzi",
+    "country": "FR",
+    "rating": 2646,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss 2025"
+    ],
+    "games": 24,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13409301",
+    "name": "Mahammad Muradli",
+    "country": "AZ",
+    "rating": 2645,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide35093487",
+    "name": "Raunak Sadhwani",
+    "country": "IN",
+    "rating": 2645,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2023970",
+    "name": "Ray Robson",
+    "country": "US",
+    "rating": 2645,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide30920019",
+    "name": "Abhimanyu Mishra",
+    "country": "US",
+    "rating": 2641,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14508150",
+    "name": "Ivan Saric",
+    "country": "HR",
+    "rating": 2641,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13302507",
+    "name": "Robert Hovhannisyan",
+    "country": "AM",
+    "rating": 2641,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2805677",
+    "name": "Boris Gelfand",
+    "country": "IL",
+    "rating": 2640,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4262875",
+    "name": "Nikolas Theodorou",
+    "country": "GR",
+    "rating": 2639,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide30953499",
+    "name": "Andy Woodward",
+    "country": "US",
+    "rating": 2635,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13306677",
+    "name": "Aram Hakobyan",
+    "country": "AM",
+    "rating": 2634,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1512668",
+    "name": "Johan-Sebastian Christiansen",
+    "country": "NO",
+    "rating": 2634,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14100010",
+    "name": "Vasyl Ivanchuk",
+    "country": "UA",
+    "rating": 2634,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8603332",
+    "name": "Lu Shanglei",
+    "country": "CN",
+    "rating": 2632,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13401653",
+    "name": "Rauf Mamedov",
+    "country": "AZ",
+    "rating": 2632,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1444948",
+    "name": "Jonas Buhl Bjerre",
+    "country": "DK",
+    "rating": 2630,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4135539",
+    "name": "Kirill Alekseenko",
+    "country": "AT",
+    "rating": 2630,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4126025",
+    "name": "Alexander Grischuk",
+    "country": "RU",
+    "rating": 2628,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12909572",
+    "name": "Dmitrij Kollars",
+    "country": "DE",
+    "rating": 2628,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8608288",
+    "name": "Xu Xiangyu",
+    "country": "CN",
+    "rating": 2628,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14204223",
+    "name": "Shamsiddin Vokhidov",
+    "country": "UZ",
+    "rating": 2627,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14105730",
+    "name": "Anton Korobov",
+    "country": "UA",
+    "rating": 2626,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide240990",
+    "name": "Daniel Dardha",
+    "country": "BE",
+    "rating": 2626,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14103320",
+    "name": "Ruslan Ponomariov",
+    "country": "UA",
+    "rating": 2625,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide712779",
+    "name": "Benjamin Gledura",
+    "country": "HU",
+    "rating": 2622,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 16,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4108116",
+    "name": "Maksim Chigaev",
+    "country": "ES",
+    "rating": 2622,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide358878",
+    "name": "Thai Dai Van Nguyen",
+    "country": "CZ",
+    "rating": 2622,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Masters 2026",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4657101",
+    "name": "Rasmus Svane",
+    "country": "DE",
+    "rating": 2621,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide34189030",
+    "name": "Aleksey Grebnev",
+    "country": "XX",
+    "rating": 2620,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide642908",
+    "name": "Jules Moussard",
+    "country": "FR",
+    "rating": 2620,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24107581",
+    "name": "Alexandr Predke",
+    "country": "RS",
+    "rating": 2619,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4675789",
+    "name": "Georg Meier",
+    "country": "UY",
+    "rating": 2619,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide35028561",
+    "name": "Leon Luke Mendonca",
+    "country": "IN",
+    "rating": 2618,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide9301348",
+    "name": "A.R. Saleh Salem",
+    "country": "AE",
+    "rating": 2617,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5061245",
+    "name": "Abhimanyu Puranik",
+    "country": "IN",
+    "rating": 2616,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10601457",
+    "name": "Bassem Amin",
+    "country": "EG",
+    "rating": 2615,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14187086",
+    "name": "Ihor Samunenkov",
+    "country": "UA",
+    "rating": 2615,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13300881",
+    "name": "Gabriel Sargissian",
+    "country": "AM",
+    "rating": 2614,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 21,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14210703",
+    "name": "Mukhiddin Madaminov",
+    "country": "UZ",
+    "rating": 2612,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14506688",
+    "name": "Ante Brkic",
+    "country": "HR",
+    "rating": 2611,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide309095",
+    "name": "David Navara",
+    "country": "CZ",
+    "rating": 2611,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "bacrot",
+    "name": "Etienne Bacrot",
+    "country": "FR",
+    "rating": 2611,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 5427,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2905540",
+    "name": "Ivan Cheparinov",
+    "country": "BG",
+    "rating": 2609,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2293307",
+    "name": "Jaime Santos Latasa",
+    "country": "ES",
+    "rating": 2607,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1188062",
+    "name": "Szymon Gumularz",
+    "country": "PL",
+    "rating": 2607,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide35042025",
+    "name": "Aditya Mittal",
+    "country": "IN",
+    "rating": 2606,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24603295",
+    "name": "Alexander Donchenko",
+    "country": "DE",
+    "rating": 2606,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 23,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12510130",
+    "name": "Pouya Idani",
+    "country": "FR",
+    "rating": 2606,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 6,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14107090",
+    "name": "Andrei Volokitin",
+    "country": "UA",
+    "rating": 2605,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1710400",
+    "name": "Nils Grandelius",
+    "country": "SE",
+    "rating": 2601,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5804418",
+    "name": "Jingyao Tin",
+    "country": "SG",
+    "rating": 2598,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide662399",
+    "name": "Maxime Lagarde",
+    "country": "FR",
+    "rating": 2597,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8602980",
+    "name": "Hou Yifan",
+    "country": "CN",
+    "rating": 2596,
+    "period": "12/2026",
+    "events": [
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 450,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide400041",
+    "name": "Michael Adams",
+    "country": "GB",
+    "rating": 2594,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24198455",
+    "name": "Arseniy Nesterov",
+    "country": "XX",
+    "rating": 2592,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4168003",
+    "name": "Maxim Matlakov",
+    "country": "RU",
+    "rating": 2592,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2209390",
+    "name": "Alexei Shirov",
+    "country": "ES",
+    "rating": 2591,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide25002767",
+    "name": "Pa Iniyan",
+    "country": "IN",
+    "rating": 2590,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide911925",
+    "name": "Aleksandar Indjic",
+    "country": "RS",
+    "rating": 2588,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13707647",
+    "name": "Denis Makhnev",
+    "country": "KZ",
+    "rating": 2588,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide950122",
+    "name": "Velimir Ivic",
+    "country": "RS",
+    "rating": 2588,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1007998",
+    "name": "Erwin L'Ami",
+    "country": "NL",
+    "rating": 2586,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8602280",
+    "name": "Bai Jinshi",
+    "country": "CN",
+    "rating": 2585,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "supi",
+    "name": "Luis Paulo Supi",
+    "country": "BR",
+    "rating": 2583,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 823,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10601619",
+    "name": "Ahmed Adly",
+    "country": "EG",
+    "rating": 2582,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13402960",
+    "name": "Nijat Abasov",
+    "country": "AZ",
+    "rating": 2582,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13601520",
+    "name": "Baadur Jobava",
+    "country": "GE",
+    "rating": 2580,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2806851",
+    "name": "Maxim Rodshtein",
+    "country": "IL",
+    "rating": 2580,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24604747",
+    "name": "Niclas Huschenbeth",
+    "country": "DE",
+    "rating": 2580,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4118987",
+    "name": "Evgeniy Najer",
+    "country": "XX",
+    "rating": 2579,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24131423",
+    "name": "Daniil Yuffa",
+    "country": "ES",
+    "rating": 2577,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3802272",
+    "name": "Jorge Cori",
+    "country": "PE",
+    "rating": 2577,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24249971",
+    "name": "Ivan Zemlyanskii",
+    "country": "RU",
+    "rating": 2575,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 16,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5058422",
+    "name": "Narayanan S L",
+    "country": "IN",
+    "rating": 2575,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4300033",
+    "name": "Bobby Cheng",
+    "country": "AU",
+    "rating": 2574,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1207822",
+    "name": "Constantin Lupulescu",
+    "country": "RO",
+    "rating": 2574,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4101286",
+    "name": "Nikita Petrov",
+    "country": "ME",
+    "rating": 2574,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3409350",
+    "name": "Cristobal Henriquez Villagra",
+    "country": "CL",
+    "rating": 2573,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4160258",
+    "name": "Anton Demchenko",
+    "country": "SI",
+    "rating": 2571,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide108049",
+    "name": "Diego Flores",
+    "country": "AR",
+    "rating": 2568,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24650684",
+    "name": "Dennis Wagner",
+    "country": "DE",
+    "rating": 2567,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1503707",
+    "name": "Jon Ludvig Hammer",
+    "country": "NO",
+    "rating": 2567,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14112906",
+    "name": "Yuriy Kuzubov",
+    "country": "UA",
+    "rating": 2567,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13504398",
+    "name": "Vladislav Kovalev",
+    "country": "XX",
+    "rating": 2565,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide11601388",
+    "name": "Arturs Neiksans",
+    "country": "LV",
+    "rating": 2564,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12576468",
+    "name": "Bardiya Daneshvar",
+    "country": "IR",
+    "rating": 2563,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5002150",
+    "name": "Surya Shekhar Ganguly",
+    "country": "IN",
+    "rating": 2561,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1632051",
+    "name": "Felix Blohberger",
+    "country": "AT",
+    "rating": 2560,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8608059",
+    "name": "Zhu Jiner",
+    "country": "CN",
+    "rating": 2559,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Norway Chess Feminino 2026",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 30,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12804444",
+    "name": "Titas Stremavicius",
+    "country": "LT",
+    "rating": 2558,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1048104",
+    "name": "Max Warmerdam",
+    "country": "NL",
+    "rating": 2557,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide6302718",
+    "name": "Mustafa Yilmaz",
+    "country": "TR",
+    "rating": 2555,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 6,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "oro",
+    "name": "Faustino Oro",
+    "country": "AR",
+    "rating": 2554,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Copa do Mundo 2025"
+    ],
+    "games": 65,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1112635",
+    "name": "Mateusz Bartel",
+    "country": "PL",
+    "rating": 2554,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8603006",
+    "name": "Ju Wenjun",
+    "country": "CN",
+    "rating": 2553,
+    "period": "12/2026",
+    "events": [
+      "Norway Chess Feminino 2026",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13413007",
+    "name": "Ahmad Ahmadzada",
+    "country": "AZ",
+    "rating": 2552,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5045207",
+    "name": "Diptayan Ghosh",
+    "country": "IN",
+    "rating": 2551,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 6,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4121830",
+    "name": "Alexander Motylev",
+    "country": "RO",
+    "rating": 2549,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide884189",
+    "name": "Lorenzo Lodici",
+    "country": "IT",
+    "rating": 2549,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14210495",
+    "name": "Mukhammadzokhid Suyarov",
+    "country": "UZ",
+    "rating": 2549,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4189302",
+    "name": "Sanan Sjugirov",
+    "country": "HU",
+    "rating": 2547,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide25059009",
+    "name": "Harshavardhan G B",
+    "country": "IN",
+    "rating": 2546,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4692055",
+    "name": "Sebastian Bogner",
+    "country": "CH",
+    "rating": 2546,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14206323",
+    "name": "Abdimalik Abdisalimov",
+    "country": "UZ",
+    "rating": 2545,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "krikor",
+    "name": "Krikor Sevag Mekhitarian",
+    "country": "BR",
+    "rating": 2543,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 69,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14618583",
+    "name": "Jan Subelj",
+    "country": "SI",
+    "rating": 2541,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5123119",
+    "name": "Sion Radamantys Galaviz Medina",
+    "country": "MX",
+    "rating": 2541,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4147103",
+    "name": "Aleksandra Goryachkina",
+    "country": "XX",
+    "rating": 2540,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 27,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide25072846",
+    "name": "Aronyak Ghosh",
+    "country": "IN",
+    "rating": 2540,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8605114",
+    "name": "Lei Tingjie",
+    "country": "CN",
+    "rating": 2540,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13708694",
+    "name": "Bibisara Assaubayeva",
+    "country": "KZ",
+    "rating": 2537,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Tata Steel Challengers 2026",
+      "Norway Chess Feminino 2026",
+      "Grand Swiss Feminino 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 48,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14203049",
+    "name": "Temur Kuybokarov",
+    "country": "AU",
+    "rating": 2534,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14201801",
+    "name": "Jakhongir Vakhidov",
+    "country": "UZ",
+    "rating": 2533,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide25006479",
+    "name": "Karthik Venkataraman",
+    "country": "IN",
+    "rating": 2532,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8603642",
+    "name": "Tan Zhongyi",
+    "country": "CN",
+    "rating": 2531,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 37,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4221990",
+    "name": "Stamatis Kourkoulos-Arditis",
+    "country": "GR",
+    "rating": 2530,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 16,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1130420",
+    "name": "Kacper Piorun",
+    "country": "PL",
+    "rating": 2529,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13417444",
+    "name": "Read Samadov",
+    "country": "AZ",
+    "rating": 2529,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide35007394",
+    "name": "Raja Rithvik R",
+    "country": "IN",
+    "rating": 2528,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide6302181",
+    "name": "Emre Can",
+    "country": "TR",
+    "rating": 2527,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide751499",
+    "name": "Gergely Kantor",
+    "country": "HU",
+    "rating": 2527,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24171760",
+    "name": "Polina Shuvalova",
+    "country": "XX",
+    "rating": 2527,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2911086",
+    "name": "Martin Petrov",
+    "country": "BG",
+    "rating": 2526,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14111330",
+    "name": "Anna Muzychuk",
+    "country": "UA",
+    "rating": 2524,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Norway Chess Feminino 2026",
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 39,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14408120",
+    "name": "Bojan Maksimovic",
+    "country": "RS",
+    "rating": 2524,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5008123",
+    "name": "Humpy Koneru",
+    "country": "IN",
+    "rating": 2520,
+    "period": "12/2026",
+    "events": [
+      "Norway Chess Feminino 2026",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 22,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24183750",
+    "name": "Sergei Lobanov",
+    "country": "XX",
+    "rating": 2520,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1204297",
+    "name": "Mircea-Emilian Parligras",
+    "country": "RO",
+    "rating": 2518,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 9,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13707833",
+    "name": "Alisher Suleymenov",
+    "country": "KZ",
+    "rating": 2515,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8610550",
+    "name": "Peng Xiongjian",
+    "country": "CN",
+    "rating": 2514,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2107139",
+    "name": "Alexandr Fier",
+    "country": "BR",
+    "rating": 2512,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14000571",
+    "name": "Saparmyrat Atabayev",
+    "country": "TM",
+    "rating": 2505,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13715658",
+    "name": "Aldiyar Ansat",
+    "country": "KZ",
+    "rating": 2504,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5818320",
+    "name": "Jagadeesh Siddharth",
+    "country": "SG",
+    "rating": 2504,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4430492",
+    "name": "Jose Gabriel Cardoso Cardoso",
+    "country": "CO",
+    "rating": 2504,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5024595",
+    "name": "Lalit Babu M R",
+    "country": "IN",
+    "rating": 2501,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13907808",
+    "name": "Jegor Lashkin",
+    "country": "MD",
+    "rating": 2499,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14109336",
+    "name": "Kateryna Lagno",
+    "country": "RU",
+    "rating": 2499,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 31,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13602071",
+    "name": "Levan Pantsulaia",
+    "country": "GE",
+    "rating": 2498,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 9,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide696358",
+    "name": "Bilel Bellahcene",
+    "country": "DZ",
+    "rating": 2496,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13710427",
+    "name": "Kazybek Nogerbek",
+    "country": "KZ",
+    "rating": 2496,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2620049",
+    "name": "Shawn Rodrigue-Lemieux",
+    "country": "CA",
+    "rating": 2489,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide35006916",
+    "name": "Divya Deshmukh",
+    "country": "IN",
+    "rating": 2488,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Norway Chess Feminino 2026",
+      "Grand Swiss 2025",
+      "Copa do Mundo 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 49,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4437128",
+    "name": "Santiago Avila Pavas",
+    "country": "CO",
+    "rating": 2488,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14202131",
+    "name": "Ortik Nigmatov",
+    "country": "UZ",
+    "rating": 2486,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12424714",
+    "name": "Banh Gia Huy",
+    "country": "VN",
+    "rating": 2484,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide681091",
+    "name": "Paul Velten",
+    "country": "FR",
+    "rating": 2482,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide9915834",
+    "name": "Ranindu Dilshan Liyanage",
+    "country": "LK",
+    "rating": 2479,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4128125",
+    "name": "Alexandra Kosteniuk",
+    "country": "CH",
+    "rating": 2478,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10613129",
+    "name": "Adham Fawzy",
+    "country": "EG",
+    "rating": 2474,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4198026",
+    "name": "Alina Kashlinskaya",
+    "country": "PL",
+    "rating": 2474,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8610665",
+    "name": "Wang Shixu B",
+    "country": "CN",
+    "rating": 2474,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide30941822",
+    "name": "Alice Lee",
+    "country": "US",
+    "rating": 2473,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5094160",
+    "name": "Neelash Saha",
+    "country": "IN",
+    "rating": 2472,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8614300",
+    "name": "Song Yuxin",
+    "country": "CN",
+    "rating": 2468,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 21,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13601903",
+    "name": "Nana Dzagnidze",
+    "country": "GE",
+    "rating": 2467,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide169013",
+    "name": "Ilan Schnaider",
+    "country": "AR",
+    "rating": 2465,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13301004",
+    "name": "Karen H. Grigoryan",
+    "country": "AM",
+    "rating": 2464,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14114550",
+    "name": "Mariya Muzychuk",
+    "country": "UA",
+    "rating": 2463,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13602993",
+    "name": "Nino Batsiashvili",
+    "country": "GE",
+    "rating": 2463,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025",
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14198339",
+    "name": "Anastasiia Hnatyshyn",
+    "country": "UA",
+    "rating": 2462,
+    "period": "12/2026",
+    "events": [
+      "Top 20 FIDE Feminino (12/2026)"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3516016",
+    "name": "Dylan Isidro Berdayes Ason",
+    "country": "CU",
+    "rating": 2462,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5091756",
+    "name": "Rameshbabu Vaishali",
+    "country": "IN",
+    "rating": 2456,
+    "period": "12/2026",
+    "events": [
+      "Candidatas 2026",
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 33,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3509265",
+    "name": "Roberto Garcia Pantoja",
+    "country": "CO",
+    "rating": 2456,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3407128",
+    "name": "Pablo Salinas Herrera",
+    "country": "CL",
+    "rating": 2454,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2090732",
+    "name": "Carissa Yip",
+    "country": "US",
+    "rating": 2453,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 30,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4264312",
+    "name": "Stavroula Tsolakidou",
+    "country": "GR",
+    "rating": 2452,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13100050",
+    "name": "Fy Antenaina Rakotomaharo",
+    "country": "MG",
+    "rating": 2450,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14210444",
+    "name": "Afruza Khamdamova",
+    "country": "UZ",
+    "rating": 2445,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5015197",
+    "name": "Harika Dronavalli",
+    "country": "IN",
+    "rating": 2444,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10207791",
+    "name": "Rahman Mohammad Fahad",
+    "country": "BD",
+    "rating": 2440,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13602640",
+    "name": "Bella Khotenashvili",
+    "country": "GE",
+    "rating": 2436,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide7124252",
+    "name": "Satria Duta Cahaya",
+    "country": "ID",
+    "rating": 2436,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4902548",
+    "name": "Ganzorig Amartuvshin",
+    "country": "MN",
+    "rating": 2435,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2915138",
+    "name": "Nurgyul Salimova",
+    "country": "BG",
+    "rating": 2435,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3814017",
+    "name": "Kevin Joel Cori Quispe",
+    "country": "MX",
+    "rating": 2434,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide34127035",
+    "name": "Leya Garifullina",
+    "country": "XX",
+    "rating": 2431,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1058401",
+    "name": "Eline Roebers",
+    "country": "NL",
+    "rating": 2429,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 24,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide54180058",
+    "name": "Anna Shukhman",
+    "country": "XX",
+    "rating": 2423,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14101602",
+    "name": "Yuliia Osmak",
+    "country": "UA",
+    "rating": 2418,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4500512",
+    "name": "Mai Narva",
+    "country": "EE",
+    "rating": 2417,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide35033018",
+    "name": "Panesar Vedant",
+    "country": "IN",
+    "rating": 2416,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4902831",
+    "name": "Bat-Erdene Mungunzul",
+    "country": "MN",
+    "rating": 2414,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8618020",
+    "name": "Lu Miaoyi",
+    "country": "CN",
+    "rating": 2412,
+    "period": "12/2026",
+    "events": [
+      "Tata Steel Challengers 2026",
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 28,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2012782",
+    "name": "Irina Krush",
+    "country": "US",
+    "rating": 2411,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14110911",
+    "name": "Anna Ushenina",
+    "country": "UA",
+    "rating": 2410,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5033861",
+    "name": "Himal Gusain",
+    "country": "IN",
+    "rating": 2410,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13712802",
+    "name": "Meruert Kamalidenova",
+    "country": "KZ",
+    "rating": 2407,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13509926",
+    "name": "Olga Badelka",
+    "country": "AT",
+    "rating": 2402,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13714287",
+    "name": "Satbek Akhmedinov",
+    "country": "KZ",
+    "rating": 2402,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2902257",
+    "name": "Antoaneta Stefanova",
+    "country": "BG",
+    "rating": 2401,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide25050389",
+    "name": "Vantika Agrawal",
+    "country": "IN",
+    "rating": 2401,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3007669",
+    "name": "Facundo Vazquez",
+    "country": "UY",
+    "rating": 2400,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12401404",
+    "name": "Thanh Tu Tran",
+    "country": "JP",
+    "rating": 2400,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13719688",
+    "name": "Xeniya Balabayeva",
+    "country": "KZ",
+    "rating": 2397,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5217911",
+    "name": "Daniel Quizon",
+    "country": "PH",
+    "rating": 2396,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14700948",
+    "name": "Jaloliddin Ilkhomi",
+    "country": "TJ",
+    "rating": 2394,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide932400",
+    "name": "Teodora Injac",
+    "country": "RS",
+    "rating": 2394,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1131044",
+    "name": "Klaudia Kulon",
+    "country": "PL",
+    "rating": 2392,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 16,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10224009",
+    "name": "Reja Neer Manon",
+    "country": "BD",
+    "rating": 2392,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2605058",
+    "name": "Shiyam Thavandiran",
+    "country": "CA",
+    "rating": 2392,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13300210",
+    "name": "Elina Danielian",
+    "country": "AM",
+    "rating": 2391,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13601458",
+    "name": "Lela Javakhishvili",
+    "country": "GE",
+    "rating": 2391,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1154613",
+    "name": "Oliwia Kiolbasa",
+    "country": "PL",
+    "rating": 2389,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13403052",
+    "name": "Ulviyya Fataliyeva",
+    "country": "AZ",
+    "rating": 2389,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13413015",
+    "name": "Govhar Beydullayeva",
+    "country": "AZ",
+    "rating": 2388,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide6205003",
+    "name": "Prin Laohawirapap",
+    "country": "TH",
+    "rating": 2388,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4901606",
+    "name": "Uurtsaikh Agibileg",
+    "country": "MN",
+    "rating": 2388,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12802859",
+    "name": "Deimante Daulyte-Cornette",
+    "country": "FR",
+    "rating": 2386,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24157570",
+    "name": "Dinara Wagner",
+    "country": "DE",
+    "rating": 2382,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3819434",
+    "name": "Steven Rojas Salas",
+    "country": "PE",
+    "rating": 2382,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide24174041",
+    "name": "Aleksandra Maltsevskaya",
+    "country": "PL",
+    "rating": 2379,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2924056",
+    "name": "Nadya Toncheva",
+    "country": "BG",
+    "rating": 2374,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5739047",
+    "name": "Kavin Mohan",
+    "country": "MY",
+    "rating": 2372,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8604002",
+    "name": "Guo Qi",
+    "country": "CN",
+    "rating": 2371,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13300601",
+    "name": "Lilit Mkrtchian",
+    "country": "AM",
+    "rating": 2368,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13903063",
+    "name": "Irina Bulmaga",
+    "country": "RO",
+    "rating": 2365,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4195752",
+    "name": "Olga Girya",
+    "country": "RU",
+    "rating": 2365,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12528897",
+    "name": "Mobina Alinasab",
+    "country": "IR",
+    "rating": 2364,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13406396",
+    "name": "Khanim Balajayeva",
+    "country": "AZ",
+    "rating": 2363,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13604040",
+    "name": "Meri Arabidze",
+    "country": "GE",
+    "rating": 2363,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3801934",
+    "name": "Deysi Cori T.",
+    "country": "PE",
+    "rating": 2359,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13730169",
+    "name": "Elnaz Kaliakhmet",
+    "country": "KZ",
+    "rating": 2349,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 17,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide777765",
+    "name": "Zsoka Gaal",
+    "country": "HU",
+    "rating": 2349,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13712799",
+    "name": "Amina Kairbekova",
+    "country": "KZ",
+    "rating": 2346,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14203626",
+    "name": "Gulrukhbegim Tokhirjonova",
+    "country": "UZ",
+    "rating": 2346,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2810964",
+    "name": "Marsel Efroimski",
+    "country": "IL",
+    "rating": 2345,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide639370",
+    "name": "Pauline Guichard",
+    "country": "FR",
+    "rating": 2345,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12401226",
+    "name": "Pham Le Thao Nguyen",
+    "country": "VN",
+    "rating": 2342,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide9000127",
+    "name": "Jacques Elbilia",
+    "country": "MA",
+    "rating": 2341,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3957624",
+    "name": "Angel Gabriel Cordoba Roa",
+    "country": "CO",
+    "rating": 2340,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13802240",
+    "name": "Eldiyar Orozbaev",
+    "country": "KG",
+    "rating": 2340,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5029295",
+    "name": "Rout Padmini",
+    "country": "IN",
+    "rating": 2337,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide623725",
+    "name": "Sophie Milliet",
+    "country": "FR",
+    "rating": 2335,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8600201",
+    "name": "Zhai Mo",
+    "country": "CN",
+    "rating": 2334,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 15,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4239873",
+    "name": "Anastasia Avramidou",
+    "country": "GR",
+    "rating": 2320,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14199220",
+    "name": "Mariia Manko",
+    "country": "CH",
+    "rating": 2320,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13209590",
+    "name": "Isaak Huh",
+    "country": "KR",
+    "rating": 2318,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13403508",
+    "name": "Gulnar Mammadova",
+    "country": "AZ",
+    "rating": 2315,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8700265",
+    "name": "Chitumbo Mwali",
+    "country": "ZM",
+    "rating": 2310,
+    "period": "12/2026",
+    "events": [
+      "Olimpíada de Xadrez 2026"
+    ],
+    "games": 9,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4167570",
+    "name": "Valentina Gunina",
+    "country": "XX",
+    "rating": 2310,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14210363",
+    "name": "Umida Omonova",
+    "country": "UZ",
+    "rating": 2309,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 19,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide1150677",
+    "name": "Alicja Sliwicka",
+    "country": "PL",
+    "rating": 2307,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14101181",
+    "name": "Inna Gaponenko",
+    "country": "UA",
+    "rating": 2304,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide7117493",
+    "name": "Shafira Devi Herfesa",
+    "country": "ID",
+    "rating": 2297,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8635889",
+    "name": "Gao Muziyan",
+    "country": "CN",
+    "rating": 2296,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4180917",
+    "name": "Daria Charochkina",
+    "country": "RU",
+    "rating": 2295,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13601377",
+    "name": "Ann Matnadze Bujiashvili",
+    "country": "ES",
+    "rating": 2292,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3520498",
+    "name": "Thalia Cervantes Landeiro",
+    "country": "US",
+    "rating": 2291,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide29941482",
+    "name": "Devindya Oshini Gunawardhana",
+    "country": "LK",
+    "rating": 2290,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide146803",
+    "name": "Maria Jose Campos",
+    "country": "AR",
+    "rating": 2284,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10101314",
+    "name": "David Silva",
+    "country": "AO",
+    "rating": 2282,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 6,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide2620472",
+    "name": "Maili-Jade Ouellet",
+    "country": "CA",
+    "rating": 2261,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13621130",
+    "name": "Kesaria Mgeladze",
+    "country": "GE",
+    "rating": 2260,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide160911",
+    "name": "Candela Be Francisco Guecamburu",
+    "country": "AR",
+    "rating": 2257,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 14,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide13622714",
+    "name": "Anastasia Kirtadze",
+    "country": "GE",
+    "rating": 2253,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8500037",
+    "name": "Bomo Lovet Kigigha",
+    "country": "NG",
+    "rating": 2253,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide806404",
+    "name": "Igor Efimov",
+    "country": "MC",
+    "rating": 2252,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide7907559",
+    "name": "Ala Eddine Boulrens",
+    "country": "DZ",
+    "rating": 2251,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14210410",
+    "name": "Guldona Karimova",
+    "country": "UZ",
+    "rating": 2251,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8608032",
+    "name": "Zhang Lanlin",
+    "country": "CN",
+    "rating": 2246,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14304600",
+    "name": "Daniel Barrish",
+    "country": "ZA",
+    "rating": 2245,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8607664",
+    "name": "Yunshan Li",
+    "country": "CA",
+    "rating": 2245,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4910532",
+    "name": "Erdenebayar Khuslen",
+    "country": "MN",
+    "rating": 2235,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14611481",
+    "name": "Zala Urh",
+    "country": "SI",
+    "rating": 2233,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide6006760",
+    "name": "Yiheng Li",
+    "country": "HK",
+    "rating": 2224,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5050847",
+    "name": "P V Nandhidhaa",
+    "country": "IN",
+    "rating": 2223,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3507700",
+    "name": "Yerisbel Miranda Llanes",
+    "country": "CU",
+    "rating": 2222,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8631638",
+    "name": "Wang Chuqiao",
+    "country": "CN",
+    "rating": 2220,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3614581",
+    "name": "Anahi Ortiz Verdezoto",
+    "country": "EC",
+    "rating": 2218,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide11101644",
+    "name": "Orlando Husbands",
+    "country": "BB",
+    "rating": 2202,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8511390",
+    "name": "Tennyson Ewomazino Olisa",
+    "country": "NG",
+    "rating": 2199,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide152781",
+    "name": "Anapaola S. Borda Rodas",
+    "country": "AR",
+    "rating": 2196,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3824675",
+    "name": "Fiorella Contreras Huaman",
+    "country": "PE",
+    "rating": 2195,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3418723",
+    "name": "Javiera Belen Gomez Barrera",
+    "country": "CL",
+    "rating": 2192,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4127714",
+    "name": "Julia Ryjanova",
+    "country": "AU",
+    "rating": 2181,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10609970",
+    "name": "Shrook Wafa",
+    "country": "EG",
+    "rating": 2181,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4800575",
+    "name": "Akar Ali Salih Salih",
+    "country": "IQ",
+    "rating": 2177,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5500419",
+    "name": "Zoubaier Amdouni",
+    "country": "TN",
+    "rating": 2168,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 8,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide8602867",
+    "name": "Jilin Zhang",
+    "country": "AU",
+    "rating": 2162,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide12560715",
+    "name": "Anahita Zahedifar",
+    "country": "IR",
+    "rating": 2137,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide11501731",
+    "name": "Mohammed Damaj",
+    "country": "PS",
+    "rating": 2133,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide21518840",
+    "name": "Ahmed Abdullah S Alrehaili",
+    "country": "SA",
+    "rating": 2130,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide15202020",
+    "name": "Heskiel Ndahangwapo",
+    "country": "NA",
+    "rating": 2128,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide7908075",
+    "name": "Lina Nassr",
+    "country": "DZ",
+    "rating": 2127,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025",
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14223422",
+    "name": "Madinabonu Khalilova",
+    "country": "UZ",
+    "rating": 2127,
+    "period": "12/2026",
+    "events": [
+      "Grand Swiss Feminino 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5220416",
+    "name": "Ruelle Canino",
+    "country": "PH",
+    "rating": 2117,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5082986",
+    "name": "K Priyanka",
+    "country": "IN",
+    "rating": 2115,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 4,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide9314318",
+    "name": "Alserkal Rouda Essa",
+    "country": "AE",
+    "rating": 2105,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10609962",
+    "name": "Shahenda Wafa",
+    "country": "EG",
+    "rating": 2103,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14004089",
+    "name": "Lala Shohradova",
+    "country": "TM",
+    "rating": 2100,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10226869",
+    "name": "Ahmed Wadifa",
+    "country": "BD",
+    "rating": 2069,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4307763",
+    "name": "Isabelle Yixuan Ning",
+    "country": "NZ",
+    "rating": 2065,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5019575",
+    "name": "Manisha Mohanty Kiran",
+    "country": "IN",
+    "rating": 2042,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide3510417",
+    "name": "Tania Miranda Rodriguez",
+    "country": "MX",
+    "rating": 2015,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 11,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14312336",
+    "name": "Jesse Nikki February",
+    "country": "ZA",
+    "rating": 2010,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10683089",
+    "name": "Jana Mohamed Zaki",
+    "country": "EG",
+    "rating": 2006,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide9202544",
+    "name": "Nagi Abugenda",
+    "country": "LY",
+    "rating": 1997,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide10100903",
+    "name": "Esperanca Caxita",
+    "country": "AO",
+    "rating": 1995,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 10,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide5709040",
+    "name": "Puteri Munajjah Az-Zahraa Azhar",
+    "country": "MY",
+    "rating": 1993,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide4304314",
+    "name": "Oscar Shu Xuan Qin",
+    "country": "NZ",
+    "rating": 1966,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide11104600",
+    "name": "Hannah Wilson",
+    "country": "BB",
+    "rating": 1962,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 12,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide7110294",
+    "name": "Evi Yuliana",
+    "country": "ID",
+    "rating": 1947,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 2,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  },
+  {
+    "id": "fide14700182",
+    "name": "Nadezhda Antonova",
+    "country": "TJ",
+    "rating": 1941,
+    "period": "12/2026",
+    "events": [
+      "Copa do Mundo Feminina 2025"
+    ],
+    "games": 13,
+    "source": "https://ratings.fide.com/download_lists.phtml"
+  }
+]

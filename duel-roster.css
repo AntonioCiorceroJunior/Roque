@@ -1,0 +1,838 @@
+/* Roque — Seletor avançado de elenco para Duelo de Mestres
+ * Escopo estrito a #duelDialog .dr-* e #duelRosterDialog (sem afetar galeria normal).
+ * Compatível com o tema claro Névoa e o tema escuro (html[data-ui-theme="dark"]),
+ * otimizado para janela mínima 940x720 e telas maiores.
+ */
+
+/* ==========================================================================
+   Tokens isolados (.dr-*) — Névoa claro / Escuro
+   ========================================================================== */
+
+html:not([data-ui-theme="dark"]) #duelDialog,
+html:not([data-ui-theme="dark"]) #duelRosterDialog {
+  --dr-bg: #eef1f4;
+  --dr-surface: #ffffff;
+  --dr-surface-2: #f4f6f8;
+  --dr-surface-3: #e6ebf0;
+  --dr-border: rgba(25, 38, 46, 0.13);
+  --dr-border-strong: rgba(25, 38, 46, 0.24);
+  --dr-ink: #1b242b;
+  --dr-ink-2: #3b4852;
+  --dr-muted: #5d6c77;
+  --dr-accent: #1a5f6d;
+  --dr-accent-hi: #227687;
+  --dr-accent-shadow: #103e48;
+  --dr-on-accent: #f6fbfc;
+  --dr-accent-soft: rgba(26, 95, 109, 0.11);
+  --dr-accent-border: rgba(26, 95, 109, 0.36);
+  --dr-warm: #7a522f;
+  --dr-warm-soft: rgba(153, 107, 67, 0.12);
+  --dr-warm-border: rgba(153, 107, 67, 0.32);
+  --dr-shadow: 0 24px 64px rgba(18, 28, 36, 0.34);
+}
+
+html[data-ui-theme="dark"] #duelDialog,
+html[data-ui-theme="dark"] #duelRosterDialog {
+  --dr-bg: #15191d;
+  --dr-surface: #1e242a;
+  --dr-surface-2: #252c33;
+  --dr-surface-3: #2f3840;
+  --dr-border: rgba(232, 241, 246, 0.11);
+  --dr-border-strong: rgba(232, 241, 246, 0.22);
+  --dr-ink: #eef3f5;
+  --dr-ink-2: #c5d1d8;
+  --dr-muted: #93a2ac;
+  --dr-accent: #4bb3bc;
+  --dr-accent-hi: #60c6cf;
+  --dr-accent-shadow: #1e6268;
+  --dr-on-accent: #09181a;
+  --dr-accent-soft: rgba(75, 179, 188, 0.16);
+  --dr-accent-border: rgba(75, 179, 188, 0.42);
+  --dr-warm: #e9c983;
+  --dr-warm-soft: rgba(233, 201, 131, 0.14);
+  --dr-warm-border: rgba(233, 201, 131, 0.34);
+  --dr-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+}
+
+/* ==========================================================================
+   Botão compacto destacado no setup do duelo (oculto durante a partida)
+   ========================================================================== */
+
+#duelDialog .dr-trigger-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+}
+
+#duelDialog .dr-trigger-row[hidden],
+#duelDialog .duel-panel:has(#duelWhite:disabled) .dr-trigger-row {
+  display: none;
+}
+
+html #duelDialog #duelRosterOpen.dr-trigger-btn {
+  width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--dr-accent-border);
+  background: var(--dr-accent-soft);
+  color: var(--dr-accent);
+  font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+html #duelDialog #duelRosterOpen.dr-trigger-btn:hover:not(:disabled) {
+  background: var(--dr-accent);
+  border-color: var(--dr-accent);
+  color: var(--dr-on-accent);
+}
+
+html #duelDialog #duelRosterOpen.dr-trigger-btn:focus-visible {
+  outline: 2px solid var(--dr-accent);
+  outline-offset: 2px;
+}
+
+#duelDialog .dr-trigger-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#duelDialog .dr-trigger-ico {
+  flex: none;
+}
+
+#duelDialog .dr-trigger-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#duelDialog .dr-trigger-badge {
+  flex: none;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: var(--dr-surface);
+  color: var(--dr-ink-2);
+  border: 1px solid var(--dr-border);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+html #duelDialog #duelRosterOpen.dr-trigger-btn:hover:not(:disabled) .dr-trigger-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--dr-on-accent);
+  border-color: transparent;
+}
+
+/* ==========================================================================
+   Dialog filho (#duelRosterDialog)
+   ========================================================================== */
+
+html #duelRosterDialog {
+  padding: 0;
+  margin: auto;
+  width: min(840px, 92vw);
+  max-width: 92vw;
+  height: min(620px, 86vh);
+  max-height: 86vh;
+  background: var(--dr-bg);
+  color: var(--dr-ink);
+  border: 1px solid var(--dr-border-strong);
+  border-radius: 16px;
+  box-shadow: var(--dr-shadow);
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: "Nunito Sans", system-ui, -apple-system, sans-serif;
+  line-height: 1.35;
+}
+
+html #duelRosterDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+html #duelRosterDialog::backdrop {
+  background: rgba(8, 12, 16, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+#duelRosterDialog *,
+#duelRosterDialog *::before,
+#duelRosterDialog *::after {
+  box-sizing: border-box;
+}
+
+#duelRosterDialog .dr-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Cabeçalho */
+#duelRosterDialog .dr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 15px;
+  background: var(--dr-surface);
+  border-bottom: 1px solid var(--dr-border);
+  flex: none;
+}
+
+#duelRosterDialog .dr-head-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+#duelRosterDialog .dr-eyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--dr-accent);
+  line-height: 1.2;
+}
+
+#duelRosterDialog .dr-title-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+#duelRosterDialog #duelRosterTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.25px;
+  color: var(--dr-ink);
+  line-height: 1.2;
+}
+
+#duelRosterDialog .dr-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: var(--dr-accent-soft);
+  border: 1px solid var(--dr-accent-border);
+  color: var(--dr-accent);
+  white-space: nowrap;
+}
+
+html #duelRosterDialog #duelRosterClose.dr-close-btn {
+  width: auto;
+  flex: none;
+  margin: 0;
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: var(--dr-surface-2);
+  color: var(--dr-ink);
+  border: 1px solid var(--dr-border-strong);
+  cursor: pointer;
+}
+
+html #duelRosterDialog #duelRosterClose.dr-close-btn:hover {
+  background: var(--dr-surface-3);
+  border-color: var(--dr-accent);
+}
+
+/* Barra de seleção atual (Brancas x Pretas) */
+#duelRosterDialog .dr-matchup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  background: var(--dr-bg);
+  border-bottom: 1px solid var(--dr-border);
+  flex: none;
+}
+
+#duelRosterDialog .dr-slot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--dr-surface);
+  border: 1px solid var(--dr-border);
+}
+
+#duelRosterDialog .dr-slot-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+
+#duelRosterDialog .dr-slot-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--dr-muted);
+  line-height: 1.1;
+}
+
+#duelRosterDialog .dr-slot-name {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--dr-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+#duelRosterDialog .dr-slot-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dr-warm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+html #duelRosterDialog #duelRosterSwap.dr-swap-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border-radius: 8px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+  border: 1px solid var(--dr-border-strong);
+  cursor: pointer;
+}
+
+html #duelRosterDialog #duelRosterSwap.dr-swap-btn:hover {
+  background: var(--dr-accent-soft);
+  border-color: var(--dr-accent);
+  color: var(--dr-accent);
+}
+
+#duelRosterDialog .dr-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid var(--dr-border-strong);
+}
+
+#duelRosterDialog .dr-dot-w {
+  background: #f5ebd6;
+}
+
+#duelRosterDialog .dr-dot-b {
+  background: #1a2127;
+}
+
+/* Barra de busca e filtro por torneio */
+#duelRosterDialog .dr-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 15px;
+  background: var(--dr-surface);
+  border-bottom: 1px solid var(--dr-border);
+  flex: none;
+}
+
+#duelRosterDialog .dr-search-wrap {
+  min-width: 0;
+}
+
+html #duelRosterDialog #duelRosterSearch.dr-search,
+html #duelRosterDialog #duelRosterEvent.dr-event-select {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--dr-surface-2);
+  color: var(--dr-ink);
+  border: 1px solid var(--dr-border-strong);
+}
+
+html #duelRosterDialog #duelRosterSearch.dr-search::placeholder {
+  color: var(--dr-muted);
+  font-weight: 600;
+}
+
+html #duelRosterDialog #duelRosterSearch.dr-search:focus,
+html #duelRosterDialog #duelRosterEvent.dr-event-select:focus {
+  outline: 2px solid var(--dr-accent);
+  outline-offset: 1px;
+  border-color: var(--dr-accent);
+}
+
+html #duelRosterDialog #duelRosterClear.dr-clear-btn {
+  width: auto;
+  height: 34px;
+  margin: 0;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--dr-surface-2);
+  color: var(--dr-ink-2);
+  border: 1px solid var(--dr-border-strong);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html #duelRosterDialog #duelRosterClear.dr-clear-btn:hover:not(:disabled) {
+  background: var(--dr-surface-3);
+  border-color: var(--dr-accent);
+  color: var(--dr-ink);
+}
+
+html #duelRosterDialog #duelRosterClear.dr-clear-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Lista rolável */
+#duelRosterDialog .dr-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+}
+
+#duelRosterDialog .dr-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: var(--dr-surface);
+  border: 1px solid var(--dr-border);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+#duelRosterDialog .dr-row:hover {
+  border-color: var(--dr-border-strong);
+  background: var(--dr-surface-2);
+}
+
+#duelRosterDialog .dr-row[data-white="true"],
+#duelRosterDialog .dr-row[data-black="true"] {
+  border-color: var(--dr-accent-border);
+  background: var(--dr-accent-soft);
+}
+
+/* Avatares (retrato apenas dos 26 existentes; demais apenas monograma) */
+#duelRosterDialog .dr-avatar {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--dr-border-strong);
+}
+
+#duelRosterDialog .dr-avatar-sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+#duelRosterDialog .dr-avatar-mono {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #f8fafc;
+}
+
+#duelRosterDialog .dr-avatar-sm .dr-avatar-mono {
+  font-size: 11.5px;
+}
+
+#duelRosterDialog .dr-avatar img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+#duelRosterDialog .dr-avatar.is-fallback img {
+  display: none;
+}
+
+/* Dados do jogador */
+#duelRosterDialog .dr-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#duelRosterDialog .dr-top-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+#duelRosterDialog .dr-name {
+  font-size: 13.5px;
+  font-weight: 850;
+  color: var(--dr-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+#duelRosterDialog .dr-country {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  background: var(--dr-surface-2);
+  border: 1px solid var(--dr-border);
+  color: var(--dr-ink-2);
+  white-space: nowrap;
+}
+
+#duelRosterDialog .dr-flag {
+  font-size: 12px;
+  line-height: 1;
+}
+
+#duelRosterDialog .dr-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+#duelRosterDialog .dr-rating {
+  font-weight: 800;
+  color: var(--dr-warm);
+  font-variant-numeric: tabular-nums;
+}
+
+#duelRosterDialog .dr-games {
+  font-weight: 700;
+  color: var(--dr-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#duelRosterDialog .dr-games::before {
+  content: "·";
+  margin-right: 8px;
+  opacity: 0.65;
+}
+
+#duelRosterDialog .dr-events {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 1px;
+}
+
+#duelRosterDialog .dr-event-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--dr-surface-3);
+  color: var(--dr-ink-2);
+  max-width: 185px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#duelRosterDialog .dr-event-more {
+  background: var(--dr-warm-soft);
+  color: var(--dr-warm);
+}
+
+/* Botões de escolha Brancas / Pretas por linha */
+#duelRosterDialog .dr-pick-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+html #duelRosterDialog .dr-side-btn {
+  width: auto;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--dr-surface-2);
+  color: var(--dr-ink);
+  border: 1px solid var(--dr-border-strong);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+html #duelRosterDialog .dr-side-btn:hover {
+  border-color: var(--dr-accent);
+  background: var(--dr-accent-soft);
+  color: var(--dr-accent);
+}
+
+html #duelRosterDialog .dr-side-btn[aria-pressed="true"] {
+  background: var(--dr-accent);
+  border-color: var(--dr-accent);
+  color: var(--dr-on-accent);
+  box-shadow: 0 1px 0 var(--dr-accent-shadow);
+}
+
+html #duelRosterDialog .dr-side-btn:focus-visible,
+html #duelRosterDialog .dr-close-btn:focus-visible,
+html #duelRosterDialog .dr-done-btn:focus-visible,
+html #duelRosterDialog .dr-swap-btn:focus-visible,
+html #duelRosterDialog .dr-clear-btn:focus-visible {
+  outline: 2px solid var(--dr-accent);
+  outline-offset: 1px;
+}
+
+/* Estado vazio e paginação progressiva */
+#duelRosterDialog .dr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--dr-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#duelRosterDialog .dr-empty p {
+  margin: 0;
+}
+
+html #duelRosterDialog .dr-empty-reset,
+html #duelRosterDialog .dr-more-btn {
+  width: auto;
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: var(--dr-surface);
+  color: var(--dr-accent);
+  border: 1px solid var(--dr-accent-border);
+  cursor: pointer;
+}
+
+html #duelRosterDialog .dr-empty-reset:hover,
+html #duelRosterDialog .dr-more-btn:hover {
+  background: var(--dr-accent);
+  color: var(--dr-on-accent);
+}
+
+#duelRosterDialog .dr-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 2px;
+}
+
+/* Rodapé */
+#duelRosterDialog .dr-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 15px;
+  background: var(--dr-surface);
+  border-top: 1px solid var(--dr-border);
+  flex: none;
+}
+
+#duelRosterDialog .dr-foot-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dr-muted);
+  min-width: 0;
+}
+
+html #duelRosterDialog #duelRosterDone.dr-done-btn {
+  width: auto;
+  flex: none;
+  margin: 0;
+  padding: 7px 16px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 850;
+  background: var(--dr-accent);
+  color: var(--dr-on-accent);
+  border: 0;
+  box-shadow: 0 2px 0 var(--dr-accent-shadow);
+  cursor: pointer;
+}
+
+html #duelRosterDialog #duelRosterDone.dr-done-btn:hover {
+  background: var(--dr-accent-hi);
+}
+
+/* ==========================================================================
+   Responsividade compacta para janela mínima 940x720
+   ========================================================================== */
+
+@media (max-width: 1020px), (max-height: 750px) {
+  html #duelDialog #duelRosterOpen.dr-trigger-btn {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  #duelDialog .dr-trigger-badge {
+    font-size: 10.5px;
+    padding: 1px 6px;
+  }
+
+  html #duelRosterDialog {
+    width: min(820px, 93vw);
+    height: min(600px, 88vh);
+    max-height: 88vh;
+    border-radius: 14px;
+  }
+
+  #duelRosterDialog .dr-head {
+    padding: 8px 12px;
+  }
+
+  #duelRosterDialog .dr-matchup {
+    padding: 7px 12px;
+    gap: 6px;
+  }
+
+  #duelRosterDialog .dr-slot {
+    padding: 5px 8px;
+    gap: 7px;
+  }
+
+  #duelRosterDialog .dr-toolbar {
+    padding: 7px 12px;
+    gap: 6px;
+  }
+
+  #duelRosterDialog .dr-list {
+    padding: 8px 12px;
+    gap: 5px;
+  }
+
+  #duelRosterDialog .dr-row {
+    padding: 6px 8px;
+    gap: 8px;
+  }
+
+  #duelRosterDialog .dr-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  html #duelRosterDialog .dr-side-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  #duelRosterDialog .dr-foot {
+    padding: 7px 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  #duelRosterDialog .dr-matchup {
+    grid-template-columns: 1fr;
+  }
+
+  #duelRosterDialog .dr-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  #duelRosterDialog .dr-row {
+    flex-wrap: wrap;
+  }
+
+  #duelRosterDialog .dr-pick-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

@@ -1,14 +1,14 @@
 {
   "name": "roque",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "description": "Xadrez offline com treino e revisão de partidas",
   "main": "main.cjs",
   "scripts": {
     "test": "node test.cjs",
     "start": "electron .",
     "online": "node online/server.cjs",
-    "mac": "electron-packager . Roque --platform=darwin --arch=arm64 --out=dist/v3.7 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/' --ignore='^/online$' --ignore='^/online/' --ignore='^/[.]env'",
-    "win": "electron-packager . Roque --platform=win32 --arch=x64 --out=dist/v3.7 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/' --ignore='^/online$' --ignore='^/online/' --ignore='^/[.]env'",
+    "mac": "electron-packager . Roque --platform=darwin --arch=arm64 --out=dist/v3.8 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/' --ignore='^/online$' --ignore='^/online/' --ignore='^/[.]env'",
+    "win": "electron-packager . Roque --platform=win32 --arch=x64 --out=dist/v3.8 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/' --ignore='^/online$' --ignore='^/online/' --ignore='^/[.]env'",
     "lib": "node -e \"require('esbuild').buildSync({stdin:{contents:'export {Chess} from \\'chess.js\\'; export {Chessground} from \\'@lichess-org/chessground\\';',resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,outfile:'lib.js'})\"",
     "test:friends": "node multiplayer-test.cjs",
     "test:mentor": "node mentor-test.cjs",
@@ -18,6 +18,7 @@
     "test:strength": "node strength-test.cjs",
     "test:style": "node style-book-test.cjs",
     "test:insights": "node insights-test.cjs",
+    "test:circuit": "node duel-book-test.cjs && node duel-roster-test.cjs && node duel-explore-test.cjs",
     "test:duel": "node duel-engine-test.cjs && node duel-clock-test.cjs && node duel-test.cjs",
     "test:evaluation": "node evaluation-test.cjs",
     "test:grading": "node grading-test.cjs"

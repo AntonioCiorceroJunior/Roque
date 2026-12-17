@@ -21,7 +21,7 @@ async function run() {
     await p.waitForSelector('#duelDialog', { state: 'visible' });
     assert.strictEqual(await p.$eval('#duelWhite', el => el.value), 'carlsen');
     assert.strictEqual(await p.$eval('#duelBlack', el => el.value), 'supi');
-    assert.strictEqual(await p.$$eval('#duelWhite option', els => els.length), 26);
+    assert.ok(await p.locator('#duelWhite option').count() > 26);
     await p.click('#duelSwap');
     await p.click('#duelSwap');
     const boardPieces = await p.$$eval('#duelBoard cg-board piece', els => els.length);

@@ -20,6 +20,13 @@ const BEST_REPERTOIRE_HANG_LOSS_CP = 45;
 const MATE_SCORE = 10000;
 
 let playersBookPromise = null;
+let circuitBookPromise;
+
+async function loadCircuitBook() {
+  circuitBookPromise ??= import('./duel-book.json', { with: { type: 'json' } })
+    .then(mod => mod.default).catch(error => { circuitBookPromise = null; throw error; });
+  return circuitBookPromise;
+}
 
 async function loadDefaultPlayersBook() {
   if (!playersBookPromise) {
@@ -258,7 +265,9 @@ export function createDuelChooser(deps = {}) {
     let book = null;
     if (info.kind === 'legend' && info.id) {
       throwIfAborted(signal);
-      book = playersBook !== undefined ? playersBook : await getPlayersBook();
+      book = playersBook !== undefined ? playersBook
+        : info.meta.rosterOnly && getPlayersBook === loadDefaultPlayersBook
+          ? await loadCircuitBook() : await getPlayersBook();
       throwIfAborted(signal);
     }
 

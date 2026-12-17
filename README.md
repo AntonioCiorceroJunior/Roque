@@ -10,7 +10,8 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
-| `3.7.0` · local | Duelo de mestres offline com repertórios individuais, acompanhamento lance a lance e exportação PGN. |
+| `3.8.0` · local | Circuito de torneios e análise de variantes durante duelos ao vivo. |
+| `3.7.0` | Duelo de mestres offline com repertórios individuais, acompanhamento lance a lance e exportação PGN. |
 | `3.6.1` | Barra do Stockfish ao lado do tabuleiro contra bots e na revisão. Começa no meio, sem número. Desde o primeiro lance, valores positivos favorecem as brancas e negativos favorecem as pretas, em unidades de peão. |
 | `3.6.0` | Revisão com exploração livre de posição e retorno à partida, professores com continuação jogável após a linha, novos perfis de mestres e Napoleão além dos 53 bots originais, opções diretas de Stockfish 17.1 Lite e Maia-3, e aberturas por contagens de partidas em `players-book.json` com fallback curado em `style-book.mjs`. |
 | `3.5.0` · local | Painel offline de **Estatísticas** pessoais (`#insights`, acessível pela barra lateral e pelo cartão de perfil no **Início**), baseado nos dados salvos no perfil local (`localStorage`). |
@@ -70,6 +71,18 @@ Em **Duelo**, escolha quem conduz cada cor. O exemplo inicial é Magnus Carlsen 
 A contagem indica quantas vezes o jogador fez aquele lance entre as respostas registradas na posição. A base do Supi usa 823 partidas do [BrasilBase](https://brasilbase.pro.br/jsupi.php). Com as pretas após `1.e4`, 195 de 205 respostas foram `…c5`. As jogadas dos dois lados vêm de partidas diferentes. Fora da base, o motor calcula a continuação com preferências de estilo.
 
 **Reflexão natural** simula o tempo de decisão conforme a posição. Os tempos são estimativas do Roque. O relógio de cada lado corre durante a reflexão e o cálculo. O incremento é creditado após o lance. Pause para observar sem gastar tempo. Para esperas mais longas em partidas com relógio, selecione **Torneio**. A simulação ajusta o tempo de reflexão ao saldo, ao incremento e à fase da partida. Para ver só o tempo de cálculo, desative a reflexão antes de iniciar.
+
+#### Circuito e repertórios
+
+Em **Escolher mestres**, procure por nome, país ou torneio. O Duelo reúne 377 perfis. São 26 originais e 351 adicionais exclusivos do modo espectador. Os 16 nomes que já estavam na galeria e também constam do circuito conservam o repertório e o pico clássico da galeria. Para os demais, o número é o rating clássico da [lista FIDE de dezembro de 2026](https://ratings.fide.com/download_lists.phtml). Os dois filtros de Top 20 foram calculados com jogadores ativos dessa lista. Os retratos novos usam iniciais.
+
+O recorte inclui Candidatos e Candidatas, Tata Steel Masters e Challengers, Norway Chess aberto e feminino e a etapa clássica do Grand Chess Tour na Romênia em 2026. Inclui também Grand Swiss e Copas do Mundo de 2025, abertos e femininos. Na Copa aberta, 203 de 206 inscritos tiveram lances próprios registrados. A Olimpíada de 2026 complementa as amostras e tem cobertura parcial. Dados de abertura compilados a partir dos PGNs do [TWIC](https://theweekinchess.com/chessnews/events), da [Olimpíada](https://theweekinchess.com/chessnews/events/46th-world-chess-olympiad-2026) e do [PGN Mentor](https://www.pgnmentor.com/files.html).
+
+Clique no nome do jogador junto ao tabuleiro para consultar o **repertório**. O painel mostra até três primeiras escolhas com as brancas e as respostas de pretas a quatro aberturas. São frequências da amostra disponível. Em 40 dos novos perfis há somente duas partidas. Quando a posição sai da base, o motor continua o jogo. Os dados ficam locais em `duel-roster.json` e `duel-book.json`. Use `FULL_BOOK_TEST=1 node duel-book-test.cjs` para validar cada posição e lance.
+
+#### Testar uma ideia durante o duelo
+
+Clique em **Explorar** para jogar pelos dois lados ou clique num lance da notação para começar de uma posição anterior. **Reiniciar linha** restaura a posição escolhida. **Voltar ao vivo** ou **Esc** descarta a simulação e mostra o duelo atualizado. Os relógios continuam correndo em segundo plano. Para voltar ao mesmo instante, pause antes de explorar. As variantes de estudo ficam fora do PGN da partida.
 
 ### Galeria
 
@@ -284,12 +297,13 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm run test:strength` | Exercita os perfis de força e motores (`strength-test.cjs`). |
 | `npm run test:style` | Exercita o livro de abertura por jogador e o fallback curado de estilos (`style-book-test.cjs`). |
 | `npm run test:insights` | Exercita o painel offline de Estatísticas (`insights-test.cjs`). |
+| `npm run test:circuit` | Verifica os repertórios, o seletor de mestres e a exploração em paralelo ao duelo. |
 | `npm run test:duel` | Exercita a escolha de lances e os controles de espectador no Electron. |
 | `npm run test:evaluation` | Verifica a barra na partida, ao desfazer e na revisão. |
 | `npm run test:grading` | Exercita o modelo heurístico de classificação de lances (`grading-test.cjs`). |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.7/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.7/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.8/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.8/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
