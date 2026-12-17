@@ -15,10 +15,17 @@
   align-items: center;
 }
 
-#position {
-  width: min(100% - 28px, calc(100vh - 308px));
+#reviewGrid .review-board-frame {
+  width: 100%;
+  padding-left: 38px;
+  padding-right: 4px;
+  box-sizing: border-box;
+}
+
+#reviewGrid #position {
+  width: min(100%, calc(100vh - 308px));
   aspect-ratio: 1;
-  margin: auto;
+  margin: 0 auto;
   position: relative;
 }
 
@@ -97,8 +104,70 @@ i.gem svg {
 #position #replay {aspect-ratio:1}
 #reviewGrid .stage {min-width:0}
 #line {text-align:center;margin-bottom:10px}
-#balance {border:1px solid rgba(255,255,255,.15);box-sizing:border-box;transition:opacity .18s ease}
-#balance.pending {opacity:.52}
+#reviewGrid #balance {
+  --eval-white: #f3ede2;
+  --eval-black: #181d22;
+  --eval-white-ink: #161a1e;
+  --eval-black-ink: #f4f6f3;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -36px;
+  width: 30px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: linear-gradient(to top, var(--eval-white) var(--edge, 50%), var(--eval-black) var(--edge, 50%));
+  transform: none;
+  transition: opacity .18s ease;
+  user-select: none;
+}
+#reviewGrid #balance::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-0.5px);
+  background: rgba(128, 138, 145, 0.45);
+  pointer-events: none;
+}
+#reviewGrid #balance[data-orientation="black"],
+#reviewGrid #position:has(.orientation-black) #balance {
+  transform: none;
+  background: linear-gradient(to bottom, var(--eval-white) var(--edge, 50%), var(--eval-black) var(--edge, 50%));
+}
+#reviewGrid #balance.pending {opacity:.52}
+#reviewGrid #reviewEvalValue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 0 2px;
+  text-align: center;
+  font: 800 9.5px/1.1 'Nunito Sans', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.35px;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+#reviewGrid #balance[data-end="top"] #reviewEvalValue {
+  top: 5px;
+  bottom: auto;
+}
+#reviewGrid #balance[data-end="bottom"] #reviewEvalValue {
+  bottom: 5px;
+  top: auto;
+}
+#reviewGrid #balance[data-leader="white"] #reviewEvalValue {
+  color: var(--eval-white-ink);
+}
+#reviewGrid #balance[data-leader="black"] #reviewEvalValue {
+  color: var(--eval-black-ink);
+}
 #advantageBar {
   width:calc(100% - 24px);
   margin:10px auto 0;
@@ -268,12 +337,20 @@ i.gem svg {height:15px;stroke-width:2.6}
 #grade #begin {margin:0}
 @media(max-width:1020px){
  #reviewGrid {grid-template-columns:minmax(0,1.25fr) minmax(332px,1fr);gap:18px}
+ #reviewGrid .review-board-frame {padding-left:34px;padding-right:4px}
+ #reviewGrid #balance {left:-33px;width:28px;border-radius:6px}
+ #reviewGrid #reviewEvalValue {font-size:9px;letter-spacing:-0.4px}
 }
 @media(max-height:760px){
  #modal:has(#reviewGrid){padding:14px}
  #content:has(#reviewGrid)>.review-head {margin:0 90px 8px 0}
  #line {margin-bottom:8px}
- #position {width:min(100% - 28px,calc(100vh - 284px))}
+ #reviewGrid .review-board-frame {padding-left:34px;padding-right:4px}
+ #reviewGrid #position {width:min(100%,calc(100vh - 284px))}
+ #reviewGrid #balance {left:-33px;width:28px;border-radius:6px}
+ #reviewGrid #reviewEvalValue {font-size:9px;letter-spacing:-0.4px}
+ #reviewGrid #balance[data-end="top"] #reviewEvalValue {top:4px}
+ #reviewGrid #balance[data-end="bottom"] #reviewEvalValue {bottom:4px}
  #advantageBar {margin-top:8px;gap:6px}
  .adv-card {padding:5px 8px 5px 10px;gap:2px}
  .adv-kicker {font-size:10px}
@@ -885,6 +962,19 @@ i.gem svg {height:15px;stroke-width:2.6}
 /* ==========================================================================
    Tema claro Névoa (html:not([data-ui-theme="dark"]))
    ========================================================================== */
+
+html:not([data-ui-theme="dark"]) #reviewGrid #balance {
+  --eval-white: #ffffff;
+  --eval-black: #222930;
+  --eval-white-ink: #171d24;
+  --eval-black-ink: #f4f7f9;
+  border: 1px solid rgba(30, 36, 43, 0.3);
+  box-shadow: 0 2px 6px rgba(24, 32, 40, 0.1);
+}
+
+html:not([data-ui-theme="dark"]) #reviewGrid #balance::after {
+  background: rgba(30, 36, 43, 0.34);
+}
 
 html:not([data-ui-theme="dark"]) #content #explorePosition {
   background: var(--cafe-petrol-soft, rgba(26, 95, 109, 0.11));

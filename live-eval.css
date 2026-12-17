@@ -1,0 +1,197 @@
+/* Barra vertical de avaliação ao vivo (tabuleiro principal contra bots offline) */
+
+:root {
+  --live-eval-w: 30px;
+  --live-eval-gap: 8px;
+}
+
+.board-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--live-eval-gap);
+  min-width: 0;
+}
+
+#board {
+  flex: none;
+  width: min(calc(100vh - 146px), calc(100vw - 654px), 780px);
+  height: min(calc(100vh - 146px), calc(100vw - 654px), 780px);
+}
+
+/* Container da barra — tema escuro por padrão */
+#liveEval.live-eval {
+  --eval-white-bg: #f2f0ea;
+  --eval-black-bg: #1f2429;
+  --eval-white-ink: #14181c;
+  --eval-black-ink: #f1f4f0;
+  --eval-border: rgba(255, 255, 255, 0.18);
+  --eval-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+  --eval-mid: rgba(183, 219, 124, 0.55);
+  --eval-focus: #b7db7c;
+
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: var(--live-eval-w);
+  min-height: 0;
+  border-radius: 9px;
+  border: 1px solid var(--eval-border);
+  box-shadow: var(--eval-shadow);
+  background: var(--eval-black-bg);
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+#liveEval.live-eval:focus-visible {
+  outline: 2px solid var(--eval-focus);
+  outline-offset: 2px;
+}
+
+#liveEval.live-eval[data-state="error"] {
+  opacity: 0.72;
+}
+
+/* Tema claro (Névoa) */
+html:not([data-ui-theme="dark"]) #liveEval.live-eval {
+  --eval-white-bg: #fafaf7;
+  --eval-black-bg: #252b32;
+  --eval-white-ink: #182026;
+  --eval-black-ink: #f4f7f9;
+  --eval-border: rgba(30, 36, 43, 0.24);
+  --eval-shadow: 0 8px 20px rgba(24, 32, 40, 0.14);
+  --eval-mid: rgba(26, 95, 109, 0.52);
+  --eval-focus: #1a5f6d;
+}
+
+.live-eval-track {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--eval-black-bg);
+  pointer-events: none;
+}
+
+/* Preenchimento das brancas: altura controlada por --edge */
+.live-eval-white {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  height: var(--edge, 50%);
+  background: var(--eval-white-bg);
+  transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: height;
+}
+
+/* Espelhamento quando o jogador está de pretas embaixo */
+#liveEval.live-eval[data-side="b"] .live-eval-white {
+  top: 0;
+  bottom: auto;
+}
+
+/* Linha sutil de equilíbrio 50/50 */
+.live-eval-mid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-0.5px);
+  background: var(--eval-mid);
+  z-index: 1;
+}
+
+/* Número curto na ponta do lado em vantagem */
+#liveEvalValue.live-eval-value {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  z-index: 2;
+  display: block;
+  text-align: center;
+  font: 800 9.5px/1.1 "Nunito Sans", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.35px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+#liveEvalValue.live-eval-value:empty {
+  display: none;
+}
+
+#liveEvalValue.live-eval-value[data-compact="true"] {
+  font-size: 8.5px;
+  letter-spacing: -0.45px;
+}
+
+/* Brancas embaixo (data-side="w"): brancas no fundo, pretas no topo */
+#liveEval.live-eval[data-side="w"][data-adv="w"] #liveEvalValue {
+  bottom: 6px;
+  top: auto;
+  color: var(--eval-white-ink);
+}
+
+#liveEval.live-eval[data-side="w"][data-adv="b"] #liveEvalValue {
+  top: 6px;
+  bottom: auto;
+  color: var(--eval-black-ink);
+}
+
+/* Pretas embaixo (data-side="b"): espelhado — brancas no topo, pretas no fundo */
+#liveEval.live-eval[data-side="b"][data-adv="w"] #liveEvalValue {
+  top: 6px;
+  bottom: auto;
+  color: var(--eval-white-ink);
+}
+
+#liveEval.live-eval[data-side="b"][data-adv="b"] #liveEvalValue {
+  bottom: 6px;
+  top: auto;
+  color: var(--eval-black-ink);
+}
+
+@media (max-width: 1150px) {
+  :root {
+    --live-eval-w: 26px;
+    --live-eval-gap: 6px;
+  }
+
+  #board {
+    width: min(calc(100vh - 124px), calc(100vw - 550px), 740px);
+    height: min(calc(100vh - 124px), calc(100vw - 550px), 740px);
+  }
+
+  #liveEval.live-eval {
+    border-radius: 8px;
+  }
+
+  #liveEvalValue.live-eval-value {
+    font-size: 9px;
+  }
+
+  #liveEvalValue.live-eval-value[data-compact="true"] {
+    font-size: 7.75px;
+    letter-spacing: -0.5px;
+  }
+}
+
+@media (max-width: 860px) {
+  #board {
+    width: min(calc(100vh - 124px), calc(100vw - 450px), 700px);
+    height: min(calc(100vh - 124px), calc(100vw - 450px), 700px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-eval-white,
+  #liveEval.live-eval,
+  #liveEvalValue.live-eval-value {
+    transition: none;
+  }
+}

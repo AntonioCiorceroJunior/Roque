@@ -155,7 +155,13 @@ async function run(){
     assert.equal(await p.locator('#botGrid .bot-tier-group').count(),7);
     assert.equal(await p.locator('#botGrid .bot-card').count(),81);
     assert.equal(await p.locator('#botGrid .bot-card .roque-portrait').count(),81);
-    assert.equal(await p.locator('#botGrid .bot-card .roque-emblem').count(),28);
+    assert.equal(await p.locator('#botGrid .bot-card.is-legend .roque-legend-portrait img.roque-portrait-img').count(),26);
+    assert.equal(await p.locator('#botGrid .bot-card.is-legend .roque-portrait-flag').count(),26);
+    assert.equal(await p.locator('#botGrid .bot-card .roque-emblem').count(),2);
+    await p.waitForFunction(()=>{
+      const imgs=[...document.querySelectorAll('#botGrid .bot-card.is-legend img.roque-portrait-img')];
+      return imgs.length===26 && imgs.every(img=>img.complete && img.naturalWidth>0 && getComputedStyle(img).objectFit==='cover');
+    });
     assert.equal(await p.locator('#botRecs .rec-card').count(),3);
     assert.equal(await p.locator('#botRecs .roque-portrait').count(),0);
     assert.equal(await p.locator('#botConfirm').count(),0);
@@ -182,8 +188,30 @@ async function run(){
     await p.fill('#botSearch','Bob Fisher');
     assert.equal(await p.locator('#botGrid .bot-card').count(),1);
     await p.click('#botGrid [data-bot-index="53"]');
-    assert.match(await p.textContent('#botSpotlight'),/Bobby Fischer/);
-    assert.match(await p.textContent('#botSpotlight'),/Simulação · nível estimado/);
+    await p.waitForFunction(()=>{
+      const img=document.querySelector('#botSpotlight .roque-legend-portrait img.roque-portrait-img');
+      return Boolean(img && img.complete && img.naturalWidth>0);
+    });
+    const fischerSpot=await p.textContent('#botSpotlight');
+    assert.match(fischerSpot,/Bobby Fischer/);
+    assert.match(fischerSpot,/força simulada aproximada/i);
+    assert.match(fischerSpot,/Para treinar/);
+    await p.fill('#botSearch','Carlsen');
+    assert.equal(await p.locator('#botGrid .bot-card').count(),1);
+    assert.match(await p.textContent('#botGrid [data-bot-index="54"]'),/FIDE 2882/);
+    await p.click('#botGrid [data-bot-index="54"]');
+    await p.waitForFunction(()=>{
+      const img=document.querySelector('#botSpotlight .roque-legend-portrait img.roque-portrait-img');
+      return Boolean(img && /portraits\/carlsen\.jpg$/i.test(img.src) && img.complete && img.naturalWidth>0);
+    });
+    const carlsenSpot=await p.textContent('#botSpotlight');
+    assert.match(carlsenSpot,/Magnus Carlsen/);
+    assert.match(carlsenSpot,/Noruega/);
+    assert.match(carlsenSpot,/Pico FIDE clássico/);
+    assert.match(carlsenSpot,/2882/);
+    assert.match(carlsenSpot,/\b2014\b/);
+    assert.match(carlsenSpot,/força simulada aproximada/i);
+    assert.match(carlsenSpot,/Para treinar/);
     await p.fill('#botSearch','Supi');
     assert.equal(await p.locator('#botGrid .bot-card').count(),1);
     assert.match(await p.textContent('#botGrid'),/Luis Paulo Supi/);
@@ -196,8 +224,18 @@ async function run(){
     await p.fill('#botSearch','Napoleão');
     assert.equal(await p.locator('#botGrid .bot-card').count(),1);
     await p.click('#botGrid [data-bot-index="74"]');
-    assert.match(await p.textContent('#botSpotlight'),/Napoleão Bonaparte/);
-    assert.match(await p.textContent('#botSpotlight'),/interpretação livre/i);
+    await p.waitForFunction(()=>{
+      const img=document.querySelector('#botSpotlight .roque-legend-portrait img.roque-portrait-img');
+      return Boolean(img && /portraits\/napoleon\.jpg$/i.test(img.src) && img.complete && img.naturalWidth>0);
+    });
+    const napoleonSpot=await p.textContent('#botSpotlight');
+    assert.match(napoleonSpot,/Napoleão Bonaparte/);
+    assert.match(napoleonSpot,/França/);
+    assert.match(napoleonSpot,/Nível estimado/);
+    assert.match(napoleonSpot,/Sem rating FIDE/);
+    assert.match(napoleonSpot,/interpretação livre/i);
+    assert.match(napoleonSpot,/Para treinar/);
+    assert(!/Pico FIDE clássico/.test(napoleonSpot));
     await p.fill('#botSearch','motores');
     assert.equal(await p.locator('#botGrid .bot-card').count(),2);
     assert.match(await p.textContent('#botGrid'),/Stockfish 17\.1 Lite/);

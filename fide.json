@@ -1,0 +1,158 @@
+{
+  "fischer": {
+    "rating": 2785,
+    "period": "07/1972",
+    "url": "https://bartelski.pl/olimpbase/Elo/Elo197207e.html",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "carlsen": {
+    "rating": 2882,
+    "period": "05/2014",
+    "url": "https://ratings.fide.com/profile/1503014/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "nakamura": {
+    "rating": 2816,
+    "period": "10/2015",
+    "url": "https://ratings.fide.com/profile/2016192/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "ding": {
+    "rating": 2816,
+    "period": "11/2018",
+    "url": "https://ratings.fide.com/profile/8603677/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "firouzja": {
+    "rating": 2804,
+    "period": "12/2021",
+    "url": "https://ratings.fide.com/profile/12573981/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "mvl": {
+    "rating": 2819,
+    "period": "08/2016",
+    "url": "https://ratings.fide.com/profile/623539/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "kasparov": {
+    "rating": 2851,
+    "period": "07/1999",
+    "url": "https://bartelski.pl/olimpbase/Elo/Elo199907e.html",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "karpov": {
+    "rating": 2780,
+    "period": "07/1994",
+    "url": "https://bartelski.pl/olimpbase/Elo/Elo199407e.html",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "tal": {
+    "rating": 2705,
+    "period": "01/1980",
+    "url": "https://bartelski.pl/olimpbase/Elo/Elo198001e.html",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "kramnik": {
+    "rating": 2817,
+    "period": "10/2016",
+    "url": "https://ratings.fide.com/profile/4101588/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "nepo": {
+    "rating": 2795,
+    "period": "03/2023",
+    "url": "https://ratings.fide.com/profile/4168119/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "anand": {
+    "rating": 2817,
+    "period": "03/2011",
+    "url": "https://ratings.fide.com/profile/5000017/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "gukesh": {
+    "rating": 2794,
+    "period": "10/2024",
+    "url": "https://ratings.fide.com/profile/46616543/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "prag": {
+    "rating": 2785,
+    "period": "09/2025",
+    "url": "https://ratings.fide.com/profile/25059530/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "arjun": {
+    "rating": 2801,
+    "period": "12/2024",
+    "url": "https://ratings.fide.com/profile/35009192/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "oro": {
+    "rating": 2560,
+    "period": "10/2026",
+    "url": "https://ratings.fide.com/profile/20000197/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "supi": {
+    "rating": 2612,
+    "period": "09/2022",
+    "url": "https://ratings.fide.com/profile/2106388/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "krikor": {
+    "rating": 2589,
+    "period": "07/2015",
+    "url": "https://ratings.fide.com/profile/2107660/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "capablanca": {
+    "rating": null,
+    "period": "1942",
+    "url": "https://www.britannica.com/biography/Jose-Raul-Capablanca",
+    "note": "Morreu em 1942, antes das listas de rating FIDE."
+  },
+  "polgar": {
+    "rating": 2735,
+    "period": "07/2005",
+    "url": "https://ratings.fide.com/profile/700070/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "morphy": {
+    "rating": null,
+    "period": "1884",
+    "url": "https://www.britannica.com/biography/Paul-Morphy",
+    "note": "Morreu em 1884, antes das listas de rating FIDE."
+  },
+  "napoleon": {
+    "rating": null,
+    "period": "1821",
+    "url": "https://www.napoleon.org/histoire-des-2-empires/articles/napoleon-joueur-dechecs/",
+    "note": "Viveu antes da FIDE. A autoria das partidas atribuídas a ele é contestada."
+  },
+  "abdusattorov": {
+    "rating": 2783,
+    "period": "10/2024",
+    "url": "https://ratings.fide.com/profile/14204118/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "keymer": {
+    "rating": 2776,
+    "period": "12/2025",
+    "url": "https://ratings.fide.com/profile/12940690/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "caruana": {
+    "rating": 2844,
+    "period": "10/2014",
+    "url": "https://ratings.fide.com/profile/2020009/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  },
+  "bacrot": {
+    "rating": 2749,
+    "period": "11/2013",
+    "url": "https://ratings.fide.com/profile/605506/chart",
+    "note": "Pico clássico na lista oficial da FIDE."
+  }
+}

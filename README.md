@@ -10,7 +10,8 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
-| `3.6.0` · local | Revisão com exploração livre de posição e retorno à partida, professores com continuação jogável após a linha, novos perfis de mestres e Napoleão além dos 53 bots originais, opções diretas de Stockfish 17.1 Lite e Maia-3, e aberturas por contagens de partidas em `players-book.json` com fallback curado em `style-book.mjs`. |
+| `3.6.1` · local | Barra do Stockfish ao lado do tabuleiro contra bots e na revisão. Começa no meio, sem número. Desde o primeiro lance, valores positivos favorecem as brancas e negativos favorecem as pretas, em unidades de peão. |
+| `3.6.0` | Revisão com exploração livre de posição e retorno à partida, professores com continuação jogável após a linha, novos perfis de mestres e Napoleão além dos 53 bots originais, opções diretas de Stockfish 17.1 Lite e Maia-3, e aberturas por contagens de partidas em `players-book.json` com fallback curado em `style-book.mjs`. |
 | `3.5.0` · local | Painel offline de **Estatísticas** pessoais (`#insights`, acessível pela barra lateral e pelo cartão de perfil no **Início**), baseado nos dados salvos no perfil local (`localStorage`). |
 | `3.3.0` · local | Nova galeria com retratos originais para os 53 bots e 4 professores, notação didática em 3 modos e tema claro **Névoa** reequilibrado (cinza claro/pérola neutro, cartões brancos, barra lateral cinza grafite, tipografia antracite, detalhes bronze sutis e botões azul petróleo) no desktop e no portal web, preservando o tema **Escuro** alternativo e as cores do tabuleiro e das peças. |
 | `3.2.0` · local | Navegação 940×720 aprimorada sem rolagem indevida, botão **Internet** (portal web separado no navegador padrão via IPC seguro), botão **Professores** (`mentor.mjs`), avatares variados com falas contextuais dos bots, explicação de iniciante e ponte ao professor na revisão, e Academia com trilhas guiadas. |
@@ -59,7 +60,7 @@ Usar ajuda ou voltar uma jogada transforma a partida em **treino sem pontos**. O
 
 A galeria offline mantém os **53 bots originais** (5 com Stockfish e 48 com Maia-3, com preferências e níveis de variação diferentes; os perfis iniciais também podem escolher lances aleatórios) e acrescenta **perfis de mestres**, **Napoleão** e opções diretas de **Stockfish 17.1 Lite** e **Maia-3**.
 
-Clique em **Galeria** (ou no avatar do adversário) para abrir a galeria interativa com avatares locais originais em SVG, busca por nome/estilo/motor/rating, filtros e recomendações calculadas para o seu rating (**Treino tranquilo**, **Na sua faixa** e **Desafio leve**). A seleção fica sincronizada com o seletor rápido da tela de jogo.
+Clique em **Galeria** (ou no avatar do adversário) para abrir a galeria interativa com avatares locais e 26 retratos ilustrados gerados com IA, busca por nome/estilo/motor/rating, filtros e recomendações calculadas para o seu rating (**Treino tranquilo**, **Na sua faixa** e **Desafio leve**). A seleção fica sincronizada com o seletor rápido da tela de jogo.
 
 | Adversário | Rating interno | Perfil |
 |---|---:|---|
@@ -70,6 +71,10 @@ Clique em **Galeria** (ou no avatar do adversário) para abrir a galeria interat
 | Atlas | 2.100 | Especialista |
 
 O Stockfish 17.1 Lite procura lances fortes. O Maia-3 estima quais lances uma pessoa escolheria a partir da posição, das jogadas recentes e dos níveis dos dois jogadores. Nos perfis originais do Maia-3, o Roque ajusta essas probabilidades de acordo com o estilo do perfil, como buscar xeques, capturar, disputar o centro ou desenvolver as peças.
+
+O [arquivo de ratings](fide.json) registra mês, valor e fonte do pico de rating clássico de 23 jogadores. A simulação usa o pico como referência para definir o tempo de cálculo, a profundidade e a margem de erro. A força efetiva depende da máquina e da posição. Capablanca, Morphy e Napoleão viveram antes da primeira lista oficial da [FIDE](https://museum.fide.com/fide-history) e têm apenas nível interno.
+
+A barra usa avaliação rápida na partida contra bots. A revisão calcula por mais tempo, então os valores podem variar. A posição inicial aparece neutra por convenção visual, sem modificar a avaliação usada para classificar a primeira jogada.
 
 Nos perfis de mestres, a abertura consulta contagens de partidas por jogador em `players-book.json` — compiladas a partir do [PGN Mentor](https://www.pgnmentor.com/files.html) e do [TWIC](https://theweekinchess.com/twic) — quando houver amostra disponível. Sem amostra ou ao sair do livro, o perfil usa o fallback curado em `style-book.mjs` e depois simulação baseada em motores. **Napoleão** é uma interpretação livre, diante das lacunas históricas documentadas sobre suas partidas ([Chess Notes / Edward Winter](https://chesshistory.com/winter/extra/napoleon.html)).
 
@@ -264,10 +269,11 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm run test:strength` | Exercita os perfis de força e motores (`strength-test.cjs`). |
 | `npm run test:style` | Exercita o livro de abertura por jogador e o fallback curado de estilos (`style-book-test.cjs`). |
 | `npm run test:insights` | Exercita o painel offline de Estatísticas (`insights-test.cjs`). |
+| `npm run test:evaluation` | Verifica a barra na partida, ao desfazer e na revisão. |
 | `npm run test:grading` | Exercita o modelo heurístico de classificação de lances (`grading-test.cjs`). |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.6/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.6/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.6.1/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.6.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 

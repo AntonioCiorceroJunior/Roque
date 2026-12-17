@@ -87,7 +87,9 @@ function lerp(a, b, t) {
 }
 
 export function calibrationForProfile(info) {
-  const elo = clamp(info.elo || 800, 300, 2600);
+  const master = info.kind === 'legend' && info.elo >= 2400;
+  const elo = clamp(info.elo || 800, 300, master ? 2900 : 2600);
+  const elite = master ? (elo - 2400) / 500 : 0;
   // Progresso normalizado 0 (300) -> 1 (2200)
   const p = clamp((elo - 300) / 1900, 0, 1);
 
@@ -98,6 +100,7 @@ export function calibrationForProfile(info) {
   else if (elo <= 1250) maxLossCp = Math.round(lerp(130, 82, (elo - 880) / 370));
   else if (elo <= 1650) maxLossCp = Math.round(lerp(82, 48, (elo - 1250) / 400));
   else if (elo <= 2050) maxLossCp = Math.round(lerp(48, 26, (elo - 1650) / 400));
+  else if (master) maxLossCp = Math.round(lerp(17, 5, elite));
   else maxLossCp = Math.round(lerp(26, 18, (elo - 2050) / 350));
 
   const softScaleCp = Math.round(lerp(110, 16, Math.pow(p, 0.85)));
@@ -119,14 +122,14 @@ export function calibrationForProfile(info) {
   ).toFixed(3));
 
   const styleLossCapCp = Math.round(Math.min(maxLossCp * 0.48, lerp(65, 18, p)));
-  const styleBookMaxLoss = Math.round(clamp(maxLossCp * 0.85, 32, 115));
+  const styleBookMaxLoss = master ? maxLossCp : Math.round(clamp(maxLossCp * 0.85, 32, 115));
 
   const searchDepth = info.kind === 'legend'
-    ? Math.round(clamp(info.depth || lerp(8, 12, p), 7, 12))
+    ? Math.round(clamp(info.depth || lerp(8, 12, p), 7, master ? 17 : 12))
     : Math.round(clamp(lerp(7, 12, p), 7, 12));
 
-  const multipv = elo < 1100 ? 10 : elo < 1800 ? 8 : 7;
-  const movetime = Math.round(lerp(340, 680, p));
+  const multipv = master ? 4 : elo < 1100 ? 10 : elo < 1800 ? 8 : 7;
+  const movetime = Math.round(master ? lerp(800, 1900, elite) : lerp(340, 680, p));
 
   return {
     elo,

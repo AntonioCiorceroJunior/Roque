@@ -11,6 +11,39 @@ import { openVariationExplorer } from './variation.mjs';
 
 const cache = new Map();
 const $ = id => document.getElementById(id);
+const STANDARD_START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+const isStandardStartFen = fen => String(fen || '').trim().split(/\s+/).slice(0, 4).join(' ') === STANDARD_START_FEN;
+
+function neutralStartEval() {
+  return {
+    value: '—',
+    shortValue: '',
+    label: 'Posição inicial',
+    compact: 'Neutro',
+    tone: 'even',
+    edge: 50,
+    numeric: false,
+    pending: false,
+    terminal: false,
+    neutralStart: true
+  };
+}
+
+function formatBarEval(score, evalInfo, { checkmate = false, draw = false, turn = 'w' } = {}) {
+  if (evalInfo.neutralStart || evalInfo.pending) return { text: '', side: 'none' };
+  if (checkmate) return { text: 'Mate', side: turn === 'b' ? 'white' : 'black' };
+  if (draw) return { text: '0,0', side: 'white' };
+  const cp = typeof score === 'number' ? score : score?.cp;
+  if (!Number.isFinite(cp)) return { text: '', side: 'none' };
+  if (Math.abs(cp) > 9000) return { text: cp > 0 ? '+M' : '-M', side: cp > 0 ? 'white' : 'black' };
+  const tenths = Math.round(Math.abs(cp) / 10);
+  if (tenths === 0) return { text: '0,0', side: cp < 0 ? 'black' : 'white' };
+  const whiteBetter = cp > 0;
+  return {
+    text: (whiteBetter ? '+' : '-') + (tenths / 10).toFixed(1).replace('.', ','),
+    side: whiteBetter ? 'white' : 'black'
+  };
+}
 
 export async function review(entry) {
   const { pgn, side } = entry;
@@ -21,7 +54,7 @@ export async function review(entry) {
   const ending = game.isDraw() || entry.score === .5 ? 'draw' : game.isCheckmate() ? (game.turn() === 'w' ? 'b' : 'w') : entry.score === 1 ? side : entry.score === 0 ? them : '';
   const modal = $('modal'), panel = $('content');
   panel.innerHTML = `<div class="review-head" id="reviewHead"><h2 id="outcome"></h2><span id="progress"></span><button type="button" id="explorePosition" class="explore-pos-btn" aria-label="Explorar posição atual em tabuleiro jogável"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span>Explorar posição</span></button></div>
-    <div id="reviewGrid"><div class="stage"><div id="line"></div><div id="position"><div class="practice" id="replay"></div><span id="badge"></span><div id="balance" role="img" aria-label="Barra de avaliação"></div></div>
+    <div id="reviewGrid"><div class="stage"><div id="line"></div><div class="review-board-frame"><div id="position"><div class="practice" id="replay"></div><span id="badge"></span><div id="balance" role="img" aria-label="Barra de avaliação" data-orientation="${side === 'w' ? 'white' : 'black'}" data-leader="none" data-end="none"><span id="reviewEvalValue" class="review-eval-value" hidden></span></div></div></div>
     <div id="advantageBar" class="advantage-bar" aria-live="polite">
       <div id="stockfishMetric" class="adv-card adv-eval" data-tone="pending">
         <span class="adv-kicker" id="stockfishKicker">Stockfish · peões</span>
@@ -45,6 +78,14 @@ export async function review(entry) {
   modal.scrollTop = 0;
   const board = Chessground($('replay'), { orientation: side === 'w' ? 'white' : 'black', viewOnly: true });
   const scores = [], results = [], names = [];
+  const hasStandardStart = isStandardStartFen(positions[0]);
+  const isNeutralStartPly = i => i === 0 && hasStandardStart;
+  const graphScores = () => {
+    if (!hasStandardStart || !scores.length) return scores;
+    const plotted = scores.slice();
+    plotted[0] = { cp: 0 };
+    return plotted;
+  };
   let index = moves.length, closed = false, previewIndex = null, previewMode = '', hoverPly = null, hoverX = 0;
   let activeTab = 'grade', exploring = false, variationSession = null;
   positions.forEach((fen, i) => names.push(book[fen.split(' ').slice(0, 4).join(' ')] || names[i - 1] || 'Posição inicial'));
@@ -105,16 +146,22 @@ export async function review(entry) {
     const pos = posObj || new Chess(fen);
     const checkmate = pos.isCheckmate();
     const draw = pos.isDraw() || (safeIdx === moves.length && game.isDraw());
+    const evalInfo = isNeutralStartPly(safeIdx)
+      ? neutralStartEval()
+      : formatEvaluation(scores[safeIdx], { checkmate, turn: pos.turn(), draw });
+    const barEval = formatBarEval(scores[safeIdx], evalInfo, { checkmate, draw, turn: pos.turn() });
     return {
       pos,
-      evalInfo: formatEvaluation(scores[safeIdx], { checkmate, turn: pos.turn(), draw }),
+      evalInfo,
+      barEval,
       material: materialBalance(fen)
     };
   }
   function formatStepEval(i, currInfo, isPreviewBefore) {
+    if (currInfo.neutralStart) return '';
     if (currInfo.pending) return 'Análise pendente';
     if (currInfo.terminal) return currInfo.compact;
-    if (!isPreviewBefore && i > 0 && results[i] && scores[i - 1]) {
+    if (!isPreviewBefore && i > 0 && !isNeutralStartPly(i - 1) && results[i] && scores[i - 1]) {
       const prevPos = new Chess(positions[i - 1]);
       const prevInfo = formatEvaluation(scores[i - 1], {
         checkmate: prevPos.isCheckmate(),
@@ -129,11 +176,25 @@ export async function review(entry) {
   }
   function renderAdvantage(i, { posObj = null, mode = '' } = {}) {
     const safeIdx = Math.max(0, Math.min(i, positions.length - 1));
-    const { evalInfo, material } = positionState(safeIdx, posObj);
+    const { evalInfo, barEval, material } = positionState(safeIdx, posObj);
     const balance = $('balance');
+    const evalValue = $('reviewEvalValue');
+    const isWhiteBottom = side === 'w';
+    const barEnd = barEval.side === 'none'
+      ? 'none'
+      : ((barEval.side === 'white') === isWhiteBottom ? 'bottom' : 'top');
     balance.style.setProperty('--edge', evalInfo.edge + '%');
     balance.classList.toggle('pending', evalInfo.pending);
-    const balanceTitle = `Avaliação Stockfish: ${evalInfo.value} · ${evalInfo.label}`;
+    balance.dataset.orientation = isWhiteBottom ? 'white' : 'black';
+    balance.dataset.leader = barEval.side;
+    balance.dataset.end = barEnd;
+    if (evalValue) {
+      evalValue.textContent = barEval.text;
+      evalValue.hidden = !barEval.text;
+    }
+    const balanceTitle = evalInfo.neutralStart
+      ? 'Posição inicial · avaliação neutra'
+      : `Avaliação Stockfish: ${evalInfo.value} · ${evalInfo.label}`;
     balance.title = balanceTitle;
     balance.setAttribute('aria-label', balanceTitle);
     const bar = $('advantageBar');
@@ -150,7 +211,7 @@ export async function review(entry) {
     $('materialValue').textContent = material.value;
     $('materialLabel').textContent = material.label;
     $('curve').style.setProperty('--cursor', 100 * safeIdx / Math.max(1, moves.length) + '%');
-    return { evalInfo, material };
+    return { evalInfo, barEval, material };
   }
   function updateCurveTip(ply, localX) {
     const curve = $('curve'), tip = $('curveTip');
@@ -182,7 +243,7 @@ export async function review(entry) {
     }
     const m = moves[index - 1], r = results[index], score = scores[index]?.cp;
     $('retry').disabled = !r || m.color !== side || scores[index - 1]?.move === m.lan;
-    $('curve').innerHTML = graph(scores, moves.length);
+    $('curve').innerHTML = graph(graphScores(), moves.length);
     const pos = new Chess(positions[index]);
     board.set({ fen: positions[index], turnColor: pos.turn() === 'w' ? 'white' : 'black', check: pos.inCheck(), lastMove: m ? [m.from, m.to] : undefined });
     markKings($('replay'), positions[index], index === moves.length ? ending : '');
@@ -409,7 +470,7 @@ export async function review(entry) {
       if (!exploring) {
         if (!$('compareMoves').querySelector('[data-preview]')) show(index);
         else if (previewIndex !== null) {
-          $('curve').innerHTML = graph(scores, moves.length);
+          $('curve').innerHTML = graph(graphScores(), moves.length);
           const { evalInfo: prevEval } = renderAdvantage(previewIndex, { mode: previewMode });
           $('eval').textContent = formatStepEval(previewIndex, prevEval, previewMode === 'before');
         }

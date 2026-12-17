@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="gallery.css">
     <link rel="stylesheet" href="home.css">
     <link rel="stylesheet" href="insights.css">
+    <link rel="stylesheet" href="live-eval.css">
 </head>
 <body>
     <header>
@@ -44,7 +45,16 @@
     <main>
         <section class="board-stage">
             <div class="player player-top"><div id="topAvatar" class="player-avatar" aria-hidden="true"></div><span id="top"></span><span id="opponentClock"></span></div>
-            <div id="board"></div>
+            <div class="board-row">
+                <div id="liveEval" class="live-eval" data-side="w" data-adv="w" data-state="idle" data-tone="even" data-busy="false" style="--edge: 50%" role="meter" aria-label="Avaliação da posição" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Posição inicial equilibrada, 50 por cento para cada lado" tabindex="0" title="Avaliação da posição · Início 50/50 · Atualiza após o primeiro lance">
+                    <span class="live-eval-track" aria-hidden="true">
+                        <span class="live-eval-white"></span>
+                        <span class="live-eval-mid"></span>
+                    </span>
+                    <span id="liveEvalValue" class="live-eval-value" aria-hidden="true"></span>
+                </div>
+                <div id="board"></div>
+            </div>
             <div class="player player-bottom"><div id="bottomAvatar" class="player-avatar" aria-hidden="true"></div><span id="bottom"></span><span id="playerClock"></span></div>
         </section>
         <aside>

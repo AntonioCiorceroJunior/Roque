@@ -1,9 +1,10 @@
 // Perfis de Mestres (simulações de estilo) e Motores offline do Roque 3.6
 // Formato compatível com BASE_BOTS/rivals:
 // [nome, eloInterno, skill, depth, randomChance(0), style(0..4), temperature(1), details]
-// Ratings são apenas níveis virtuais internos de dificuldade, sem equivalência oficial.
+// Os valores de base só são usados na ausência de uma referência oficial.
 
-export const LEGENDS = [
+import records from './fide.json' with {type:'json'};
+const profiles = [
   [
     'Bobby Fischer', 2280, 18, 12, 0, 1, 1,
     {
@@ -400,3 +401,12 @@ export const LEGENDS = [
     }
   ]
 ];
+
+export const LEGENDS = profiles.map(profile => {
+  const details = profile[7];
+  if (details.kind !== 'legend') return profile;
+  const fide = records[details.id];
+  const elo = fide.rating ?? profile[1];
+  const depth = fide.rating ? Math.round(12 + (elo - 2450) / 100) : profile[3];
+  return [profile[0], elo, profile[2], depth, ...profile.slice(4, 7), { ...details, fide }];
+});

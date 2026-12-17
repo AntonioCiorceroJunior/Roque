@@ -14,6 +14,7 @@ import { BASE_BOTS, getBotMeta, botAvatarSvg, playerAvatarSvg, openBotGallery, b
 import { buildDailyPlan, openDailyPlan } from './study.mjs';
 import { openAcademy } from './learn.mjs';
 import { initHome } from './home.mjs';
+import { createLiveEval } from './live-eval.mjs';
 
 const $ = id => document.getElementById(id);
 
@@ -29,6 +30,7 @@ const bots = [...BASE_BOTS, ...extra, ...LEGENDS];
 let game = new Chess(), side = 'w', bot = 1, matchTime = 0, finished = false, assisted = false, engineDegraded = false, epoch = 0, rating = Number(localStorage.rating || 800), historyList = JSON.parse(localStorage.games || '[]');
 let announcedOpening = false, lastSpeechPly = -10, speechDismissed = false, lastBotDecision = null, activeBotAbort = null;
 let ground = Chessground($('board'), { movable: { free: false, events: { after: human } }, premovable: { enabled: false } });
+const liveEval = createLiveEval({ root: $('liveEval'), valueEl: $('liveEvalValue') });
 
 function bumpEpoch() {
   epoch++;
@@ -177,6 +179,7 @@ async function advance() {
   const ticket = bumpEpoch();
   $('message').textContent = '';
   render();
+  liveEval.update(game, side);
   updateMatchNotice();
   const moves = game.history({ verbose: true });
   const last = moves.at(-1);
@@ -253,6 +256,7 @@ function finish(score, reviewNow = true, cause = '') {
     try { activeBotAbort.abort(); } catch {}
     activeBotAbort = null;
   }
+  if (!game.isGameOver()) liveEval.cancel();
   const initial = rating;
   const isLegend = currentBotInfo(bot).kind === 'legend';
   const unrated = assisted || engineDegraded || isLegend;
@@ -300,7 +304,7 @@ function syncBotPreview(idx = bot) {
   const isEngine = info.kind === 'engine';
   if (isLegend) {
     const prefix = info.fictional ? 'Interpretação livre' : 'Simulação de estilo';
-    $('bio').textContent = `${prefix} · Sem equivalência oficial de rating`;
+    $('bio').textContent = bots[safeIdx][7].fide?.rating ? 'Pico FIDE clássico · Força simulada' : `${prefix} · Nível estimado`;
   } else if (isEngine) {
     $('bio').textContent = info.meta?.description || (meta.summary + ' · ' + meta.pace);
   } else {
@@ -314,7 +318,7 @@ function syncBotPreview(idx = bot) {
     nameEl.textContent = meta.name;
     const eloEl = document.createElement('span');
     eloEl.className = 'bot-name-elo';
-    eloEl.textContent = isLegend ? 'Simulação' : isEngine ? 'Motor' : String(meta.elo);
+    eloEl.textContent = isLegend ? String(bots[safeIdx][1]) : isEngine ? 'Motor' : String(meta.elo);
     $('botNameBtn').append(nameEl, eloEl);
     $('botNameBtn').title = isLegend
       ? `Trocar adversário (atual: ${meta.name} · Simulação de estilo)`
@@ -350,6 +354,7 @@ function startMatch({ nextBot = Number($('bot').value), nextSide = $('side').val
   syncBotPreview(bot);
 
   game = new Chess();
+  liveEval.reset(side);
   assisted = finished = engineDegraded = false;
   lastBotDecision = null;
   announcedOpening = false;

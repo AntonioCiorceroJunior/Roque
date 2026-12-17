@@ -249,6 +249,43 @@ const COUNTRY_NAMES = {
   DE: 'Alemanha'
 };
 
+const LEGEND_TRAIN_TIPS = {
+  fischer: 'Jogo ativo no centro, precisão tática e punir peças fora de lugar.',
+  carlsen: 'Converter pequenas vantagens, melhorar peças com calma e técnica de finais.',
+  nakamura: 'Recursos táticos em posições agudas e defesa rápida sob pressão.',
+  ding: 'Estrutura sólida, defesa paciente e contra-ataque pelo centro.',
+  firouzja: 'Iniciativa criativa nas alas e ataque direto contra o rei.',
+  mvl: 'Cálculo concreto em linhas abertas e contra-ataque dinâmico.',
+  kasparov: 'Ganhar iniciativa cedo, ativar todas as peças e pressionar o roque.',
+  karpov: 'Profilaxia, impedir os planos do rival e restringir espaço aos poucos.',
+  tal: 'Enxergar sacrifícios táticos e manter o rei seguro sob ataque intenso.',
+  kramnik: 'Estruturas sólidas, trocas favoráveis e transição limpa para o final.',
+  nepo: 'Ritmo ágil, atenção a golpes táticos e pressão em colunas abertas.',
+  anand: 'Desenvolvimento harmonioso, cálculo rápido e versatilidade entre ataque e defesa.',
+  gukesh: 'Cálculo profundo em posições tensas e paciência em lutas estratégicas.',
+  prag: 'Desenvolvimento clássico limpo, segurança do rei e controle posicional.',
+  arjun: 'Posições desequilibradas, trocas afiadas e luta sem medo de complicações.',
+  oro: 'Desenvoltura tática desde a abertura e peças leves muito ativas.',
+  supi: 'Criatividade tática, golpes inesperados e iniciativa no meio-jogo.',
+  krikor: 'Aberturas bem estruturadas, planos claros e tática em posições sólidas.',
+  capablanca: 'Simplicidade nos planos, economia de lances e finais de torres e peões.',
+  polgar: 'Iniciativa destemida, ataque ao rei e manter a dama ativa em combinações.',
+  morphy: 'Desenvolver rápido, rocar cedo e abrir linhas contra um rei atrasado.',
+  napoleon: 'Defender ataques diretos cedo e aproveitar brechas quando o rival avança demais.',
+  abdusattorov: 'Trocas dinâmicas, contra-jogo ativo e precisão em momentos críticos.',
+  keymer: 'Disciplina posicional, controle das casas centrais e progresso metódico.',
+  caruana: 'Preparação sólida no centro, cálculo objetivo e rigor em cada lance.',
+  bacrot: 'Equilíbrio clássico, segurança do rei e decisões firmes sem riscos desnecessários.'
+};
+
+const STYLE_TRAIN_FALLBACKS = [
+  'Equilíbrio entre ataque, defesa e transição segura para o final.',
+  'Proteger o rei cedo e responder a ataques diretos com calma.',
+  'Conferir cada peça desprotegida e calcular trocas táticas.',
+  'Controlar o centro e melhorar a posição das peças passo a passo.',
+  'Desenvolver peças leves com harmonia e completar o roque.'
+];
+
 function esc(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -257,54 +294,63 @@ function esc(value) {
     .replace(/"/g, '&quot;');
 }
 
-function flagSvg(code) {
+function flagInnerSvg(code) {
   const c = String(code || '').toUpperCase();
-  let inner = '';
   switch (c) {
     case 'BR':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#15803d"/><polygon points="9,1.8 16.2,6 9,10.2 1.8,6" fill="#facc15"/><circle cx="9" cy="6" r="2.4" fill="#1d4ed8"/><path d="M7.1 5.7c1.2-.5 2.7-.4 3.8.5" stroke="#f8fafc" stroke-width="0.6" fill="none"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#15803d"/><polygon points="9,1.8 16.2,6 9,10.2 1.8,6" fill="#facc15"/><circle cx="9" cy="6" r="2.4" fill="#1d4ed8"/><path d="M7.1 5.7c1.2-.5 2.7-.4 3.8.5" stroke="#f8fafc" stroke-width="0.6" fill="none"/>';
     case 'FR':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="6" height="12" rx="1.2" fill="#1d4ed8"/><rect x="12" width="6" height="12" rx="1.2" fill="#dc2626"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="6" height="12" rx="1.2" fill="#1d4ed8"/><rect x="12" width="6" height="12" rx="1.2" fill="#dc2626"/>';
     case 'US':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect y="0" width="18" height="2" fill="#dc2626"/><rect y="4" width="18" height="2" fill="#dc2626"/><rect y="8" width="18" height="2" fill="#dc2626"/><rect y="10.5" width="18" height="1.5" fill="#dc2626"/><rect width="8.5" height="6.5" rx="1" fill="#1e3a8a"/><circle cx="2.6" cy="2.3" r="0.65" fill="#f8fafc"/><circle cx="5.7" cy="2.3" r="0.65" fill="#f8fafc"/><circle cx="4.1" cy="4.4" r="0.65" fill="#f8fafc"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect y="0" width="18" height="2" fill="#dc2626"/><rect y="4" width="18" height="2" fill="#dc2626"/><rect y="8" width="18" height="2" fill="#dc2626"/><rect y="10.5" width="18" height="1.5" fill="#dc2626"/><rect width="8.5" height="6.5" rx="1" fill="#1e3a8a"/><circle cx="2.6" cy="2.3" r="0.65" fill="#f8fafc"/><circle cx="5.7" cy="2.3" r="0.65" fill="#f8fafc"/><circle cx="4.1" cy="4.4" r="0.65" fill="#f8fafc"/>';
     case 'NO':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#c8102e"/><rect x="5" width="3.4" height="12" fill="#f8fafc"/><rect y="4.3" width="18" height="3.4" fill="#f8fafc"/><rect x="5.9" width="1.6" height="12" fill="#00205b"/><rect y="5.2" width="18" height="1.6" fill="#00205b"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#c8102e"/><rect x="5" width="3.4" height="12" fill="#f8fafc"/><rect y="4.3" width="18" height="3.4" fill="#f8fafc"/><rect x="5.9" width="1.6" height="12" fill="#00205b"/><rect y="5.2" width="18" height="1.6" fill="#00205b"/>';
     case 'CN':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#d62828"/><circle cx="4.6" cy="4.2" r="1.5" fill="#facc15"/><circle cx="7.8" cy="2.4" r="0.55" fill="#facc15"/><circle cx="8.6" cy="4.1" r="0.55" fill="#facc15"/><circle cx="7.9" cy="5.8" r="0.55" fill="#facc15"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#d62828"/><circle cx="4.6" cy="4.2" r="1.5" fill="#facc15"/><circle cx="7.8" cy="2.4" r="0.55" fill="#facc15"/><circle cx="8.6" cy="4.1" r="0.55" fill="#facc15"/><circle cx="7.9" cy="5.8" r="0.55" fill="#facc15"/>';
     case 'RU':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect y="4" width="18" height="4" fill="#1d4ed8"/><rect y="8" width="18" height="4" rx="1" fill="#dc2626"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect y="4" width="18" height="4" fill="#1d4ed8"/><rect y="8" width="18" height="4" rx="1" fill="#dc2626"/>';
     case 'LV':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#9e1b32"/><rect y="4.8" width="18" height="2.4" fill="#f8fafc"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#9e1b32"/><rect y="4.8" width="18" height="2.4" fill="#f8fafc"/>';
     case 'IN':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#f97316"/><rect y="8" width="18" height="4" rx="1" fill="#15803d"/><circle cx="9" cy="6" r="1.35" fill="none" stroke="#1e3a8a" stroke-width="0.7"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#f97316"/><rect y="8" width="18" height="4" rx="1" fill="#15803d"/><circle cx="9" cy="6" r="1.35" fill="none" stroke="#1e3a8a" stroke-width="0.7"/>';
     case 'AR':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#60a5fa"/><rect y="8" width="18" height="4" rx="1" fill="#60a5fa"/><circle cx="9" cy="6" r="1.3" fill="#f59e0b"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#60a5fa"/><rect y="8" width="18" height="4" rx="1" fill="#60a5fa"/><circle cx="9" cy="6" r="1.3" fill="#f59e0b"/>';
     case 'CU':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#1d4ed8"/><rect y="2.4" width="18" height="2.4" fill="#f8fafc"/><rect y="7.2" width="18" height="2.4" fill="#f8fafc"/><polygon points="0,0.4 7.8,6 0,11.6" fill="#dc2626"/><circle cx="2.7" cy="6" r="1" fill="#f8fafc"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#1d4ed8"/><rect y="2.4" width="18" height="2.4" fill="#f8fafc"/><rect y="7.2" width="18" height="2.4" fill="#f8fafc"/><polygon points="0,0.4 7.8,6 0,11.6" fill="#dc2626"/><circle cx="2.7" cy="6" r="1" fill="#f8fafc"/>';
     case 'HU':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#ce2939"/><rect y="8" width="18" height="4" rx="1" fill="#477050"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="4" rx="1" fill="#ce2939"/><rect y="8" width="18" height="4" rx="1" fill="#477050"/>';
     case 'UZ':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="3.8" rx="1" fill="#0ea5e9"/><rect y="3.8" width="18" height="0.7" fill="#dc2626"/><rect y="7.5" width="18" height="0.7" fill="#dc2626"/><rect y="8.2" width="18" height="3.8" rx="1" fill="#16a34a"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#f8fafc"/><rect width="18" height="3.8" rx="1" fill="#0ea5e9"/><rect y="3.8" width="18" height="0.7" fill="#dc2626"/><rect y="7.5" width="18" height="0.7" fill="#dc2626"/><rect y="8.2" width="18" height="3.8" rx="1" fill="#16a34a"/>';
     case 'DE':
-      inner = '<rect width="18" height="12" rx="1.6" fill="#18181b"/><rect y="4" width="18" height="4" fill="#dc2626"/><rect y="8" width="18" height="4" rx="1" fill="#eab308"/>';
-      break;
+      return '<rect width="18" height="12" rx="1.6" fill="#18181b"/><rect y="4" width="18" height="4" fill="#dc2626"/><rect y="8" width="18" height="4" rx="1" fill="#eab308"/>';
     default:
       return '';
   }
-  return `<g transform="translate(8,8)">${inner}<rect x="0.3" y="0.3" width="17.4" height="11.4" rx="1.5" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.65"/></g>`;
 }
+
+function miniFlagSvg(code, cls = 'roque-flag-svg') {
+  const inner = flagInnerSvg(code);
+  if (!inner) return '';
+  return `<svg class="${cls}" viewBox="0 0 18 12" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${inner}<rect x="0.3" y="0.3" width="17.4" height="11.4" rx="1.5" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="0.65"/></svg>`;
+}
+
+let portraitErrorBound = false;
+function ensurePortraitFallbackListener() {
+  if (portraitErrorBound || typeof document === 'undefined') return;
+  portraitErrorBound = true;
+  document.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || !img.classList.contains('roque-portrait-img')) return;
+    img.hidden = true;
+    const host = img.closest('.roque-legend-portrait');
+    if (host) {
+      host.classList.add('is-fallback');
+      const fallback = host.querySelector('.roque-portrait-fallback');
+      if (fallback) fallback.removeAttribute('aria-hidden');
+    }
+  }, true);
+}
+ensurePortraitFallbackListener();
 
 function monogramFromName(name) {
   const parts = String(name || 'M').trim().split(/\s+/).filter(Boolean);
@@ -312,9 +358,9 @@ function monogramFromName(name) {
   return String(name || 'M').slice(0, 2).toUpperCase();
 }
 
-function legendAvatarSvg(profile, details) {
+function legendFallbackSvg(profile, details) {
   const name = profile?.[0] || 'Mestre';
-  const [bg1, bg2, accent] = Array.isArray(details?.palette) && details.palette.length >= 3
+  const [, , accent] = Array.isArray(details?.palette) && details.palette.length >= 3
     ? details.palette
     : ['#1f364d', '#11202e', '#eab308'];
   const monogram = String(details?.monogram || monogramFromName(name)).toUpperCase();
@@ -322,7 +368,6 @@ function legendAvatarSvg(profile, details) {
   const monoTrack = monogram.length >= 3 ? '-0.6' : '0.4';
   const piecePath = PIECE_PATHS[details?.piece] || PIECE_PATHS.knight;
   const country = String(details?.country || '').toUpperCase();
-  const flag = flagSvg(country);
   const countryPill = country
     ? `<rect x="52" y="8" width="20" height="12" rx="4" fill="rgba(0,0,0,0.28)" stroke="rgba(255,255,255,0.2)" stroke-width="0.6"/><text x="62" y="16.5" text-anchor="middle" fill="#eef4f8" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="800" font-size="7.5" letter-spacing="0.4">${esc(country)}</text>`
     : '';
@@ -330,7 +375,30 @@ function legendAvatarSvg(profile, details) {
     ? `<g opacity="0.92"><circle cx="32" cy="67" r="1.4" fill="${accent}"/><text x="40" y="69.5" text-anchor="middle" fill="${accent}" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="800" font-size="6.4" letter-spacing="0.8">LIVRE</text><circle cx="48" cy="67" r="1.4" fill="${accent}"/></g>`
     : `<circle cx="40" cy="66.5" r="1.6" fill="${accent}" opacity="0.72"/>`;
 
-  return `<span class="roque-portrait roque-emblem roque-emblem-legend${details?.fictional ? ' is-fictional' : ''}" data-emblem-id="${esc(details?.id || '')}" aria-hidden="true" style="background:linear-gradient(145deg,${bg1} 0%,${bg2} 100%);"><svg class="roque-emblem-svg" viewBox="0 0 80 80" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="66" cy="14" r="24" fill="${accent}" opacity="0.11"/><circle cx="14" cy="70" r="22" fill="#ffffff" opacity="0.05"/><rect x="3" y="3" width="74" height="74" rx="13" fill="none" stroke="${accent}" stroke-opacity="0.34" stroke-width="1.2"/><g opacity="0.2" fill="#ffffff">${piecePath}</g>${flag}${countryPill}<text x="40" y="51" text-anchor="middle" fill="#f8fafc" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="900" font-size="${monoSize}" letter-spacing="${monoTrack}">${esc(monogram)}</text><rect x="25" y="57.5" width="30" height="2.8" rx="1.4" fill="${accent}" opacity="0.92"/>${fictionalMark}</svg></span>`;
+  return `<svg class="roque-emblem-svg" viewBox="0 0 80 80" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><circle cx="66" cy="14" r="24" fill="${accent}" opacity="0.11"/><circle cx="14" cy="70" r="22" fill="#ffffff" opacity="0.05"/><rect x="3" y="3" width="74" height="74" rx="13" fill="none" stroke="${accent}" stroke-opacity="0.34" stroke-width="1.2"/><g opacity="0.2" fill="#ffffff">${piecePath}</g>${countryPill}<text x="40" y="51" text-anchor="middle" fill="#f8fafc" font-family="Nunito Sans, system-ui, -apple-system, sans-serif" font-weight="900" font-size="${monoSize}" letter-spacing="${monoTrack}">${esc(monogram)}</text><rect x="25" y="57.5" width="30" height="2.8" rx="1.4" fill="${accent}" opacity="0.92"/>${fictionalMark}</svg>`;
+}
+
+function legendAvatarSvg(profile, details) {
+  ensurePortraitFallbackListener();
+  const name = profile?.[0] || 'Mestre';
+  const id = details?.id ? String(details.id).trim() : '';
+  const [bg1, bg2] = Array.isArray(details?.palette) && details.palette.length >= 2
+    ? details.palette
+    : ['#1f364d', '#11202e'];
+  const country = String(details?.country || '').toUpperCase();
+  const countryLabel = details?.countryLabel || (country ? COUNTRY_NAMES[country] || country : '');
+  const flagSvgMarkup = miniFlagSvg(country, 'roque-flag-svg');
+  const flagBadge = flagSvgMarkup
+    ? `<span class="roque-portrait-flag" title="${esc(countryLabel || country)}" aria-hidden="true">${flagSvgMarkup}</span>`
+    : '';
+  const fallbackSvg = legendFallbackSvg(profile, details);
+  const altText = `Retrato de ${name}${countryLabel ? ` (${countryLabel})` : ''}`;
+  const hasPortraitFile = /^[a-z0-9_-]+$/i.test(id);
+  const imgMarkup = hasPortraitFile
+    ? `<img class="roque-portrait-img" src="./portraits/${encodeURIComponent(id)}.jpg" alt="${esc(altText)}" loading="eager" decoding="async">`
+    : '';
+
+  return `<span class="roque-portrait roque-legend-portrait${details?.fictional ? ' is-fictional' : ''}${hasPortraitFile ? '' : ' is-fallback'}" data-portrait-id="${esc(id)}" style="background:linear-gradient(145deg,${bg1} 0%,${bg2} 100%);"><span class="roque-portrait-fallback" role="img" aria-label="Monograma de ${esc(name)}"${hasPortraitFile ? ' aria-hidden="true"' : ''}>${fallbackSvg}</span>${imgMarkup}${flagBadge}</span>`;
 }
 
 function engineAvatarSvg(profile, details) {
@@ -401,10 +469,25 @@ export function getBotMeta(index, bots) {
     const style = STYLES[safeStyleIndex];
     const engineKey = details?.engine === 'stockfish' ? 'stockfish' : 'maia';
     const engine = engineKey === 'stockfish' ? 'Stockfish' : 'Maia-3';
+    const rawFide = details?.fide && typeof details.fide === 'object' ? details.fide : null;
+    const parsedFideRating = rawFide && rawFide.rating !== null && rawFide.rating !== undefined && rawFide.rating !== ''
+      ? Number(rawFide.rating)
+      : null;
+    const fideRating = Number.isFinite(parsedFideRating) && parsedFideRating > 0 ? Math.round(parsedFideRating) : null;
+    const fidePeriod = rawFide?.period ? String(rawFide.period).trim() : '';
+    const fideYearMatch = fidePeriod.match(/\b(1[89]\d{2}|20\d{2})\b/);
+    const fide = {
+      rating: fideRating,
+      period: fidePeriod,
+      year: fideYearMatch ? fideYearMatch[1] : fidePeriod,
+      url: rawFide?.url ? String(rawFide.url).trim() : '',
+      note: rawFide?.note ? String(rawFide.note).trim() : ''
+    };
     const disclaimer = fictional
       ? 'Simulação · nível estimado · interpretação livre'
       : 'Simulação · nível estimado';
     const personality = details?.description || STYLE_NOTES[safeStyleIndex];
+    const trainTip = details?.trainTip || LEGEND_TRAIN_TIPS[id] || STYLE_TRAIN_FALLBACKS[safeStyleIndex] || STYLE_TRAIN_FALLBACKS[0];
 
     return {
       index,
@@ -418,6 +501,8 @@ export function getBotMeta(index, bots) {
       countryLabel,
       aliases,
       disclaimer,
+      fide,
+      trainTip,
       name,
       elo,
       engine,
@@ -718,10 +803,11 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
 
     let topBadges = '';
     if (m.kind === 'legend') {
-      const origin = m.countryLabel ? `Mestre · ${esc(m.countryLabel)}` : 'Mestre';
+      const flagHtml = m.country ? miniFlagSvg(m.country, 'spotlight-flag-svg') : '';
+      const countryText = m.countryLabel || 'Mestre';
       topBadges = `
-        <span class="spotlight-tier is-legend-badge">${origin}</span>
-        <span class="spotlight-engine engine-legend${m.fictional ? ' is-fictional' : ''}">${m.fictional ? 'Interpretação livre' : 'Simulação'}</span>
+        <span class="spotlight-tier is-legend-badge">${flagHtml}<span>${esc(countryText)}</span></span>
+        <span class="spotlight-engine engine-legend${m.fictional ? ' is-fictional' : ''}">${m.fictional ? 'Interpretação livre' : 'Mestre · Simulação'}</span>
       `;
     } else if (m.kind === 'engine') {
       topBadges = `
@@ -735,36 +821,73 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
       `;
     }
 
-    const middleBlock = m.isCustom
-      ? `
-        <div class="spotlight-notice${m.fictional ? ' is-fictional' : ''}${m.kind === 'engine' ? ' is-engine-notice' : ''}">
+    let middleBlock = '';
+    if (m.kind === 'legend') {
+      const hasFide = m.fide && m.fide.rating != null;
+      const noteAttr = m.fide?.note ? ` title="${esc(m.fide.note)}"` : '';
+      if (hasFide) {
+        const periodHtml = m.fide.period ? ` <span class="spotlight-fide-period">${esc(m.fide.period)}</span>` : '';
+        middleBlock = `
+          <div class="spotlight-fide-card"${noteAttr}>
+            <div class="spotlight-fide-row">
+              <span class="spotlight-fide-label">Pico FIDE clássico</span>
+              <strong class="spotlight-fide-value">${m.fide.rating}${periodHtml}</strong>
+            </div>
+            <span class="spotlight-fide-sub">Dados do jogador · força simulada aproximada</span>
+          </div>
+        `;
+      } else {
+        middleBlock = `
+          <div class="spotlight-fide-card is-no-fide${m.fictional ? ' is-fictional' : ''}"${noteAttr}>
+            <div class="spotlight-fide-row">
+              <span class="spotlight-fide-label">Nível estimado</span>
+              <strong class="spotlight-fide-value">${m.elo}</strong>
+            </div>
+            <span class="spotlight-fide-sub">Sem rating FIDE · ${m.fictional ? 'interpretação livre' : 'força simulada aproximada'}</span>
+          </div>
+        `;
+      }
+    } else if (m.isCustom) {
+      middleBlock = `
+        <div class="spotlight-notice is-engine-notice">
           <strong>${esc(m.disclaimer)}</strong>
-          <span>${m.fictional
-            ? 'Perfil fictício em faixa casual, sem equivalência com pontuação real.'
-            : m.kind === 'engine'
-              ? 'Nível interno virtual de dificuldade; não equivale a rating oficial.'
-              : 'Nível interno virtual inspirado em estilo; não equivale a rating oficial.'}</span>
+          <span>Nível interno virtual de dificuldade; não equivale a rating oficial.</span>
         </div>
-      `
-      : `<div class="spotlight-motto">“${esc(m.motto)}”</div>`;
+      `;
+    } else {
+      middleBlock = `<div class="spotlight-motto">“${esc(m.motto)}”</div>`;
+    }
+
+    const identityElo = m.kind === 'legend'
+      ? ''
+      : `<span class="spotlight-elo" title="${m.isCustom ? 'Nível interno estimado de dificuldade' : 'Rating do adversário'}">${m.elo}</span>`;
 
     const metaLine = m.kind === 'legend'
-      ? `${esc(m.tierLabel)} · ${esc(m.style)}`
+      ? `Estilo · ${esc(m.style)}`
       : `${esc(m.archetype)} · ${esc(m.style)}`;
 
+    const trainBlock = m.kind === 'legend' && m.trainTip
+      ? `
+        <div class="spotlight-train">
+          <span class="spotlight-train-label">Para treinar</span>
+          <p class="spotlight-train-text">${esc(m.trainTip)}</p>
+        </div>
+      `
+      : '';
+
     spotlightEl.innerHTML = `
-      <div class="spotlight-body">
+      <div class="spotlight-body${m.kind === 'legend' ? ' is-legend-body' : ''}">
         <div class="spotlight-top">${topBadges}</div>
 
-        <div class="spotlight-hero">
-          <div class="spotlight-portrait">${botAvatarSvg(m.index, bots)}</div>
+        <div class="spotlight-hero${m.kind === 'legend' ? ' is-legend-hero' : ''}">
+          <div class="spotlight-portrait${m.kind === 'legend' ? ' is-legend-portrait' : ''}">${botAvatarSvg(m.index, bots)}</div>
           ${rec ? `<span class="spotlight-rec-pill">${esc(rec.tag)}</span>` : ''}
         </div>
 
         <div class="spotlight-copy">
           <div class="spotlight-identity">
             <h3 class="spotlight-name">${esc(m.name)}</h3>
-            <span class="spotlight-elo" title="${m.isCustom ? 'Nível interno estimado de dificuldade' : 'Rating do adversário'}">${m.elo}</span>
+            ${identityElo}
           </div>
 
           <div class="spotlight-meta">${metaLine}</div>
@@ -772,6 +895,8 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
           ${middleBlock}
 
           <p class="spotlight-desc">${esc(m.personality)}</p>
+
+          ${trainBlock}
         </div>
       </div>
 
@@ -820,9 +945,12 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
       btn.dataset.botIndex = String(m.index);
       btn.title = `${rec.tag}: ${rec.reason}`;
       btn.setAttribute('aria-pressed', String(isSelected));
+      const recEloText = m.kind === 'legend'
+        ? (m.fide?.rating != null ? `FIDE ${m.fide.rating}` : `Est. ${m.elo}`)
+        : String(m.elo);
       btn.innerHTML = `
         <span class="rec-tag">${esc(rec.tag)}</span>
-        <span class="rec-id"><strong>${esc(m.name)}</strong><em>${m.elo}</em></span>
+        <span class="rec-id"><strong>${esc(m.name)}</strong><em>${esc(recEloText)}</em></span>
       `;
       btn.onclick = () => selectBot(m.index, true);
       btn.ondblclick = () => playSelected(m.index);
@@ -887,14 +1015,30 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
     if (m.id) card.dataset.botId = m.id;
     card.setAttribute('role', 'listitem');
     card.setAttribute('aria-pressed', String(isSelected));
-    card.setAttribute('aria-label', `${m.name}, nível ${m.elo}, ${m.kind === 'bot' ? m.tierLabel : m.disclaimer}, ${m.style}`);
+    let cardAria = `${m.name}, nível ${m.elo}, ${m.kind === 'bot' ? m.tierLabel : m.disclaimer}, ${m.style}`;
+    let cardEloMarkup = `<span class="bot-face-elo">${m.elo}</span>`;
+    if (m.kind === 'legend') {
+      const originPart = m.countryLabel ? `${m.countryLabel}, ` : '';
+      if (m.fide?.rating != null) {
+        const periodLabel = m.fide.period ? ` (${m.fide.period})` : '';
+        cardAria = `${m.name}, ${originPart}pico FIDE clássico ${m.fide.rating}${periodLabel}, força simulada aproximada, ${m.style}`;
+        cardEloMarkup = `<span class="bot-face-elo is-fide-tag" title="Pico FIDE clássico do jogador${esc(periodLabel)} · força simulada aproximada">FIDE ${m.fide.rating}</span>`;
+      } else if (m.fictional) {
+        cardAria = `${m.name}, ${originPart}sem rating FIDE, nível estimado ${m.elo}, interpretação livre, ${m.style}`;
+        cardEloMarkup = `<span class="bot-face-elo is-est-tag is-fictional-tag" title="Sem rating FIDE · interpretação livre · nível estimado ${m.elo}">Est. ${m.elo} · livre</span>`;
+      } else {
+        cardAria = `${m.name}, ${originPart}sem rating FIDE, nível estimado ${m.elo}, força simulada aproximada, ${m.style}`;
+        cardEloMarkup = `<span class="bot-face-elo is-est-tag" title="Sem rating FIDE · nível estimado ${m.elo} · força simulada aproximada">Est. ${m.elo}</span>`;
+      }
+    }
+    card.setAttribute('aria-label', cardAria);
     card.innerHTML = `
       <span class="bot-face-frame">
         ${botAvatarSvg(m.index, bots)}
         ${isRec ? '<span class="bot-rec-dot" title="Recomendado para o seu nível" aria-hidden="true">★</span>' : ''}
       </span>
       <span class="bot-face-name">${esc(m.name)}</span>
-      <span class="bot-face-elo">${m.fictional ? `${m.elo} · livre` : m.elo}</span>
+      ${cardEloMarkup}
     `;
     card.onclick = () => selectBot(m.index, false);
     card.ondblclick = () => playSelected(m.index);
@@ -950,6 +1094,9 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
         m.country,
         m.countryLabel,
         m.disclaimer,
+        m.fide?.rating ?? '',
+        m.fide?.period ?? '',
+        m.trainTip ?? '',
         m.personality,
         m.aliases.join(' ')
       ].join(' '));
@@ -1000,7 +1147,7 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
     appendSection({
       groupKey: 'mestres',
       title: 'Mestres',
-      rangeText: 'Simulação · nível estimado',
+      rangeText: 'Força simulada aproximada',
       groupBots: legendBots,
       extraClass: 'is-legend-group'
     });
