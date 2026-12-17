@@ -42,6 +42,7 @@ const {
   listUserRooms,
   getParticipantColor,
 } = require('./chess-rooms.cjs');
+const { getUserStats } = require('./stats.cjs');
 
 const SESSION_COOKIE = 'roque_session';
 const OAUTH_NONCE_COOKIE = 'roque_oauth_nonce';
@@ -442,8 +443,12 @@ function createOnlineServer(options = {}) {
         return;
       }
 
-      // Páginas da SPA: / e /sala/:token
-      if (pathname === '/' || (pathname.startsWith('/sala/') && ROOM_TOKEN_RE.test(pathname.slice(6)))) {
+      // Páginas da SPA: /, /estatisticas e /sala/:token
+      if (
+        pathname === '/' ||
+        pathname === '/estatisticas' ||
+        (pathname.startsWith('/sala/') && ROOM_TOKEN_RE.test(pathname.slice(6)))
+      ) {
         serveFile(res, INDEX_HTML_PATH, 'text/html; charset=utf-8', 'no-cache');
         return;
       }
@@ -871,7 +876,16 @@ function createOnlineServer(options = {}) {
       return;
     }
 
-    // 6. Salas privadas de xadrez
+    // 6. Estatísticas pessoais do jogador autenticado (somente partidas encerradas da sessão)
+    if (method === 'GET' && pathname === '/api/stats') {
+      const user = requireAuth(req, res, false);
+      if (!user) return;
+      const stats = getUserStats(db, user.id);
+      sendJson(res, 200, { stats });
+      return;
+    }
+
+    // 7. Salas privadas de xadrez
     if (method === 'GET' && pathname === '/api/rooms') {
       const user = requireAuth(req, res, true);
       if (!user) return;

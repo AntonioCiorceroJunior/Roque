@@ -339,6 +339,7 @@ export async function review(entry) {
     entry.accuracy = mine.accuracy;
     entry.opening = names.at(-1);
     const gameMistakes = mistakes();
+    entry.insights = { phases: mine.phases, counts: mine.counts, mistakes: gameMistakes.length, count: mine.count };
     const queue = JSON.parse(localStorage.missed || '{}');
     const gameTasks = [];
     for (const i of gameMistakes) {

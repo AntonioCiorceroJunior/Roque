@@ -64,6 +64,10 @@ function parseRoomTokenFromLocation() {
   return m ? m[1] : null;
 }
 
+function isStatsRouteLocation() {
+  return window.location.pathname === '/estatisticas';
+}
+
 function extractTokenFromInput(raw) {
   const text = String(raw || '').trim();
   if (!text) return null;
@@ -181,9 +185,17 @@ function renderFinalMaterial(room) {
 }
 
 function showOnlyView(viewId) {
-  for (const id of ['viewAuth', 'viewProfile', 'viewLobby', 'viewRoom']) {
+  for (const id of ['viewAuth', 'viewProfile', 'viewLobby', 'viewRoom', 'viewStats']) {
     $(id).hidden = id !== viewId;
   }
+  const showPortalNav = viewId === 'viewLobby' || viewId === 'viewStats';
+  $('portalNav').hidden = !showPortalNav;
+  const onLobby = viewId === 'viewLobby';
+  const onStats = viewId === 'viewStats';
+  $('navLobbyBtn').classList.toggle('active', onLobby);
+  $('navLobbyBtn').setAttribute('aria-selected', String(onLobby));
+  $('navStatsBtn').classList.toggle('active', onStats);
+  $('navStatsBtn').setAttribute('aria-selected', String(onStats));
 }
 
 function renderTopbar() {
@@ -269,6 +281,385 @@ async function showLobbyView(pushHistory = false) {
   renderTopbar();
   showOnlyView('viewLobby');
   await refreshMyRooms();
+}
+
+function formatDecimalPt(value) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  return Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',');
+}
+
+function formatPercentPt(value) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  return `${formatDecimalPt(value)}%`;
+}
+
+function formatReasonShortPt(reason) {
+  const map = {
+    checkmate: 'Xeque-mate',
+    resign: 'Desistência',
+    timeout: 'Tempo esgotado',
+    draw_agreed: 'Empate por acordo',
+    stalemate: 'Afogamento',
+    threefold: 'Repetição tripla',
+    insufficient: 'Material insuficiente',
+    fifty_moves: 'Regra dos 50 lances',
+    other: 'Outro motivo',
+  };
+  return map[reason] || 'Motivo não informado';
+}
+
+function formatShortDatePt(timestamp) {
+  if (!timestamp || !Number.isFinite(timestamp)) return '';
+  try {
+    return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' }).format(new Date(timestamp));
+  } catch {
+    return '';
+  }
+}
+
+function buildWdlBarSvg(wins, draws, losses) {
+  const total = wins + draws + losses;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'wdl-bar-svg');
+  svg.setAttribute('viewBox', '0 0 100 8');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  if (total <= 0) return svg;
+
+  const segments = [
+    { count: wins, cls: 'wdl-seg-win' },
+    { count: draws, cls: 'wdl-seg-draw' },
+    { count: losses, cls: 'wdl-seg-loss' },
+  ];
+
+  let cursor = 0;
+  for (const seg of segments) {
+    if (seg.count <= 0) continue;
+    const width = (seg.count / total) * 100;
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', cursor.toFixed(2));
+    rect.setAttribute('y', '0');
+    rect.setAttribute('width', width.toFixed(2));
+    rect.setAttribute('height', '8');
+    rect.setAttribute('class', seg.cls);
+    svg.appendChild(rect);
+    cursor += width;
+  }
+  return svg;
+}
+
+function renderColorStats(byColor) {
+  const container = $('statsColorList');
+  container.innerHTML = '';
+
+  const sides = [
+    { key: 'white', label: 'Brancas', icon: '♔', iconClass: 'is-white', data: byColor?.white },
+    { key: 'black', label: 'Pretas', icon: '♚', iconClass: 'is-black', data: byColor?.black },
+  ];
+
+  for (const side of sides) {
+    const bucket = side.data || { games: 0, wins: 0, draws: 0, losses: 0, points: 0, scoreRate: null };
+    const row = document.createElement('div');
+    row.className = 'color-stat-row';
+
+    const top = document.createElement('div');
+    top.className = 'color-stat-top';
+
+    const title = document.createElement('span');
+    title.className = 'color-stat-title';
+    const pieceBadge = document.createElement('span');
+    pieceBadge.className = `color-piece-badge ${side.iconClass}`;
+    pieceBadge.setAttribute('aria-hidden', 'true');
+    pieceBadge.textContent = side.icon;
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = side.label;
+    title.appendChild(pieceBadge);
+    title.appendChild(labelSpan);
+
+    const rate = document.createElement('span');
+    rate.className = 'color-stat-rate';
+    rate.textContent = bucket.games > 0 ? formatPercentPt(bucket.scoreRate) : '—';
+
+    top.appendChild(title);
+    top.appendChild(rate);
+    row.appendChild(top);
+
+    const meta = document.createElement('div');
+    meta.className = 'color-stat-meta';
+
+    const gamesSpan = document.createElement('span');
+    if (bucket.games === 0) {
+      gamesSpan.textContent = 'Sem partidas encerradas com esta cor ainda.';
+      meta.appendChild(gamesSpan);
+      row.appendChild(meta);
+    } else {
+      gamesSpan.textContent =
+        bucket.games === 1
+          ? `1 jogo · ${formatDecimalPt(bucket.points)} pt`
+          : `${bucket.games} jogos · ${formatDecimalPt(bucket.points)} pts`;
+
+      const wdlSpan = document.createElement('span');
+      wdlSpan.textContent = `${bucket.wins}V · ${bucket.draws}E · ${bucket.losses}D`;
+      meta.appendChild(gamesSpan);
+      meta.appendChild(wdlSpan);
+      row.appendChild(meta);
+
+      const barWrap = document.createElement('div');
+      barWrap.className = 'wdl-bar-wrap';
+      barWrap.setAttribute('aria-hidden', 'true');
+      barWrap.appendChild(buildWdlBarSvg(bucket.wins, bucket.draws, bucket.losses));
+      row.appendChild(barWrap);
+    }
+
+    container.appendChild(row);
+  }
+}
+
+function renderTrendsAndRecent(stats) {
+  const trends = stats.trends || {};
+  const recent = Array.isArray(stats.recent) ? stats.recent : [];
+
+  const trendBadge = $('statTrendBadge');
+  trendBadge.className = 'trend-pill';
+  if (trends.direction === 'up') {
+    trendBadge.classList.add('is-up');
+    trendBadge.textContent = '↗ Em alta recente';
+  } else if (trends.direction === 'down') {
+    trendBadge.classList.add('is-down');
+    trendBadge.textContent = '↘ Em queda recente';
+  } else if (trends.direction === 'steady') {
+    trendBadge.classList.add('is-steady');
+    trendBadge.textContent = '→ Ritmo estável';
+  } else {
+    trendBadge.textContent = 'Amostra em formação';
+  }
+
+  const summaryEl = $('statTrendSummary');
+  summaryEl.innerHTML = '';
+
+  const recentRec = trends.recentRecord || { games: 0, wins: 0, draws: 0, losses: 0, scoreRate: null };
+  const streak = trends.currentStreak || { type: null, count: 0 };
+  const streakLabelMap = {
+    win: streak.count === 1 ? '1 vitória' : `${streak.count} vitórias`,
+    draw: streak.count === 1 ? '1 empate' : `${streak.count} empates`,
+    loss: streak.count === 1 ? '1 derrota' : `${streak.count} derrotas`,
+  };
+  const streakText = streak.type && streak.count > 0 ? streakLabelMap[streak.type] : '—';
+  const bestWinText =
+    trends.bestWinStreak > 0
+      ? trends.bestWinStreak === 1
+        ? '1 vitória'
+        : `${trends.bestWinStreak} vitórias`
+      : '0 vitórias';
+
+  const metrics = [
+    {
+      label: `Últimos ${trends.recentWindow || recentRec.games} jogos`,
+      value:
+        recentRec.games > 0
+          ? `${formatPercentPt(recentRec.scoreRate)} (${recentRec.wins}V ${recentRec.draws}E ${recentRec.losses}D)`
+          : '—',
+    },
+    { label: 'Sequência atual', value: streakText },
+    { label: 'Maior seq. vitórias', value: bestWinText },
+  ];
+
+  for (const m of metrics) {
+    const box = document.createElement('div');
+    box.className = 'trend-metric-box';
+    const sp = document.createElement('span');
+    sp.textContent = m.label;
+    const st = document.createElement('strong');
+    st.textContent = m.value;
+    box.appendChild(sp);
+    box.appendChild(st);
+    summaryEl.appendChild(box);
+  }
+
+  $('statRecentCaption').textContent =
+    recent.length === 1 ? 'Mais recente (1 jogo)' : `Mais recente → anterior (${recent.length} jogos)`;
+
+  const stripEl = $('statRecentStrip');
+  stripEl.innerHTML = '';
+  const listEl = $('statRecentList');
+  listEl.innerHTML = '';
+
+  const outcomeLabels = {
+    win: { short: 'V', full: 'Vitória', cls: 'is-win' },
+    draw: { short: 'E', full: 'Empate', cls: 'is-draw' },
+    loss: { short: 'D', full: 'Derrota', cls: 'is-loss' },
+  };
+
+  for (const item of recent) {
+    const meta = outcomeLabels[item.outcome] || outcomeLabels.draw;
+    const piece = item.color === 'w' ? '♔' : '♚';
+    const colorName = item.color === 'w' ? 'Brancas' : 'Pretas';
+    const reasonText = item.reason ? formatReasonShortPt(item.reason) : 'Encerrada';
+
+    const chip = document.createElement('span');
+    chip.className = `recent-chip ${meta.cls}`;
+    chip.textContent = `${meta.short} ${piece}`;
+    chip.title = `${meta.full} de ${colorName} · ${reasonText} (${item.moveCount} lances)`;
+    stripEl.appendChild(chip);
+  }
+
+  for (const item of recent.slice(0, 5)) {
+    const meta = outcomeLabels[item.outcome] || outcomeLabels.draw;
+    const colorName = item.color === 'w' ? '♔ Brancas' : '♚ Pretas';
+    const reasonText = item.reason ? formatReasonShortPt(item.reason) : 'Partida encerrada';
+    const dateText = formatShortDatePt(item.finishedAt);
+
+    const li = document.createElement('li');
+    li.className = 'recent-row';
+
+    const left = document.createElement('div');
+    left.className = 'recent-row-left';
+
+    const pill = document.createElement('span');
+    pill.className = `wdl-pill ${meta.cls}`;
+    pill.textContent = meta.short;
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'recent-row-text';
+    const mainText = document.createElement('strong');
+    mainText.textContent = `${meta.full} · ${colorName}`;
+    const subText = document.createElement('small');
+    subText.textContent = `${reasonText} · ${formatTimeControl(item.timeControlSec, item.incrementSec)}`;
+    textWrap.appendChild(mainText);
+    textWrap.appendChild(subText);
+
+    left.appendChild(pill);
+    left.appendChild(textWrap);
+
+    const right = document.createElement('span');
+    right.className = 'recent-row-right';
+    const movesLabel = item.moveCount === 1 ? '1 lance' : `${item.moveCount} lances`;
+    right.textContent = dateText ? `${movesLabel} · ${dateText}` : movesLabel;
+
+    li.appendChild(left);
+    li.appendChild(right);
+    listEl.appendChild(li);
+  }
+}
+
+function renderTerminationReasons(reasons) {
+  const container = $('statReasonsList');
+  container.innerHTML = '';
+
+  if (!Array.isArray(reasons) || reasons.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'muted';
+    p.textContent = 'Motivos de término indisponíveis para as partidas registradas.';
+    container.appendChild(p);
+    return;
+  }
+
+  for (const item of reasons) {
+    const row = document.createElement('div');
+    row.className = 'reason-row';
+
+    const top = document.createElement('div');
+    top.className = 'reason-row-top';
+
+    const name = document.createElement('strong');
+    name.textContent = formatReasonShortPt(item.reason);
+
+    const meta = document.createElement('span');
+    meta.className = 'reason-row-meta';
+    const countLabel = item.count === 1 ? '1 jogo' : `${item.count} jogos`;
+    meta.textContent = `${countLabel} (${formatPercentPt(item.share)}) · ${item.wins}V ${item.draws}E ${item.losses}D`;
+
+    top.appendChild(name);
+    top.appendChild(meta);
+
+    const prog = document.createElement('progress');
+    prog.className = 'reason-progress';
+    prog.max = 100;
+    prog.value = Math.min(100, Math.max(0, Number(item.share) || 0));
+    prog.setAttribute('aria-label', `${formatReasonShortPt(item.reason)}: ${formatPercentPt(item.share)}`);
+
+    row.appendChild(top);
+    row.appendChild(prog);
+    container.appendChild(row);
+  }
+}
+
+function renderPersonalStats(stats) {
+  const overall = stats.overall || { games: 0, wins: 0, draws: 0, losses: 0, points: 0, scoreRate: null };
+  const totalGames = stats.totalGames || 0;
+
+  $('statsLoading').hidden = true;
+  $('statsError').hidden = true;
+
+  if (totalGames === 0) {
+    $('statsEmpty').hidden = false;
+    $('statsContent').hidden = true;
+    return;
+  }
+
+  $('statsEmpty').hidden = true;
+  $('statsContent').hidden = false;
+
+  $('statTotalGames').textContent = String(totalGames);
+  const avgMoves = stats.trends?.avgMoveCount;
+  $('statAvgMoves').textContent =
+    avgMoves !== null && avgMoves !== undefined
+      ? `Média de ${formatDecimalPt(avgMoves)} lances por partida`
+      : 'Partidas encerradas na sua conta';
+
+  $('statScoreRate').textContent = formatPercentPt(overall.scoreRate);
+  $('statPointsDetail').textContent = `${formatDecimalPt(overall.points)} / ${totalGames} pts · empate vale 0,5`;
+
+  $('statWins').textContent = `${overall.wins}V`;
+  $('statDraws').textContent = `${overall.draws}E`;
+  $('statLosses').textContent = `${overall.losses}D`;
+
+  const barWrap = $('statOverallBar');
+  barWrap.innerHTML = '';
+  barWrap.appendChild(buildWdlBarSvg(overall.wins, overall.draws, overall.losses));
+
+  $('statProvisionalRating').textContent = state.user?.initialRating ? `${state.user.initialRating}?` : '—';
+
+  const tip = stats.tip || {};
+  const sampleLabels = {
+    small: 'Amostra inicial',
+    moderate: 'Amostra moderada',
+    solid: 'Amostra consolidada',
+  };
+  $('statSampleBadge').textContent = sampleLabels[tip.sampleLevel] || 'Sua amostra';
+  $('statTipTitle').textContent = tip.title || 'Continue jogando';
+  $('statTipBody').textContent = tip.body || '';
+  $('statTipBasis').textContent = tip.basis || '';
+
+  renderColorStats(stats.byColor);
+  renderTrendsAndRecent(stats);
+  renderTerminationReasons(stats.reasons);
+}
+
+async function refreshMyStats() {
+  $('statsLoading').hidden = false;
+  $('statsError').hidden = true;
+  $('statsEmpty').hidden = true;
+  $('statsContent').hidden = true;
+
+  try {
+    const { stats } = await api('/api/stats');
+    renderPersonalStats(stats);
+  } catch (err) {
+    $('statsLoading').hidden = true;
+    $('statsErrorText').textContent = err.message || 'Não foi possível carregar suas estatísticas.';
+    $('statsError').hidden = false;
+  }
+}
+
+async function showStatsView(pushHistory = false) {
+  disconnectRoom();
+  if (pushHistory && window.location.pathname !== '/estatisticas') {
+    window.history.pushState({}, '', '/estatisticas');
+  }
+  renderTopbar();
+  showOnlyView('viewStats');
+  await refreshMyStats();
 }
 
 async function refreshMyRooms() {
@@ -783,6 +1174,8 @@ async function routeCurrentUser() {
   state.pendingRoomToken = null;
   if (targetToken) {
     await openRoom(targetToken, true);
+  } else if (isStatsRouteLocation()) {
+    await showStatsView(false);
   } else {
     await showLobbyView(false);
   }
@@ -1031,6 +1424,14 @@ function bindEvents() {
 
   $('refreshRoomsBtn').addEventListener('click', refreshMyRooms);
 
+  // Navegação Lobby / Estatísticas / Perfil
+  $('navLobbyBtn').addEventListener('click', () => showLobbyView(true));
+  $('navStatsBtn').addEventListener('click', () => showStatsView(true));
+  $('navProfileBtn').addEventListener('click', openEditProfileModal);
+  $('refreshStatsBtn').addEventListener('click', refreshMyStats);
+  $('retryStatsBtn').addEventListener('click', refreshMyStats);
+  $('statsGoLobbyBtn').addEventListener('click', () => showLobbyView(true));
+
   // Sala: aceitar convite, copiar/compartilhar link, controles da partida
   $('acceptInviteBtn').addEventListener('click', async () => {
     if (!state.roomToken) return;
@@ -1190,6 +1591,7 @@ function bindEvents() {
     if (!state.user?.profileCompleted) return;
     const token = parseRoomTokenFromLocation();
     if (token) openRoom(token, false);
+    else if (isStatsRouteLocation()) showStatsView(false);
     else showLobbyView(false);
   });
 }

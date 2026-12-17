@@ -35,6 +35,19 @@
   <main id="app" class="container">
     <div id="globalToast" class="toast" role="status" aria-live="polite" hidden></div>
 
+    <!-- NAVEGAÇÃO DO PORTAL (MINHAS SALAS / ESTATÍSTICAS / PERFIL) -->
+    <nav id="portalNav" class="portal-nav" aria-label="Navegação do portal" hidden>
+      <div class="portal-nav-tabs" role="tablist" aria-label="Espaços do jogador">
+        <button type="button" id="navLobbyBtn" class="portal-tab active" role="tab" aria-selected="true">
+          Minhas salas
+        </button>
+        <button type="button" id="navStatsBtn" class="portal-tab" role="tab" aria-selected="false">
+          Estatísticas
+        </button>
+      </div>
+      <button type="button" id="navProfileBtn" class="btn ghost sm">Meu perfil</button>
+    </nav>
+
     <!-- VIEW 1: AUTENTICAÇÃO -->
     <section id="viewAuth" class="view auth-view" hidden>
       <div class="auth-hero">
@@ -350,6 +363,125 @@
             Rating exibido é provisório e não sofre alteração ao fim das partidas por enquanto.
           </p>
         </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ESTATÍSTICAS PESSOAIS -->
+    <section id="viewStats" class="view stats-view" hidden>
+      <div class="stats-header">
+        <div>
+          <span class="pill-badge">Desempenho pessoal · Privado</span>
+          <h1>Estatísticas</h1>
+          <p class="muted">
+            Resumo exclusivo das suas partidas encerradas no Roque Online. Salas em espera ou em andamento não entram na conta.
+          </p>
+        </div>
+        <button type="button" id="refreshStatsBtn" class="btn secondary sm">Atualizar</button>
+      </div>
+
+      <div id="statsLoading" class="card stats-state-card" hidden>
+        <p class="muted">Carregando suas estatísticas...</p>
+      </div>
+
+      <div id="statsError" class="card stats-state-card" hidden>
+        <p id="statsErrorText" class="form-error" role="alert"></p>
+        <div class="btn-row">
+          <button type="button" id="retryStatsBtn" class="btn secondary sm">Tentar novamente</button>
+        </div>
+      </div>
+
+      <div id="statsEmpty" class="card stats-empty-card" hidden>
+        <div class="stats-empty-icon" aria-hidden="true">♔</div>
+        <h2>Nenhuma partida encerrada ainda</h2>
+        <p class="muted">
+          Assim que você concluir partidas privadas, este painel reunirá jogos, vitórias, empates, derrotas, aproveitamento por cor, motivos de término, últimos resultados e dicas baseadas na sua própria amostra.
+        </p>
+        <div class="btn-row">
+          <button type="button" id="statsGoLobbyBtn" class="btn primary">Ir para Minhas salas</button>
+        </div>
+        <p class="privacy-footnote">
+          Seu rating inicial permanece provisório e não sofre alteração por enquanto.
+        </p>
+      </div>
+
+      <div id="statsContent" class="stats-content" hidden>
+        <div class="stats-kpi-grid">
+          <article class="card stat-kpi">
+            <span class="stat-label">Partidas encerradas</span>
+            <strong id="statTotalGames" class="stat-value">0</strong>
+            <small id="statAvgMoves" class="stat-sub">Média de lances: —</small>
+          </article>
+
+          <article class="card stat-kpi">
+            <span class="stat-label">Aproveitamento</span>
+            <strong id="statScoreRate" class="stat-value">—</strong>
+            <small id="statPointsDetail" class="stat-sub">Empate vale meio ponto</small>
+          </article>
+
+          <article class="card stat-kpi">
+            <span class="stat-label">Placar (V / E / D)</span>
+            <div class="stat-wdl-row">
+              <span id="statWins" class="wdl-pill is-win">0V</span>
+              <span id="statDraws" class="wdl-pill is-draw">0E</span>
+              <span id="statLosses" class="wdl-pill is-loss">0D</span>
+            </div>
+            <div id="statOverallBar" class="wdl-bar-wrap" aria-hidden="true"></div>
+          </article>
+
+          <article class="card stat-kpi">
+            <span class="stat-label">Rating inicial</span>
+            <strong id="statProvisionalRating" class="stat-value">—</strong>
+            <small class="stat-sub">Provisório · fixo por enquanto</small>
+          </article>
+        </div>
+
+        <article class="card stats-tip-card" aria-labelledby="statTipTitle">
+          <div class="stats-tip-head">
+            <span class="pill-badge">Dica para melhorar</span>
+            <span id="statSampleBadge" class="pill-provisional"></span>
+          </div>
+          <h2 id="statTipTitle"></h2>
+          <p id="statTipBody" class="stats-tip-body"></p>
+          <small id="statTipBasis" class="muted"></small>
+        </article>
+
+        <div class="stats-two-col">
+          <article class="card stats-panel">
+            <div class="card-head">
+              <h2>Desempenho por cor</h2>
+              <small class="muted">Empate = 0,5 pt</small>
+            </div>
+            <div id="statsColorList" class="color-stats-list"></div>
+          </article>
+
+          <article class="card stats-panel">
+            <div class="card-head">
+              <h2>Tendências e últimos resultados</h2>
+              <span id="statTrendBadge" class="trend-pill"></span>
+            </div>
+            <div id="statTrendSummary" class="trend-metrics"></div>
+            <div class="recent-section">
+              <div class="recent-head">
+                <span class="stat-label">Últimos resultados</span>
+                <small id="statRecentCaption" class="muted"></small>
+              </div>
+              <div id="statRecentStrip" class="recent-strip" aria-label="Sequência dos últimos resultados"></div>
+              <ul id="statRecentList" class="recent-list"></ul>
+            </div>
+          </article>
+        </div>
+
+        <article class="card stats-panel">
+          <div class="card-head">
+            <h2>Motivos de término</h2>
+            <small class="muted">Distribuição das partidas encerradas</small>
+          </div>
+          <div id="statReasonsList" class="reasons-list"></div>
+        </article>
+
+        <p class="privacy-footnote stats-footnote">
+          Estas estatísticas são privadas e calculadas apenas com suas partidas encerradas. O aproveitamento soma 1 ponto por vitória e 0,5 por empate, sem inventar precisão de lances, análise de motor ou variação de rating provisório.
+        </p>
       </div>
     </section>
   </main>

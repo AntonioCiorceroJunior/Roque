@@ -10,6 +10,7 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
+| `3.5.0` · local | Painel offline de **Estatísticas** pessoais (`#insights`, acessível pela barra lateral e pelo cartão de perfil no **Início**), baseado nos dados salvos no perfil local (`localStorage`). |
 | `3.3.0` · local | Nova galeria com retratos originais para os 53 bots e 4 professores, notação didática em 3 modos e tema claro **Névoa** reequilibrado (cinza claro/pérola neutro, cartões brancos, barra lateral cinza grafite, tipografia antracite, detalhes bronze sutis e botões azul petróleo) no desktop e no portal web, preservando o tema **Escuro** alternativo e as cores do tabuleiro e das peças. |
 | `3.2.0` · local | Navegação 940×720 aprimorada sem rolagem indevida, botão **Internet** (portal web separado no navegador padrão via IPC seguro), botão **Professores** (`mentor.mjs`), avatares variados com falas contextuais dos bots, explicação de iniciante e ponte ao professor na revisão, e Academia com trilhas guiadas. |
 | `3.1.0` · local | Visual unificado, galeria interativa de bots com avatares locais, roteiro diário personalizado, dicas didáticas e conexão pós-jogo. |
@@ -80,6 +81,7 @@ O Stockfish procura lances fortes. O Maia-3 estima quais lances uma pessoa escol
 | **Táticas** | Resolva posições entre 7.568 exercícios locais com dicas didáticas por tema e seta explicativa. O app procura problemas próximos da sua pontuação e executa as respostas do adversário. |
 | **Meus erros** | Refaça até 250 posições selecionadas em revisões concluídas. O treino do dia inclui as novas posições e aquelas cuja data de revisão chegou. |
 | **Histórico** | Consulte resultados, variações de rating, vitórias por cor, treinos e precisão das partidas revisadas. Clique em uma partida para reabri-la. |
+| **Estatísticas** | Painel pessoal offline calculado a partir do perfil local (`localStorage`), acessível pela barra lateral e pelo bloco de perfil no **Início**. Partidas revisadas antes da 3.5 podem ter dados detalhados incompletos até você revê-las novamente. |
 
 ![Exercício O salto do cavalo, com instruções e tabuleiro interativo](docs/img/aprender.png)
 
@@ -184,6 +186,7 @@ Na pesquisa de projetos públicos, cada referência ajudou a responder uma pergu
 | Como transformar uma partida em material de treino? | [Ruru Chess](https://github.com/RuruChess/ruru-chess) e [Knight’Mare Chess](https://github.com/sam-shabbir/knight-mare-chess) |
 | Como explicar um lance sem lotar a tela de variantes? | [What’s This Position](https://github.com/acunli/whatsthisposition) e [Chess Review](https://github.com/T-Julsgaard/Chess-Review) |
 | Como combinar análise de xadrez com um assistente local? | [Patzer](https://github.com/SikamikanikoBG/patzer) |
+| Como estruturar estatísticas pessoais de partidas e aberturas (referência conceitual, sem código copiado)? | [chess-opening-stats](https://github.com/cindehaa/chess-opening-stats) e [Lichess Insight](https://github.com/lichess-org/lila/tree/master/modules/insight) |
 
 A experiência anterior com o projeto de tabuleiro *Ilhas do Império* também inspirou a validação dos turnos pelo anfitrião, a indicação de presença e a retomada de partidas. Na construção do Roque, o Ollama com Qwen ajudou a gerar e revisar código. O Gemini 4 Neon pelo Antigravity e o GPT-6.2 Sol contribuíram com revisões do multiplayer e dos testes. Essas ferramentas de desenvolvimento não são necessárias para jogar.
 
@@ -213,6 +216,7 @@ flowchart TD
 | [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico, navegação, explicação de iniciante e ponte ao professor na revisão. |
 | [study.mjs](study.mjs), [learn.mjs](learn.mjs), [tactics.mjs](tactics.mjs) e [spacing.mjs](spacing.mjs) | Roteiro diário personalizado, trilhas da Academia, explicações didáticas para iniciantes, progresso local, lições, exercícios e repetição espaçada. |
 | `mentor.mjs` e `mentor.css` | Módulo de professores integrado ao botão **Professores** (`#teachers`) e à ponte da revisão. |
+| `insights.mjs` e `insights.css` | Painel offline de **Estatísticas** pessoais (`#insights`), consolidando o histórico e os resumos de revisão salvos no perfil local. |
 | `online/server.cjs` | Servidor web separado iniciado com `npm run online`, aberto no navegador padrão via botão **Internet**. |
 | [openings/](openings/), [openings.json](openings.json) e [lines.json](lines.json) | Dados de origem, nomes traduzidos, índice por posição e sequências de estudo. |
 | [lessons.json](lessons.json), [puzzles.json](puzzles.json) e [rivals.json](rivals.json) | Conteúdo das lições, exercícios táticos e parâmetros dos 48 perfis adicionais. |
@@ -242,8 +246,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3, repetição de erros, galeria de bots, roteiro diário e conexão pós-jogo. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.4/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.4/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.5/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.5/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -269,6 +273,13 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 
 <a name="retomada"></a>
 ## Onde paramos e como retomar
+
+### Novidades da versão 3.5
+
+1. **Estatísticas pessoais offline:** novo botão **Estatísticas** (`#insights`) na barra lateral, ao lado de **Histórico**, e atalho clicável no bloco de perfil (**Você + rating**) na tela **Início**.
+2. **Perfil local e revisões antigas:** tudo é calculado offline a partir dos dados salvos no perfil deste dispositivo (`localStorage`), sem conta ou envio externo. Partidas revisadas em versões anteriores podem aparecer com dados detalhados incompletos (como precisão por fase e contagem por categoria) até que sejam revistas novamente — refazer a revisão atualiza esses dados sem alterar o rating.
+3. **Referências conceituais (sem código copiado):** desenho inspirado conceitualmente em [chess-opening-stats](https://github.com/cindehaa/chess-opening-stats) e [Lichess Insight](https://github.com/lichess-org/lila/tree/master/modules/insight).
+4. **Empacotamento 3.5.0:** versão atualizada para `3.5.0` com `npm run mac` e `npm run win` apontando para `dist/v3.5`.
 
 ### Novidades da versão 3.3
 

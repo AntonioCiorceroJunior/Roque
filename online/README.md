@@ -26,7 +26,7 @@ Por padrão, o servidor sobe em `http://127.0.0.1:8787`.
 node online/test.cjs
 ```
 
-Os testes cobrem: allowlist de arquivos estáticos, cadastro/login com `scrypt` assíncrono, sessões `HttpOnly`/`SameSite`, proteção CSRF por origem, limite de corpo (`413`), rate limiting (`429`), criação/edição de perfil com bloqueio de SVG/spoofing e imutabilidade do rating inicial, fluxo Google OAuth (mock local sem internet, uso único e sem auto-vinculação por e-mail), salas privadas entre duas contas, bloqueio de terceiros (`403`), validação autoritativa de turnos e lances com `chess.js`, eventos SSE em tempo real, persistência SQLite após reinício, desistência e revanche com troca de cores.
+Os testes cobrem: allowlist de arquivos estáticos, cadastro/login com `scrypt` assíncrono, sessões `HttpOnly`/`SameSite`, proteção CSRF por origem, limite de corpo (`413`), rate limiting (`429`), criação/edição de perfil com bloqueio de SVG/spoofing e imutabilidade do rating inicial, fluxo Google OAuth (mock local sem internet, uso único e sem auto-vinculação por e-mail), salas privadas entre duas contas, bloqueio de terceiros (`403`), validação autoritativa de turnos e lances com `chess.js`, eventos SSE em tempo real, persistência SQLite após reinício, desistência, revanche com troca de cores e estatísticas pessoais (`GET /api/stats`) com isolamento de privacidade e cálculos de V/E/D e aproveitamento.
 
 ---
 
@@ -153,10 +153,11 @@ sqlite3 /var/lib/roque-online/roque-online.sqlite ".backup '/var/backups/roque-o
 
 ## Estrutura de arquivos (`online/`)
 
-- `online/server.cjs` — Servidor HTTP, allowlist estática, rotas de auth/OAuth/perfil/salas e hub SSE.
+- `online/server.cjs` — Servidor HTTP, allowlist estática, rotas de auth/OAuth/perfil/estatísticas/salas e hub SSE.
 - `online/db.cjs` — Schema SQLite (`users`, `sessions`, `oauth_states`, `rooms`) e limpeza de registros expirados.
 - `online/security.cjs` — Hash `scrypt` assíncrono, cookies, CSRF/Origin, limite de corpo, rate limit e validação binária de avatar.
 - `online/chess-rooms.cjs` — Motor autoritativo de salas privadas usando `chess.js` da raiz.
+- `online/stats.cjs` — Agregação de estatísticas pessoais (`GET /api/stats`) apenas a partir de partidas encerradas da sessão autenticada (V/E/D, aproveitamento com meio ponto por empate, desempenho por cor, motivos de término, tendências e dica proporcional à amostra).
 - `online/countries.cjs` — Lista de países/nacionalidades com bandeiras.
 - `online/public/` — Frontend responsivo pt-BR (`index.html`, `app.css`, `app.mjs`, `board.mjs`, `avatar.mjs`, `countries.mjs`).
 - `online/test.cjs` — Suíte automatizada de testes de integração.

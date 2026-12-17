@@ -410,6 +410,13 @@ $('stats').onclick = () => {
   $('modal').showModal();
 };
 
+if ($('insights')) {
+  $('insights').onclick = async () => {
+    const { openInsights } = await import('./insights.mjs');
+    await openInsights({ bots, historyList, rating, onReview: openReview });
+  };
+}
+
 window.addEventListener('reviewed', () => {
   localStorage.games = JSON.stringify(historyList);
   refreshStudyUI();

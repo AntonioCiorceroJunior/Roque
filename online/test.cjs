@@ -699,3 +699,255 @@ test('PUBLIC_URL restringe Origin exclusivamente e protege callback Google OAuth
   const loc = new URL(prodOAuth.headers.location);
   assert.equal(loc.searchParams.get('redirect_uri'), `${publicOrigin}/auth/google/callback`);
 });
+
+test('Estatísticas pessoais: privacidade, terceiros, V/E/D, aproveitamento com meio empate e exclusão de salas abertas', async (t) => {
+  const srv = await startTestServer({ dbPath: ':memory:' });
+  t.after(() => srv.closeAll());
+
+  const anon = new BrowserClient(srv.baseUrl);
+  const alice = new BrowserClient(srv.baseUrl);
+  const bob = new BrowserClient(srv.baseUrl);
+  const charlie = new BrowserClient(srv.baseUrl);
+
+  // Não autenticado deve receber 401; rota SPA /estatisticas deve responder 200; stats.cjs fora da allowlist -> 404
+  const anonStats = await anon.request('/api/stats');
+  assert.equal(anonStats.status, 401);
+  assert.equal(anonStats.headers.get('cache-control'), 'no-store');
+
+  const statsPage = await anon.request('/estatisticas');
+  assert.equal(statsPage.status, 200);
+  assert.match(statsPage.text, /viewStats/);
+  assert.match(statsPage.text, /Estatísticas/);
+
+  const blockedModule = await anon.request('/stats.cjs');
+  assert.equal(blockedModule.status, 404);
+
+  // Cadastro e perfil de Alice, Bob e Charlie (terceiro alheio)
+  const regAlice = await alice.request('/api/auth/register', {
+    method: 'POST',
+    body: { username: 'alice_stats', password: 'senha-forte-alice-123' },
+  });
+  assert.equal(regAlice.status, 201);
+  const aliceId = regAlice.data.user.id;
+
+  const regBob = await bob.request('/api/auth/register', {
+    method: 'POST',
+    body: { username: 'bob_stats', password: 'senha-forte-bob-123' },
+  });
+  assert.equal(regBob.status, 201);
+  const bobId = regBob.data.user.id;
+
+  const regCharlie = await charlie.request('/api/auth/register', {
+    method: 'POST',
+    body: { username: 'charlie_stats', password: 'senha-forte-charlie-123' },
+  });
+  assert.equal(regCharlie.status, 201);
+  const charlieId = regCharlie.data.user.id;
+
+  assert.equal(
+    (await alice.request('/api/profile', {
+      method: 'PUT',
+      body: { displayName: 'Alice Stat', countryCode: 'BR', initialRating: 1100 },
+    })).status,
+    200
+  );
+  assert.equal(
+    (await bob.request('/api/profile', {
+      method: 'PUT',
+      body: { displayName: 'Bob Stat', countryCode: 'BR', initialRating: 1050 },
+    })).status,
+    200
+  );
+  assert.equal(
+    (await charlie.request('/api/profile', {
+      method: 'PUT',
+      body: { displayName: 'Charlie Alheio', countryCode: 'PT', initialRating: 1300 },
+    })).status,
+    200
+  );
+
+  // Estado vazio antes de concluir partidas
+  const emptyStats = await alice.request('/api/stats');
+  assert.equal(emptyStats.status, 200);
+  assert.equal(emptyStats.data.stats.totalGames, 0);
+  assert.deepEqual(emptyStats.data.stats.overall, {
+    games: 0,
+    wins: 0,
+    draws: 0,
+    losses: 0,
+    points: 0,
+    scoreRate: null,
+  });
+  assert.deepEqual(emptyStats.data.stats.reasons, []);
+  assert.deepEqual(emptyStats.data.stats.recent, []);
+  assert.equal(emptyStats.data.stats.trends.direction, 'insufficient');
+  assert.equal(emptyStats.data.stats.tip.sampleLevel, 'empty');
+
+  // Cria 1 sala em espera e 1 sala ativa: NÃO devem entrar nas estatísticas
+  const waitingRoom = (
+    await alice.request('/api/rooms', {
+      method: 'POST',
+      body: { color: 'w', timeControlSec: 600, incrementSec: 0 },
+    })
+  ).data.room;
+  assert.equal(waitingRoom.status, 'waiting');
+
+  const activeRoom = (
+    await alice.request('/api/rooms', {
+      method: 'POST',
+      body: { color: 'w', timeControlSec: 600, incrementSec: 0 },
+    })
+  ).data.room;
+  assert.equal((await bob.request(`/api/rooms/${activeRoom.inviteToken}/join`, { method: 'POST', body: {} })).status, 200);
+  assert.equal(
+    (await alice.request(`/api/rooms/${activeRoom.inviteToken}/move`, { method: 'POST', body: { from: 'e2', to: 'e4' } })).status,
+    200
+  );
+
+  assert.equal((await alice.request('/api/stats')).data.stats.totalGames, 0);
+  assert.equal((await bob.request('/api/stats')).data.stats.totalGames, 0);
+
+  // Partida 1: Alice (Brancas) perde por xeque-mate para Bob (Pretas) — Mate do Louco (4 lances)
+  const g1 = (
+    await alice.request('/api/rooms', {
+      method: 'POST',
+      body: { color: 'w', timeControlSec: 600, incrementSec: 0 },
+    })
+  ).data.room;
+  assert.equal((await bob.request(`/api/rooms/${g1.inviteToken}/join`, { method: 'POST', body: {} })).status, 200);
+  assert.equal((await alice.request(`/api/rooms/${g1.inviteToken}/move`, { method: 'POST', body: { from: 'f2', to: 'f3' } })).status, 200);
+  assert.equal((await bob.request(`/api/rooms/${g1.inviteToken}/move`, { method: 'POST', body: { from: 'e7', to: 'e5' } })).status, 200);
+  assert.equal((await alice.request(`/api/rooms/${g1.inviteToken}/move`, { method: 'POST', body: { from: 'g2', to: 'g4' } })).status, 200);
+  const g1End = await bob.request(`/api/rooms/${g1.inviteToken}/move`, { method: 'POST', body: { from: 'd8', to: 'h4' } });
+  assert.equal(g1End.status, 200);
+  assert.equal(g1End.data.room.status, 'finished');
+  assert.equal(g1End.data.room.resultReason, 'checkmate');
+
+  // Partida 2: Alice (Brancas) vence Bob (Pretas) por desistência (1 lance)
+  const g2 = (
+    await alice.request('/api/rooms', {
+      method: 'POST',
+      body: { color: 'w', timeControlSec: 300, incrementSec: 2 },
+    })
+  ).data.room;
+  assert.equal((await bob.request(`/api/rooms/${g2.inviteToken}/join`, { method: 'POST', body: {} })).status, 200);
+  assert.equal((await alice.request(`/api/rooms/${g2.inviteToken}/move`, { method: 'POST', body: { from: 'e2', to: 'e4' } })).status, 200);
+  const g2End = await bob.request(`/api/rooms/${g2.inviteToken}/resign`, { method: 'POST', body: {} });
+  assert.equal(g2End.status, 200);
+  assert.equal(g2End.data.room.resultReason, 'resign');
+
+  // Partida 3 (revanche com troca de cores): Bob (Brancas) e Alice (Pretas) empatam por acordo (2 lances)
+  assert.equal((await bob.request(`/api/rooms/${g2.inviteToken}/rematch`, { method: 'POST', body: {} })).status, 200);
+  const g3Create = await alice.request(`/api/rooms/${g2.inviteToken}/rematch`, { method: 'POST', body: {} });
+  assert.equal(g3Create.status, 200);
+  const g3 = g3Create.data.rematchRoom;
+  assert.equal(g3.myColor, 'b');
+  assert.equal((await bob.request(`/api/rooms/${g3.inviteToken}/move`, { method: 'POST', body: { from: 'd2', to: 'd4' } })).status, 200);
+  assert.equal((await alice.request(`/api/rooms/${g3.inviteToken}/move`, { method: 'POST', body: { from: 'd7', to: 'd5' } })).status, 200);
+  assert.equal(
+    (await alice.request(`/api/rooms/${g3.inviteToken}/draw`, { method: 'POST', body: { action: 'offer' } })).status,
+    200
+  );
+  const g3End = await bob.request(`/api/rooms/${g3.inviteToken}/draw`, { method: 'POST', body: { action: 'accept' } });
+  assert.equal(g3End.status, 200);
+  assert.equal(g3End.data.room.result, '1/2-1/2');
+  assert.equal(g3End.data.room.resultReason, 'draw_agreed');
+
+  // Verificação após 3 partidas encerradas (com 1 sala em espera e 1 sala ativa ainda abertas)
+  const aliceStats3 = await alice.request('/api/stats');
+  assert.equal(aliceStats3.status, 200);
+  assert.equal(aliceStats3.headers.get('cache-control'), 'no-store');
+  const a3 = aliceStats3.data.stats;
+  assert.equal(a3.totalGames, 3);
+  assert.deepEqual(a3.overall, { games: 3, wins: 1, draws: 1, losses: 1, points: 1.5, scoreRate: 50 });
+  assert.deepEqual(a3.byColor.white, { games: 2, wins: 1, draws: 0, losses: 1, points: 1, scoreRate: 50 });
+  assert.deepEqual(a3.byColor.black, { games: 1, wins: 0, draws: 1, losses: 0, points: 0.5, scoreRate: 50 });
+  assert.deepEqual(
+    a3.recent.map((r) => r.outcome),
+    ['draw', 'win', 'loss']
+  );
+  assert.deepEqual(
+    a3.recent.map((r) => r.color),
+    ['b', 'w', 'w']
+  );
+  assert.equal(a3.trends.recentWindow, 3);
+  assert.equal(a3.trends.recentRecord.scoreRate, 50);
+  assert.deepEqual(a3.trends.currentStreak, { type: 'draw', count: 1 });
+  assert.equal(a3.trends.bestWinStreak, 1);
+  assert.equal(a3.trends.direction, 'insufficient');
+  assert.equal(a3.trends.avgMoveCount, 2.3);
+  assert.equal(a3.tip.sampleLevel, 'small');
+  assert.equal(a3.reasons.length, 3);
+
+  const bobStats3 = await bob.request('/api/stats');
+  assert.equal(bobStats3.status, 200);
+  const b3 = bobStats3.data.stats;
+  assert.equal(b3.totalGames, 3);
+  assert.deepEqual(b3.overall, { games: 3, wins: 1, draws: 1, losses: 1, points: 1.5, scoreRate: 50 });
+  assert.deepEqual(b3.byColor.black, { games: 2, wins: 1, draws: 0, losses: 1, points: 1, scoreRate: 50 });
+  assert.deepEqual(b3.byColor.white, { games: 1, wins: 0, draws: 1, losses: 0, points: 0.5, scoreRate: 50 });
+  assert.deepEqual(
+    b3.recent.map((r) => r.outcome),
+    ['draw', 'loss', 'win']
+  );
+
+  // Encerra a sala ativa (4ª partida: Alice vence por desistência -> 2V 1E 1D = 2,5 / 4 = 62,5%)
+  assert.equal((await bob.request(`/api/rooms/${activeRoom.inviteToken}/resign`, { method: 'POST', body: {} })).status, 200);
+
+  const aliceStats4 = await alice.request('/api/stats');
+  assert.equal(aliceStats4.status, 200);
+  const a4 = aliceStats4.data.stats;
+  assert.equal(a4.totalGames, 4);
+  assert.deepEqual(a4.overall, { games: 4, wins: 2, draws: 1, losses: 1, points: 2.5, scoreRate: 62.5 });
+  assert.deepEqual(a4.byColor.white, { games: 3, wins: 2, draws: 0, losses: 1, points: 2, scoreRate: 66.7 });
+  assert.deepEqual(a4.byColor.black, { games: 1, wins: 0, draws: 1, losses: 0, points: 0.5, scoreRate: 50 });
+  assert.equal(a4.tip.sampleLevel, 'moderate');
+
+  const bobStats4 = await bob.request('/api/stats');
+  assert.equal(bobStats4.status, 200);
+  const b4 = bobStats4.data.stats;
+  assert.equal(b4.totalGames, 4);
+  assert.deepEqual(b4.overall, { games: 4, wins: 1, draws: 1, losses: 2, points: 1.5, scoreRate: 37.5 });
+  const bobResignReason = b4.reasons.find((r) => r.reason === 'resign');
+  assert.deepEqual(bobResignReason, { reason: 'resign', count: 2, wins: 0, draws: 0, losses: 2, share: 50 });
+  assert.equal(b4.tip.sampleLevel, 'moderate');
+
+  // Privacidade: terceiro usuário (Charlie) vê apenas 0 jogos e não consegue consultar dados de Alice ou Bob via userId
+  const charlieOwn = await charlie.request('/api/stats');
+  assert.equal(charlieOwn.status, 200);
+  assert.equal(charlieOwn.data.stats.totalGames, 0);
+  assert.equal(charlieOwn.data.stats.tip.sampleLevel, 'empty');
+
+  const charlieIdorQuery = await charlie.request(`/api/stats?userId=${encodeURIComponent(aliceId)}`);
+  assert.equal(charlieIdorQuery.status, 200);
+  assert.equal(charlieIdorQuery.data.stats.totalGames, 0);
+  assert.deepEqual(charlieIdorQuery.data.stats.recent, []);
+
+  const charlieIdorSnake = await charlie.request(`/api/stats?user_id=${encodeURIComponent(bobId)}`);
+  assert.equal(charlieIdorSnake.status, 200);
+  assert.equal(charlieIdorSnake.data.stats.totalGames, 0);
+
+  const charlieIdorPath = await charlie.request(`/api/stats/${encodeURIComponent(aliceId)}`);
+  assert.equal(charlieIdorPath.status, 404);
+
+  // Resposta não expõe dados do adversário, tokens de sala, senhas nem métricas inventadas
+  for (const forbidden of [
+    bobId,
+    'Bob Stat',
+    charlieId,
+    'Charlie Alheio',
+    waitingRoom.inviteToken,
+    activeRoom.inviteToken,
+    g1.inviteToken,
+    'password',
+    'google_sub',
+  ]) {
+    assert.ok(!aliceStats4.text.includes(forbidden), `GET /api/stats não deve expor "${forbidden}"`);
+  }
+
+  // Rating provisório permanece inalterado
+  const aliceMe = await alice.request('/api/me');
+  assert.equal(aliceMe.status, 200);
+  assert.equal(aliceMe.data.user.initialRating, 1100);
+  assert.equal(aliceMe.data.user.ratingProvisional, true);
+});

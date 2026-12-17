@@ -17,6 +17,7 @@ const ICONS = {
   teacher: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z"/><path d="M6.5 11.4V16c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.6"/><path d="M21 10v5.5"/></svg>`,
   tactics: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>`,
   chevron: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>`,
+  chart: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>`,
   flame: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.6 2.8 5 4.8 5 9a5 5 0 1 1-10 0c0-2.1 1-4.1 2.5-5.6.2 1.4 1 2.4 2 2.9-.5-2.1-.3-4.2.5-6.3Z"/></svg>`,
   emptyBoard: `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17"/><path d="M3.5 12h17"/><rect x="12" y="3.5" width="8.5" height="8.5" fill="currentColor" opacity="0.18" stroke="none"/><rect x="3.5" y="12" width="8.5" height="8.5" fill="currentColor" opacity="0.18" stroke="none"/></svg>`
 };
@@ -398,26 +399,31 @@ export function initHome({ bots = [], getRating, getHistory, onReview, hasGame, 
             <h1 class="home-title">Início</h1>
             <p class="home-subtitle">${esc(subtitleText)}</p>
           </div>
-          <div class="home-profile" aria-label="Resumo pessoal">
-            <div class="home-profile-id">
-              <div class="home-profile-badge">${ICONS.crownKnight}</div>
-              <div class="home-profile-meta">
+          <button type="button" id="homeProfileStats" class="home-profile" aria-label="Abrir estatísticas pessoais · Você · Rating ${esc(rating)}">
+            <span class="home-profile-id">
+              <span class="home-profile-badge">${ICONS.crownKnight}</span>
+              <span class="home-profile-meta">
                 <span class="home-profile-name">Você</span>
                 <span class="home-profile-record">${esc(recordText)}</span>
-              </div>
-            </div>
+              </span>
+            </span>
             <span class="home-profile-divider" aria-hidden="true"></span>
-            <div class="home-rating-box">
+            <span class="home-rating-box">
               <span class="home-rating-label">Rating</span>
               <strong class="home-rating-value">${esc(rating)}</strong>
-            </div>
+            </span>
             ${plan.streak > 0 ? `
               <span class="home-streak-pill" title="Sequência de dias no roteiro">
                 ${ICONS.flame}
                 <span>${plan.streak}d</span>
               </span>
             ` : ''}
-          </div>
+            <span class="home-profile-cta">
+              ${ICONS.chart}
+              <span>Estatísticas</span>
+              <span class="home-profile-chevron" aria-hidden="true">${ICONS.chevron}</span>
+            </span>
+          </button>
         </div>
 
         <div class="home-grid">
@@ -548,6 +554,10 @@ export function initHome({ bots = [], getRating, getHistory, onReview, hasGame, 
     }
 
     // Bind de ações da Home
+    root.querySelector('#homeProfileStats')?.addEventListener('click', () => {
+      document.getElementById('insights')?.click();
+    });
+
     root.querySelector('#homeBots')?.addEventListener('click', () => {
       document.getElementById('play')?.click();
     });

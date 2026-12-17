@@ -77,9 +77,30 @@ html[data-ui-theme="dark"] body.roque-view-home header nav #play:hover {
 }
 
 @media (max-height: 760px) {
-  body > header nav button {
+  body > header {
+    padding-top: 7px;
+    padding-bottom: 6px;
+  }
+
+  body > header nav {
+    margin-top: 5px;
+    gap: 1px;
+  }
+
+  body > header nav > button {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  body > header nav > #plan,
+  body > header nav > #learn {
+    padding-top: 4px;
+  }
+
+  body > header nav > #teachers,
+  body > header nav > #stats {
+    margin-top: 2px;
     padding-top: 5px;
-    padding-bottom: 5px;
   }
 }
 
@@ -237,13 +258,27 @@ html[data-ui-theme="dark"] #homeView {
 #homeView .home-profile {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 14px 8px 10px;
+  gap: 12px;
+  padding: 8px 12px 8px 10px;
   border-radius: 14px;
   background: var(--hm-surface);
   border: 1px solid var(--hm-border);
   box-shadow: var(--hm-shadow-card);
+  color: var(--hm-ink);
+  text-align: left;
   flex: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+#homeView .home-profile:hover {
+  background: var(--hm-surface);
+  border-color: var(--hm-petrol);
+  box-shadow: var(--hm-shadow-hover);
+  transform: translateY(-1px);
+}
+
+#homeView .home-profile:active {
+  transform: translateY(0);
 }
 
 #homeView .home-profile-id {
@@ -338,6 +373,49 @@ html[data-ui-theme="dark"] #homeView {
 #homeView .home-streak-pill svg {
   width: 13px;
   height: 13px;
+}
+
+#homeView .home-profile-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--hm-petrol-soft);
+  border: 1px solid var(--hm-petrol-border);
+  color: var(--hm-petrol);
+  font-size: 11.5px;
+  font-weight: 850;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#homeView .home-profile-cta svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+#homeView .home-profile-chevron {
+  display: inline-flex;
+  align-items: center;
+}
+
+#homeView .home-profile-chevron svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.15s ease;
+}
+
+#homeView .home-profile:hover .home-profile-cta {
+  background: var(--hm-petrol);
+  border-color: var(--hm-petrol);
+  color: var(--hm-on-petrol);
+}
+
+#homeView .home-profile:hover .home-profile-chevron svg {
+  transform: translateX(2px);
 }
 
 /* ==========================================================================
@@ -1202,6 +1280,16 @@ html[data-ui-theme="dark"] #homeView {
     font-size: 24px;
   }
 
+  #homeView .home-profile {
+    gap: 10px;
+    padding: 7px 10px 7px 9px;
+  }
+
+  #homeView .home-profile-cta {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
   /* Em 940×720 o Hero mantém toda a largura; Adversários e Estudo/Recentes ficam lado a lado */
   #homeView .home-grid {
     grid-template-columns: minmax(0, 1.18fr) minmax(256px, 0.88fr);
@@ -1280,5 +1368,6 @@ html[data-ui-theme="dark"] #homeView {
   #homeView .home-profile {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
   }
 }
