@@ -237,3 +237,15 @@ $('theme').onclick=()=>document.body.dataset.palette=localStorage.palette=(Numbe
 document.body.dataset.palette=localStorage.palette||'0';
 $('sound').onclick=()=>{localStorage.sound=localStorage.sound==='1'?'0':'1';$('sound').textContent=localStorage.sound==='1'?'Som ✓':'Som'};
 if(localStorage.sound==='1')$('sound').textContent='Som ✓';
+
+$('friends').onclick=async()=>{
+  const ips=await window.rooms.networks();
+  $('content').innerHTML='<h2>Jogar com amigos</h2><p>Use uma rede privada de confiança. Quem receber o convite poderá jogar com as pretas pelo navegador. A conexão local usa HTTP sem criptografia.</p><select id="network" aria-label="Rede da sala"></select><button id="host" class="primary">Abrir sala</button><p id="notice">Fechar a janela da sala encerra a partida. A mesa funciona sem relógio e sem pontos.</p>';
+  for(const ip of ips)$('network').add(new Option('Rede local · '+ip,ip));
+  $('network').add(new Option('Só neste computador','127.0.0.1'));
+  $('host').onclick=async()=>{
+    try{if(await window.rooms.open($('network').value))return $('modal').close()}catch{}
+    $('notice').textContent='Não foi possível abrir a sala. Confira a rede selecionada.';
+  };
+  $('modal').showModal();
+};

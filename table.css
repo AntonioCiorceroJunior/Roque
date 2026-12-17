@@ -1,0 +1,109 @@
+:root {
+  --bg-color: #101b20;
+  --text-color: white;
+  --gold-color: #efbe72;
+  --dark-teal: #101b20;
+  --light-teal: #62938c;
+  --light-gold: #efdfc3;
+  --red-color: red;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: system-ui;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+}
+
+main {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  padding: 20px;
+}
+
+#board {
+  width: min(60vw, 76vh, 740px);
+  height: min(60vw, 76vh, 740px);
+  position: relative;
+}
+
+cg-board {
+  width: 100%;
+  height: 100%;
+  background: conic-gradient(from 90deg, var(--light-teal) 25%, var(--light-gold) 0 50%, var(--light-teal) 0 75%, var(--light-gold) 0);
+  background-size: 25% 25%;
+}
+
+cg-board square.last-move, cg-board square.selected {
+  opacity: 0.5;
+  background-color: var(--gold-color);
+}
+
+cg-board square.move-dest {background:radial-gradient(#10272a88 22%,transparent 24%)}
+cg-board square.check {background:radial-gradient(#e94636 25%,transparent 72%)}
+aside {
+  background-color: #192a30;
+  border-radius: 8px;
+  width: 285px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+input, button {
+  width: 100%;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  border: none;
+  padding: 10px;
+  margin-top: 10px;
+}
+
+#copy, #again {
+  background-color: var(--gold-color);
+  color: black;
+}
+
+#moves {
+  max-height: 22vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 850px) {
+  main {
+    flex-direction: column;
+  }
+
+  #board {
+    width: 92vw;
+    height: 92vw;
+  }
+
+  aside {
+    width: 92vw;
+    box-sizing: border-box;
+  }
+}
+header {padding:16px 4vw;background:#192a30;color:#a8daba;font-size:14px}
+strong {font:700 26px Georgia;color:#efbe72}
+#board {flex-shrink:0}
+cg-board {border-radius:6px;box-shadow:0 12px 35px #0003}
+aside {border-radius:16px;min-width:230px}
+input,button {box-sizing:border-box;border-radius:8px;font:500 15px system-ui}
+button {cursor:pointer;font-weight:bold}
+button:disabled {opacity:.5}
+h2 {font-size:21px;margin:0 0 12px}
+#moves {line-height:1.7;font-family:monospace;white-space:pre-wrap}
+#color {font-size:14px;color:#acdcd0}
+dialog {background:#192a30;border-radius:16px}
+@media(max-width:850px){main{gap:12px;padding:14px 0}aside{padding:16px}header{font-size:12px}strong{font-size:22px}}

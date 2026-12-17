@@ -47,3 +47,15 @@ O projeto usa [chess.js](https://github.com/jhlywa/chess.js), [Chessground](http
 A pasta ai contém o modelo Maia-3 5M e o runtime WebAssembly para uso local. O modelo já vem no pacote [maia3-js](https://www.npmjs.com/package/maia3-js). O wrapper de inferência é gerado de human.mjs via esbuild usando o alias onnxruntime-web/wasm. Consulte [Maia-3](https://github.com/CSSLab/maia3) e as licenças em ai antes de qualquer distribuição. Os perfis não têm equivalência garantida com ratings de plataformas de terceiros.
 
 Os pacotes da versão 2 ficam em dist/v2. O app não inclui servidor e não publica partidas na internet.
+
+## Roque 2.1 · Amigos
+
+Os pacotes novos ficam em `dist/v2.1`. O modo de bots continua offline. Apenas **Amigos → Abrir sala** inicia o servidor temporário.
+
+1. Na mesma rede privada, selecione o IP do computador ligado ao Wi-Fi. Para testar com um segundo navegador no próprio computador, escolha **Só neste computador**.
+2. Clique em **Copiar convite** e compartilhe o link completo em privado. A outra pessoa pode abrir pelo navegador, sem instalar o app. Não compartilhe o endereço da janela do anfitrião.
+3. O anfitrião começa de brancas. Após o resultado, ambos podem pedir revanche para trocar as cores.
+
+Quem possui o convite controla a mesma vaga de convidado. O link também permite voltar à partida enquanto a janela do anfitrião continuar aberta. A conexão HTTP local não tem criptografia. Use uma rede confiável, sem redirecionar portas para a internet. Redes de visitantes podem bloquear conexões entre aparelhos.
+
+A sala não usa relógio, dicas, histórico permanente ou ranking. Fechar a janela da sala encerra o servidor e apaga a partida. Não há publicação automática nem integração com Discord.

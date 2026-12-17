@@ -214,3 +214,7 @@ nav button{padding:9px 11px} nav {align-items:center}
 #badge {position:absolute;z-index:12;padding:3px 5px;border-radius:15px;color:white;font:bold 15px system-ui;transform:translate(-50%,-50%);border:2px solid #12232a;pointer-events:none}
 #balance {position:absolute;top:0;bottom:0;left:-12px;width:7px;border-radius:5px;background:linear-gradient(to top,#f8ece0 var(--edge),#060b10 var(--edge))}
 #position:has(.orientation-black) #balance {transform:rotate(180deg)}
+#friends {background:#27443e;color:#abe1ca}
+#network{margin-top:16px;width:100%}
+#content:has(#network) p {margin-top:13px;color:#c3d4d5}
+@media(max-width:1100px){header nav{gap:1px}header nav button{padding-inline:6px}header nav span{display:none}}

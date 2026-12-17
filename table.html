@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roque</title><link rel="icon" href="data:,">
+    <link rel="stylesheet" href="ground.css">
+    <link rel="stylesheet" href="pieces.css">
+    <link rel="stylesheet" href="table.css">
+</head>
+<body>
+    <header>
+        <strong>♞ Roque</strong>
+        <span id="presence"></span>
+    </header>
+    <main>
+        <div id="board"></div>
+        <aside>
+            <h2 id="status">Conectando…</h2>
+            <div id="share" hidden>
+                <label for="invite">Convite para a mesma rede</label>
+                <input type="text" id="invite" readonly>
+                <button id="copy">Copiar convite</button>
+            </div>
+            <p id="color"></p><div id="moves"></div>
+            <button id="resign" disabled>Desistir</button>
+            <button id="again" hidden>Revanche</button>
+        </aside>
+    </main>
+    <dialog id="promo">
+        <form method="dialog">
+            <button value="q">Dama</button>
+            <button value="r">Torre</button>
+            <button value="b">Bispo</button>
+            <button value="n">Cavalo</button>
+        </form>
+    </dialog>
+    <script type="module" src="board.mjs"></script>
+</body>
+</html>

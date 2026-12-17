@@ -67,3 +67,25 @@ require('electron').ipcMain.handle('explain', async (_,fen,moves,move)=>{
   const answer=(await res.json()).response;
   return 'IA local · '+fact+'. '+answer;
 });
+
+let tableWindow,opening=false;
+const {ipcMain}=require('electron');
+const addresses=()=>Object.values(require('node:os').networkInterfaces()).flat().filter(i=>!i.internal&&i.family==='IPv4'&&/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(i.address)).map(i=>i.address);
+ipcMain.handle('networks',e=>e.sender===mainWindow.webContents?addresses():[]);
+ipcMain.handle('table',async(e,address)=>{
+  if(e.sender!==mainWindow.webContents || opening)return false;
+  if(tableWindow){tableWindow.focus();return true}
+  if(!addresses().includes(address)&&address!=='127.0.0.1')return false;
+  opening=true;
+  try{return await openTable(address)}finally{opening=false}
+});
+async function openTable(address){
+  const room=await require('./room.cjs')(address);
+  const win=tableWindow=new BrowserWindow({title:'Roque · Sala privada',width:1110,height:810,autoHideMenuBar:true,webPreferences:{partition:'roque-table',sandbox:true,contextIsolation:true,nodeIntegration:false}});
+  win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  win.webContents.on('will-navigate',e=>e.preventDefault());
+  win.webContents.session.setPermissionRequestHandler((wc,permission,callback)=>callback(false));
+  win.on('closed',()=>{room.close();tableWindow=null});
+  try{await win.loadURL(room.host);return true}
+  catch{win.destroy();return false}
+}
