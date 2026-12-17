@@ -1,10 +1,11 @@
-/* Roque — Controle de tema da interface (Café padrão / Escuro original)
+/* Roque — Controle de tema da interface (Névoa padrão / Escuro original)
  * Persistido em localStorage separado de localStorage.palette (#theme do tabuleiro).
+ * Mantém compatibilidade total com a chave 'roqueUiTheme' e o valor salvo 'cafe'/'dark'.
  */
 
 export const UI_THEME_STORAGE_KEY = 'roqueUiTheme';
 
-const CAFE_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>';
+const NEVOA_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>';
 
 const DARK_ICON = '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 
@@ -24,18 +25,18 @@ function writeUiTheme(theme) {
 
 function updateToggleButton(btn, theme) {
   if (!btn) return;
-  const isCafe = theme !== 'dark';
-  btn.setAttribute('aria-pressed', String(isCafe));
+  const isLight = theme !== 'dark';
+  btn.setAttribute('aria-pressed', String(isLight));
   btn.setAttribute(
     'aria-label',
-    isCafe
-      ? 'Visual Café ativo. Alternar para interface escura original'
-      : 'Visual escuro original ativo. Alternar para interface Café'
+    isLight
+      ? 'Visual Névoa ativo. Alternar para interface escura original'
+      : 'Visual escuro original ativo. Alternar para interface Névoa'
   );
-  btn.title = isCafe
-    ? 'Interface: Café (clique para alternar para Escuro original)'
-    : 'Interface: Escuro original (clique para alternar para Café)';
-  btn.innerHTML = `<span class="ui-theme-label">${isCafe ? CAFE_ICON : DARK_ICON}<span class="word">${isCafe ? 'Café' : 'Escuro'}</span></span><span class="ui-theme-track" aria-hidden="true"><span class="ui-theme-thumb"></span></span>`;
+  btn.title = isLight
+    ? 'Interface: Névoa (clique para alternar para Escuro original)'
+    : 'Interface: Escuro original (clique para alternar para Névoa)';
+  btn.innerHTML = `<span class="ui-theme-label">${isLight ? NEVOA_ICON : DARK_ICON}<span class="word">${isLight ? 'Névoa' : 'Escuro'}</span></span><span class="ui-theme-track" aria-hidden="true"><span class="ui-theme-thumb"></span></span>`;
 }
 
 export function applyUiTheme(theme, { persist = true } = {}) {

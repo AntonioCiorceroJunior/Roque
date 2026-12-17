@@ -1,3 +1,5 @@
+import { portrait } from './portraits.mjs';
+
 export const BASE_BOTS = [
   ['Pingo', 400, 0, 3, 0.7],
   ['Luna', 800, 1, 5, 0.32],
@@ -46,24 +48,6 @@ const STYLE_NOTES = [
   'Valoriza casas centrais como d4, d5, e4 e e5 para ganhar espaço.',
   'Prioriza desenvolver cavalos, bispos e proteger o rei com o roque.'
 ];
-
-const PALETTES = [
-  { bg: '#213733', accent: '#7cd2ae', cloth: '#346356', trim: '#b7db7c', extra: '#162724' },
-  { bg: '#372e22', accent: '#e7c26e', cloth: '#685032', trim: '#f4dc95', extra: '#251e16' },
-  { bg: '#223145', accent: '#7eb9ec', cloth: '#355072', trim: '#a6d6fa', extra: '#162130' },
-  { bg: '#3f282a', accent: '#e7927e', cloth: '#734042', trim: '#f6b9a8', extra: '#2a1a1c' },
-  { bg: '#26362d', accent: '#9fd07c', cloth: '#405d43', trim: '#cbe8a6', extra: '#19241e' },
-  { bg: '#312942', accent: '#be9fed', cloth: '#544372', trim: '#dac9fa', extra: '#201a2d' },
-  { bg: '#1e363e', accent: '#6fd0dd', cloth: '#2f5d6b', trim: '#a5e8f2', extra: '#13242a' },
-  { bg: '#3d3025', accent: '#dfa86e', cloth: '#6a4e36', trim: '#f2ca9b', extra: '#281f17' },
-  { bg: '#2f3526', accent: '#c4cf74', cloth: '#525c39', trim: '#e1ea9e', extra: '#1f2419' },
-  { bg: '#3b2938', accent: '#e098c0', cloth: '#68425f', trim: '#f2c1dc', extra: '#261a24' },
-  { bg: '#21333b', accent: '#77c2d6', cloth: '#345563', trim: '#aadced', extra: '#162228' },
-  { bg: '#362d2a', accent: '#d89b82', cloth: '#5d4943', trim: '#ecc1ae', extra: '#231c1a' }
-];
-
-const SKIN_TONES = ['#f5dfc8', '#ecc8a7', '#dfb28a', '#c99268', '#a6704c', '#82543a'];
-const HAIR_COLORS = ['#1b2126', '#3a271f', '#593e2e', '#26303d', '#734c31', '#483148', '#2a3a32', '#8f5938', '#b7894c', '#c8ced4'];
 
 const BASE_PERSONAS = [
   { archetype: 'Acolhedor', voice: 'pingo', motto: 'Cada lance é uma descoberta — sem pressa!' },
@@ -283,166 +267,11 @@ export function botContextualLine(index, bots, event, detail = {}) {
   return text;
 }
 
-function tierCrownSvg(tierId, color) {
-  if (tierId === 'iniciante') {
-    return `<circle cx="32" cy="11" r="4.2" fill="${color}"/><rect x="27" y="14.5" width="10" height="2.4" rx="1.2" fill="${color}"/>`;
-  }
-  if (tierId === 'casual') {
-    return `<path d="M25 17c1-5 5-8 10-8 2.5 0 4 1.6 4 3.5-2.2.3-3.6 1.5-3.6 3.5v1z" fill="${color}"/>`;
-  }
-  if (tierId === 'intermediario') {
-    return `<path d="M32 7.5c3.2 2.4 5.2 5.4 5.2 8.5H26.8c0-3.1 2-6.1 5.2-8.5z" fill="${color}"/><circle cx="32" cy="6.8" r="1.8" fill="${color}"/>`;
-  }
-  if (tierId === 'avancado') {
-    return `<path d="M24 16.5V10h3.5v2.4h2.8V10h3.4v2.4h2.8V10H40v6.5z" fill="${color}"/>`;
-  }
-  return `<path d="M23 16.5 25 9.5l5 3.6L32 7.5l2 5.6 5-3.6 2 7z" fill="${color}"/><circle cx="32" cy="6.8" r="1.6" fill="${color}"/>`;
-}
-
-function bgPatternSvg(styleIndex, accent) {
-  const s = styleIndex < 0 ? 5 : styleIndex;
-  if (s === 0) return `<circle cx="52" cy="14" r="13" fill="${accent}" opacity="0.14"/><circle cx="12" cy="52" r="10" fill="${accent}" opacity="0.1"/>`;
-  if (s === 1) return `<path d="M46 6 58 18M40 6 58 24M52 6 58 12" stroke="${accent}" stroke-width="2" opacity="0.22" stroke-linecap="round"/>`;
-  if (s === 2) return `<polygon points="52,8 58,14 52,20 46,14" fill="${accent}" opacity="0.18"/><polygon points="12,12 16,16 12,20 8,16" fill="${accent}" opacity="0.14"/>`;
-  if (s === 3) return `<rect x="44" y="8" width="12" height="12" rx="2" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.22"/><rect x="8" y="44" width="10" height="10" rx="2" fill="${accent}" opacity="0.12"/>`;
-  if (s === 4) return `<path d="M8 18Q18 8 28 18M38 14Q48 4 58 14" fill="none" stroke="${accent}" stroke-width="2" opacity="0.2" stroke-linecap="round"/>`;
-  return `<circle cx="32" cy="32" r="25" fill="none" stroke="${accent}" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.22"/>`;
-}
-
 export function botAvatarSvg(index, bots) {
-  const meta = getBotMeta(index, bots);
-  const hash = ((index + 1) * 2654435761 ^ (meta.name.charCodeAt(0) * 97 + (meta.name.charCodeAt(1) || 11) * 31 + meta.elo * 7)) >>> 0;
-  const pal = PALETTES[index < 5 ? index : (index * 5 + (hash % 7)) % PALETTES.length];
-  const skin = SKIN_TONES[index < 5 ? [0, 1, 2, 3, 1][index] : (hash >> 4) % SKIN_TONES.length];
-  const hair = HAIR_COLORS[index < 5 ? [4, 0, 1, 5, 9][index] : (hash >> 8) % HAIR_COLORS.length];
-  const ring = meta.engineKey === 'stockfish' ? '#e8c67c' : '#85d6b5';
-
-  // Distinctive silhouettes & props across the 53 characters
-  const hairType = index < 5 ? [3, 4, 0, 5, 6][index] : (index + (hash >> 12)) % 8;
-  const mouthType = index < 5 ? [0, 2, 1, 3, 3][index] : (hash >> 15) % 5;
-  const browType = index < 5 ? [0, 1, 2, 2, 3][index] : (hash >> 18) % 4;
-  const outfitType = index < 5 ? [1, 0, 2, 3, 2][index] : (hash >> 20) % 4;
-  const glassType = index === 2 ? 1 : (index < 5 ? 0 : (hash % 7 === 1 ? 1 : hash % 7 === 4 ? 2 : 0));
-  const hasBeard = index === 4 || (index >= 5 && (hash >> 22) % 7 === 0);
-  const hasFreckles = index === 0 || (index >= 5 && (hash >> 24) % 5 === 0);
-  const hasBlush = index === 0 || index === 1 || (index >= 5 && (hash >> 25) % 4 === 1);
-  const hasEarring = index === 3 || (index >= 5 && (hash >> 26) % 5 === 2);
-  const hasCap = index === 0 || (index >= 5 && (hash >> 27) % 8 === 0);
-  const hasHeadband = index === 3 || (index >= 5 && !hasCap && (hash >> 28) % 7 === 0);
-
-  // Back hair for longer styles
-  const backHairSvg = hairType === 4
-    ? `<path d="M18 33c0-10 6-16 14-16s14 6 14 16v12c-3 2-6 3-14 3s-11-1-14-3z" fill="${hair}"/>`
-    : hairType === 5
-      ? `<circle cx="32" cy="14" r="5.5" fill="${hair}"/><path d="M19 32c0-8.5 5.6-14 13-14s13 5.5 13 14v6c-3 2-7 3-13 3s-10-1-13-3z" fill="${hair}"/>`
-      : hairType === 7
-        ? `<circle cx="20" cy="34" r="6" fill="${hair}"/><circle cx="44" cy="34" r="6" fill="${hair}"/><circle cx="22" cy="24" r="5.5" fill="${hair}"/><circle cx="42" cy="24" r="5.5" fill="${hair}"/><circle cx="32" cy="20" r="6.5" fill="${hair}"/>`
-        : '';
-
-  const frontHairSvg = hasCap
-    ? `<path d="M19 29c1-7.5 6-11.5 13-11.5S44 21.5 45 29z" fill="${pal.cloth}" stroke="${pal.trim}" stroke-width="1.4"/><path d="M17 29.2c5-2.2 25-2.2 31 .2-4 1.6-26 1.6-31-.2z" fill="${pal.accent}"/>`
-    : hairType === 0
-      ? `<path d="M20 31c0-8 5.2-13 12-13s12 5 12 13c-3-3.4-7-5-12-5s-9 1.6-12 5z" fill="${hair}"/>`
-      : hairType === 1
-        ? `<path d="M19.5 32.5c0-9 5.5-14.5 12.5-14.5s12.5 5.5 12.5 14.5c-2.6-4.2-6.5-6.6-12.5-6.6s-9.9 2.4-12.5 6.6z" fill="${hair}"/>`
-        : hairType === 2
-          ? `<path d="M20.5 30.5c0-7.5 4.8-12.5 11.5-12.5 6.6 0 11.5 5 11.5 12.5-3.4-2.2-8-4.8-14.5-4-3.4.4-6.2 1.8-8.5 4z" fill="${hair}"/>`
-          : hairType === 3
-            ? `<path d="M20 31c.6-8 5.5-13 12-13s11.4 5 12 13c-2.2-2.8-5.2-4.4-9-5l-3-3.2-3 3.2c-3.8.6-6.8 2.2-9 5z" fill="${hair}"/><path d="M28 19l4-4 3 4.2 3.5-2.2-.8 4.4z" fill="${hair}"/>`
-            : hairType === 4
-              ? `<path d="M20 31c1-7.2 5.4-12 12-12 6.8 0 11 4.8 12 12-3.5-3.2-7.5-5.2-14.5-4.4-3.8.5-7 2-9.5 4.4z" fill="${hair}"/>`
-              : hairType === 5
-                ? `<path d="M20.5 30.5c1-7 5.2-11.5 11.5-11.5s10.5 4.5 11.5 11.5c-3.2-3-7-4.4-11.5-4.4s-8.3 1.4-11.5 4.4z" fill="${hair}"/>`
-                : hairType === 6
-                  ? `<path d="M20.5 29.5c.8-6.8 5.4-11 11.5-11s10.7 4.2 11.5 11c-2.8-2.4-6.8-3.8-11.5-3.8s-8.7 1.4-11.5 3.8z" fill="${hair}"/>`
-                  : `<path d="M20 31c1-6.5 5.4-10.5 12-10.5s11 4 12 10.5c-3.2-2.6-7.2-3.8-12-3.8s-8.8 1.2-12 3.8z" fill="${hair}"/>`;
-
-  const headbandSvg = hasHeadband
-    ? `<path d="M20.5 27.6c3.8-2.1 19.2-2.1 23 0" fill="none" stroke="${pal.accent}" stroke-width="2.6" stroke-linecap="round"/>`
-    : '';
-
-  const outfitSvg = outfitType === 0
-    ? `<path d="M12 60c2.5-10.5 10.2-15.5 20-15.5S49.5 49.5 52 60z" fill="${pal.cloth}"/><path d="M25.5 44.8 32 51l6.5-6.2" fill="none" stroke="${pal.trim}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
-    : outfitType === 1
-      ? `<path d="M12 60c2.5-10.5 10.2-15.5 20-15.5S49.5 49.5 52 60z" fill="${pal.cloth}"/><path d="M21 48c4 3 18 3 22 0" fill="none" stroke="${pal.accent}" stroke-width="4" stroke-linecap="round"/>`
-      : outfitType === 2
-        ? `<path d="M12 60c2.5-10.5 10.2-15.5 20-15.5S49.5 49.5 52 60z" fill="${pal.cloth}"/><polygon points="26,45 32,54 38,45" fill="${pal.extra}"/><path d="M26 45l6 9 6-9" fill="none" stroke="${pal.trim}" stroke-width="1.8" stroke-linejoin="round"/>`
-        : `<path d="M12 60c2.5-10.5 10.2-15.5 20-15.5S49.5 49.5 52 60z" fill="${pal.cloth}"/><rect x="26.5" y="46.5" width="11" height="4.5" rx="2.2" fill="${pal.accent}"/><line x1="32" y1="51" x2="32" y2="60" stroke="${pal.trim}" stroke-width="1.8"/>`;
-
-  const browSvg = browType === 0
-    ? `<path d="M24.8 30.2q2.4-1.5 4.8 0M34.4 30.2q2.4-1.5 4.8 0" fill="none" stroke="${hair}" stroke-width="1.5" stroke-linecap="round"/>`
-    : browType === 1
-      ? `<path d="M24.8 30.5h4.6M34.6 30.5h4.6" fill="none" stroke="${hair}" stroke-width="1.4" stroke-linecap="round"/>`
-      : browType === 2
-        ? `<path d="M24.8 29.8l4.8 1M39.2 29.8l-4.8 1" fill="none" stroke="${hair}" stroke-width="1.6" stroke-linecap="round"/>`
-        : `<path d="M24.8 30.4q2.4-1.2 4.8-.2M34.4 30.2q2.4-1.6 4.8-.4" fill="none" stroke="${hair}" stroke-width="1.5" stroke-linecap="round"/>`;
-
-  const mouthSvg = mouthType === 0
-    ? `<path d="M27.2 38.8c1.4 2.6 8.2 2.6 9.6 0" fill="none" stroke="#5b3828" stroke-width="1.9" stroke-linecap="round"/>`
-    : mouthType === 1
-      ? `<path d="M28.4 39.4h7.2" fill="none" stroke="#5b3828" stroke-width="1.8" stroke-linecap="round"/>`
-      : mouthType === 2
-        ? `<path d="M28 39c1.6 2 6.4 2 8 0" fill="none" stroke="#5b3828" stroke-width="1.8" stroke-linecap="round"/>`
-        : mouthType === 3
-          ? `<path d="M28 39.6c2.2.4 5.2-.3 7.6-1.5" fill="none" stroke="#5b3828" stroke-width="1.8" stroke-linecap="round"/>`
-          : `<path d="M28.5 39.2c1.5 1.4 5.5 1.4 7 0" fill="none" stroke="#5b3828" stroke-width="1.7" stroke-linecap="round"/>`;
-
-  const glassesSvg = glassType === 1
-    ? `<circle cx="27" cy="33.4" r="3.6" fill="rgba(255,255,255,0.08)" stroke="${pal.trim}" stroke-width="1.5"/><circle cx="37" cy="33.4" r="3.6" fill="rgba(255,255,255,0.08)" stroke="${pal.trim}" stroke-width="1.5"/><line x1="30.6" y1="33.4" x2="33.4" y2="33.4" stroke="${pal.trim}" stroke-width="1.5"/>`
-    : glassType === 2
-      ? `<rect x="23.2" y="30.8" width="7.2" height="4.8" rx="1.6" fill="rgba(255,255,255,0.08)" stroke="${pal.trim}" stroke-width="1.5"/><rect x="33.6" y="30.8" width="7.2" height="4.8" rx="1.6" fill="rgba(255,255,255,0.08)" stroke="${pal.trim}" stroke-width="1.5"/><line x1="30.4" y1="33.2" x2="33.6" y2="33.2" stroke="${pal.trim}" stroke-width="1.5"/>`
-      : '';
-
-  const beardSvg = hasBeard
-    ? `<path d="M22.2 36.2c.8 5.2 4.6 8.2 9.8 8.2s9-3 9.8-8.2c-2.2 2.4-5.4 3.4-9.8 3.4s-7.6-1-9.8-3.4z" fill="${hair}" opacity="0.88"/>`
-    : '';
-
-  const blushSvg = hasBlush
-    ? `<circle cx="24" cy="36.5" r="2.2" fill="#e5897a" opacity="0.28"/><circle cx="40" cy="36.5" r="2.2" fill="#e5897a" opacity="0.28"/>`
-    : '';
-
-  const frecklesSvg = hasFreckles
-    ? `<circle cx="24.5" cy="36.2" r="0.6" fill="#7a4c36" opacity="0.55"/><circle cx="26.2" cy="36.8" r="0.6" fill="#7a4c36" opacity="0.55"/><circle cx="37.8" cy="36.8" r="0.6" fill="#7a4c36" opacity="0.55"/><circle cx="39.5" cy="36.2" r="0.6" fill="#7a4c36" opacity="0.55"/>`
-    : '';
-
-  const earringSvg = hasEarring
-    ? `<circle cx="20.4" cy="36.2" r="1.4" fill="${pal.accent}"/><circle cx="43.6" cy="36.2" r="1.4" fill="${pal.accent}"/>`
-    : '';
-
-  const lunaMoonSvg = index === 1
-    ? `<path d="M14 14a5.5 5.5 0 1 0 6.8 6.8A4.4 4.4 0 1 1 14 14z" fill="${pal.accent}" opacity="0.55"/>`
-    : '';
-
-  const atlasStarSvg = index === 4
-    ? `<circle cx="13" cy="15" r="1.4" fill="${pal.trim}" opacity="0.7"/><circle cx="51" cy="17" r="1.2" fill="${pal.trim}" opacity="0.6"/>`
-    : '';
-
-  return `<svg class="bot-avatar-svg" viewBox="0 0 64 64" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <rect x="2" y="2" width="60" height="60" rx="16" fill="${pal.bg}" stroke="${ring}" stroke-width="2.2"/>
-    ${bgPatternSvg(meta.styleIndex, pal.accent)}
-    ${lunaMoonSvg}${atlasStarSvg}
-    ${backHairSvg}
-    ${outfitSvg}
-    <rect x="28.5" y="41" width="7" height="6" rx="3" fill="${skin}"/>
-    <circle cx="21" cy="33.5" r="2.2" fill="${skin}"/>
-    <circle cx="43" cy="33.5" r="2.2" fill="${skin}"/>
-    ${earringSvg}
-    <circle cx="32" cy="33" r="11.4" fill="${skin}"/>
-    ${blushSvg}${frecklesSvg}
-    ${beardSvg}
-    ${frontHairSvg}
-    ${headbandSvg}
-    ${hasCap ? '' : tierCrownSvg(meta.tier, pal.accent)}
-    ${browSvg}
-    <circle cx="27.2" cy="33.4" r="1.6" fill="#1b2226"/>
-    <circle cx="36.8" cy="33.4" r="1.6" fill="#1b2226"/>
-    <circle cx="27.7" cy="32.9" r="0.5" fill="#ffffff" opacity="0.85"/>
-    <circle cx="37.3" cy="32.9" r="0.5" fill="#ffffff" opacity="0.85"/>
-    ${glassesSvg}
-    ${mouthSvg}
-    <circle cx="52" cy="52" r="5" fill="${pal.bg}" stroke="${ring}" stroke-width="1.8"/>
-    <circle cx="52" cy="52" r="2.2" fill="${ring}"/>
-  </svg>`;
+  const max = Array.isArray(bots) && bots.length ? bots.length - 1 : 52;
+  const n = Number(index);
+  const idx = Number.isInteger(n) && n >= 0 && n <= max ? n : 0;
+  return portrait(idx);
 }
 
 export function playerAvatarSvg() {
@@ -489,12 +318,14 @@ export function recommendBots(rating, bots) {
 
 const normalize = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+const DISPLAY_TIERS = TIERS.filter(t => t.id !== 'all');
+
 export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
   const modal = document.getElementById('modal');
   const content = document.getElementById('content');
   const metas = bots.map((_, i) => getBotMeta(i, bots));
   const recs = recommendBots(rating, bots);
-  const recIndexes = new Set(recs.map(r => r.bot.index));
+  const recByIndex = new Map(recs.map(r => [r.bot.index, r]));
 
   let selected = Number.isInteger(currentBot) && bots[currentBot] ? currentBot : 1;
   let activeTier = 'all';
@@ -502,78 +333,148 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
   let query = '';
 
   content.innerHTML = `
-    <div id="botGallery">
-      <div class="gallery-head">
-        <div>
-          <span class="eyebrow">Adversários offline</span>
-          <h2>Galeria de bots</h2>
-          <p class="gallery-sub">53 perfis locais: 5 com Stockfish e 48 com Maia-3. O rating segue a escala interna do Roque.</p>
+    <div id="botGallery" class="bot-gallery">
+      <div id="botSpotlight" class="gallery-spotlight" role="region" aria-label="Adversário selecionado"></div>
+
+      <div class="gallery-main">
+        <div class="gallery-topbar">
+          <div class="gallery-title-wrap">
+            <span class="gallery-eyebrow">53 adversários offline</span>
+            <h2>Escolher adversário</h2>
+          </div>
+          <div class="rating-pill" title="Seu rating atual no Roque">
+            <span>Seu rating</span>
+            <strong>${rating}</strong>
+          </div>
         </div>
-        <div class="rating-pill"><span>Seu rating</span><strong>${rating}</strong></div>
+
+        <div class="rec-strip" role="region" aria-label="Recomendações para o seu nível">
+          <span class="rec-strip-label">Para o seu nível</span>
+          <div id="botRecs" class="rec-grid"></div>
+        </div>
+
+        <div class="gallery-controls">
+          <div class="gallery-filters">
+            <input id="botSearch" type="search" placeholder="Buscar nome, estilo ou rating…" aria-label="Buscar adversário">
+            <div id="botEngines" class="chip-row engine-row" role="group" aria-label="Filtrar por motor"></div>
+          </div>
+          <div class="gallery-subfilters">
+            <div id="botTiers" class="chip-row tier-row" role="group" aria-label="Filtrar por nível"></div>
+            <span id="botCount" class="gallery-count" role="status"></span>
+          </div>
+        </div>
+
+        <div id="botGrid" class="bot-grid" role="region" aria-label="Adversários agrupados por dificuldade"></div>
       </div>
-
-      <section class="rec-strip" aria-label="Recomendações para o seu rating">
-        <div class="section-label">Recomendados para você</div>
-        <div id="botRecs" class="rec-grid"></div>
-      </section>
-
-      <div class="gallery-filters">
-        <input id="botSearch" type="search" placeholder="Buscar por nome, estilo, motor ou rating…" aria-label="Buscar adversário">
-        <div id="botEngines" class="chip-row" role="group" aria-label="Filtrar por motor"></div>
-      </div>
-      <div class="gallery-subfilters">
-        <div id="botTiers" class="chip-row" role="group" aria-label="Filtrar por nível"></div>
-        <span id="botCount" class="gallery-count" role="status"></span>
-      </div>
-
-      <div id="botGrid" class="bot-grid" role="list"></div>
-
-      <div id="botSelectedBar" class="gallery-footer"></div>
     </div>
   `;
 
+  const spotlightEl = document.getElementById('botSpotlight');
   const recBox = document.getElementById('botRecs');
   const searchEl = document.getElementById('botSearch');
   const tiersEl = document.getElementById('botTiers');
   const enginesEl = document.getElementById('botEngines');
   const countEl = document.getElementById('botCount');
   const gridEl = document.getElementById('botGrid');
-  const footerEl = document.getElementById('botSelectedBar');
 
-  function selectBot(idx, sync = true) {
+  function playSelected(idx = selected) {
+    selected = idx;
+    if (onSelect) onSelect(selected);
+    modal.close();
+    if (onPlay) onPlay(selected);
+  }
+
+  function syncSelectionUI(scrollIntoView = false) {
+    for (const btn of recBox.querySelectorAll('.rec-card')) {
+      const isSelected = Number(btn.dataset.botIndex) === selected;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    }
+    let activeCard = null;
+    for (const card of gridEl.querySelectorAll('.bot-card')) {
+      const isSelected = Number(card.dataset.botIndex) === selected;
+      card.classList.toggle('active', isSelected);
+      card.setAttribute('aria-pressed', String(isSelected));
+      if (isSelected) activeCard = card;
+    }
+    if (scrollIntoView && activeCard) {
+      activeCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
+  function selectBot(idx, sync = true, scrollIntoView = false) {
     selected = idx;
     if (sync && onSelect) onSelect(idx);
-    renderRecs();
-    renderGrid();
-    renderFooter();
+    renderSpotlight();
+    syncSelectionUI(scrollIntoView);
+  }
+
+  function renderSpotlight() {
+    const m = metas[selected] || metas[0];
+    const rec = recByIndex.get(m.index);
+    spotlightEl.innerHTML = `
+      <div class="spotlight-body">
+        <div class="spotlight-top">
+          <span class="spotlight-tier">${m.tierLabel}</span>
+          <span class="spotlight-engine engine-${m.engineKey}">${m.engine}</span>
+        </div>
+
+        <div class="spotlight-hero">
+          <div class="spotlight-portrait">${botAvatarSvg(m.index, bots)}</div>
+          ${rec ? `<span class="spotlight-rec-pill">${rec.tag}</span>` : ''}
+        </div>
+
+        <div class="spotlight-copy">
+          <div class="spotlight-identity">
+            <h3 class="spotlight-name">${m.name}</h3>
+            <span class="spotlight-elo">${m.elo}</span>
+          </div>
+
+          <div class="spotlight-meta">${m.archetype} · ${m.style}</div>
+
+          <div class="spotlight-motto">“${m.motto}”</div>
+
+          <p class="spotlight-desc">${m.personality}</p>
+        </div>
+      </div>
+
+      <div id="botSelectedBar" class="spotlight-actions">
+        <button type="button" id="botStartMatch" class="spotlight-play primary">Jogar com ${m.name}</button>
+        <button type="button" id="botConfirm" class="spotlight-select">Só selecionar</button>
+      </div>
+    `;
+
+    document.getElementById('botStartMatch').onclick = () => playSelected(selected);
+    document.getElementById('botConfirm').onclick = () => {
+      if (onSelect) onSelect(selected);
+      modal.close();
+    };
   }
 
   function renderRecs() {
     recBox.replaceChildren();
     for (const rec of recs) {
       const m = rec.bot;
+      const isSelected = selected === m.index;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'rec-card' + (selected === m.index ? ' active' : '');
+      btn.className = 'rec-card' + (isSelected ? ' active' : '');
       btn.dataset.botIndex = String(m.index);
-      btn.setAttribute('aria-pressed', String(selected === m.index));
+      btn.title = `${rec.tag}: ${rec.reason}`;
+      btn.setAttribute('aria-pressed', String(isSelected));
       btn.innerHTML = `
-        <span class="rec-avatar">${botAvatarSvg(m.index, bots)}</span>
-        <span class="rec-body">
-          <span class="rec-tag">${rec.tag}</span>
-          <strong>${m.name} <em>${m.elo}</em></strong>
-          <small>${m.engine} · ${m.style}</small>
-        </span>
+        <span class="rec-tag">${rec.tag}</span>
+        <span class="rec-id"><strong>${m.name}</strong><em>${m.elo}</em></span>
       `;
-      btn.onclick = () => selectBot(m.index, true);
-      btn.ondblclick = () => { selectBot(m.index, true); if (onPlay) onPlay(m.index); };
+      btn.onclick = () => selectBot(m.index, true, true);
+      btn.ondblclick = () => playSelected(m.index);
       recBox.append(btn);
     }
   }
 
   function renderFilters() {
     enginesEl.replaceChildren();
-    for (const [key, label] of [['all', 'Todos (53)'], ['maia', 'Maia-3 (48)'], ['stockfish', 'Stockfish (5)']]) {
+    for (const [key, label] of [['all', 'Todos'], ['maia', 'Maia-3'], ['stockfish', 'Stockfish']]) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip' + (activeEngine === key ? ' active' : '');
@@ -586,13 +487,12 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
 
     tiersEl.replaceChildren();
     for (const tier of TIERS) {
-      const total = tier.id === 'all' ? metas.length : metas.filter(m => m.tier === tier.id).length;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip' + (activeTier === tier.id ? ' active' : '');
       b.dataset.tier = tier.id;
       b.setAttribute('aria-pressed', String(activeTier === tier.id));
-      b.textContent = `${tier.label} (${total})`;
+      b.textContent = tier.label;
       b.onclick = () => { activeTier = tier.id; renderFilters(); renderGrid(); };
       tiersEl.append(b);
     }
@@ -604,78 +504,90 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
       if (activeTier !== 'all' && m.tier !== activeTier) return false;
       if (activeEngine !== 'all' && m.engineKey !== activeEngine) return false;
       if (!q) return true;
-      const hay = normalize(`${m.name} ${m.elo} ${m.engine} ${m.style} ${m.tierLabel} ${m.personality}`);
+      const hay = normalize(`${m.name} ${m.elo} ${m.engine} ${m.style} ${m.tierLabel} ${m.archetype} ${m.personality}`);
       return hay.includes(q);
     });
 
-    countEl.textContent = `${filtered.length} de ${metas.length} adversários`;
+    countEl.textContent = filtered.length === metas.length
+      ? `${metas.length} bots`
+      : `${filtered.length} de ${metas.length}`;
     gridEl.replaceChildren();
 
     if (!filtered.length) {
       const empty = document.createElement('div');
       empty.className = 'gallery-empty';
-      empty.textContent = 'Nenhum adversário encontrado com esses filtros.';
+      empty.innerHTML = '<p>Nenhum adversário encontrado com esses filtros.</p>';
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'gallery-reset-btn';
+      resetBtn.textContent = 'Mostrar todos';
+      resetBtn.onclick = () => {
+        query = '';
+        searchEl.value = '';
+        activeTier = 'all';
+        activeEngine = 'all';
+        renderFilters();
+        renderGrid();
+      };
+      empty.append(resetBtn);
       gridEl.append(empty);
       return;
     }
 
-    for (const m of filtered) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'bot-card' + (selected === m.index ? ' active' : '');
-      card.dataset.botIndex = String(m.index);
-      card.setAttribute('role', 'listitem');
-      card.setAttribute('aria-pressed', String(selected === m.index));
-      const badge = selected === m.index
-        ? '<span class="bot-flag selected">Selecionado</span>'
-        : recIndexes.has(m.index)
-          ? '<span class="bot-flag rec">Recomendado</span>'
-          : '';
-      card.innerHTML = `
-        <div class="bot-card-top">
-          <span class="bot-card-avatar">${botAvatarSvg(m.index, bots)}</span>
-          <div class="bot-card-id">
-            <div class="bot-card-name"><strong>${m.name}</strong><span class="bot-elo">${m.elo}</span></div>
-            <div class="bot-tags">
-              <span class="tag engine-${m.engineKey}">${m.engine}</span>
-              <span class="tag">${m.style}</span>
-              <span class="tag tag-archetype">${m.archetype}</span>
-            </div>
-          </div>
-          ${badge}
-        </div>
-        <p class="bot-card-note">${m.personality}</p>
-      `;
-      card.onclick = () => selectBot(m.index, true);
-      card.ondblclick = () => { selectBot(m.index, true); if (onPlay) onPlay(m.index); };
-      gridEl.append(card);
-    }
-  }
+    for (const tier of DISPLAY_TIERS) {
+      const groupBots = filtered
+        .filter(m => m.tier === tier.id)
+        .sort((a, b) => a.elo - b.elo || a.index - b.index);
+      if (!groupBots.length) continue;
 
-  function renderFooter() {
-    const m = metas[selected] || metas[0];
-    footerEl.innerHTML = `
-      <div class="selected-preview">
-        <span class="selected-avatar">${botAvatarSvg(m.index, bots)}</span>
-        <div class="selected-info">
-          <div class="selected-title"><strong>${m.name}</strong> · <span>${m.elo}</span> · <em>${m.tierLabel} · ${m.archetype}</em></div>
-          <p>${m.personality} “${m.motto}”</p>
-        </div>
-      </div>
-      <div class="selected-actions">
-        <button type="button" id="botConfirm">Usar adversário</button>
-        <button type="button" id="botStartMatch" class="primary">Selecionar e jogar</button>
-      </div>
-    `;
-    document.getElementById('botConfirm').onclick = () => {
-      if (onSelect) onSelect(selected);
-      modal.close();
-    };
-    document.getElementById('botStartMatch').onclick = () => {
-      if (onSelect) onSelect(selected);
-      modal.close();
-      if (onPlay) onPlay(selected);
-    };
+      const minElo = groupBots[0].elo;
+      const maxElo = groupBots[groupBots.length - 1].elo;
+      const rangeText = minElo === maxElo ? String(minElo) : `${minElo}–${maxElo}`;
+
+      const section = document.createElement('section');
+      section.className = 'bot-tier-group';
+      section.dataset.tierGroup = tier.id;
+
+      const head = document.createElement('div');
+      head.className = 'bot-tier-head';
+      head.innerHTML = `
+        <span class="bot-tier-title">${tier.label}</span>
+        <span class="bot-tier-meta">
+          <span class="bot-tier-range">${rangeText}</span>
+          <span class="bot-tier-count">${groupBots.length}</span>
+        </span>
+      `;
+
+      const row = document.createElement('div');
+      row.className = 'bot-tier-row';
+      row.setAttribute('role', 'list');
+
+      for (const m of groupBots) {
+        const isSelected = selected === m.index;
+        const isRec = recByIndex.has(m.index);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'bot-card' + (isSelected ? ' active' : '') + (isRec ? ' is-rec' : '');
+        card.dataset.botIndex = String(m.index);
+        card.setAttribute('role', 'listitem');
+        card.setAttribute('aria-pressed', String(isSelected));
+        card.setAttribute('aria-label', `${m.name}, rating ${m.elo}, ${m.tierLabel}, ${m.style}`);
+        card.innerHTML = `
+          <span class="bot-face-frame">
+            ${botAvatarSvg(m.index, bots)}
+            ${isRec ? '<span class="bot-rec-dot" title="Recomendado para o seu nível" aria-hidden="true">★</span>' : ''}
+          </span>
+          <span class="bot-face-name">${m.name}</span>
+          <span class="bot-face-elo">${m.elo}</span>
+        `;
+        card.onclick = () => selectBot(m.index, true, false);
+        card.ondblclick = () => playSelected(m.index);
+        row.append(card);
+      }
+
+      section.append(head, row);
+      gridEl.append(section);
+    }
   }
 
   searchEl.oninput = () => {
@@ -686,7 +598,10 @@ export function openBotGallery({ bots, currentBot, rating, onSelect, onPlay }) {
   renderFilters();
   renderRecs();
   renderGrid();
-  renderFooter();
+  renderSpotlight();
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
+
+  const initialCard = gridEl.querySelector(`.bot-card[data-bot-index="${selected}"]`);
+  if (initialCard) initialCard.scrollIntoView({ block: 'nearest' });
 }

@@ -1,8 +1,28 @@
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
 import { best } from './engine.mjs';
+import { portrait } from './portraits.mjs';
+import {
+  NOTATION_MODE_META,
+  normalizeNotationMode,
+  describeMove,
+  formatMoveText,
+  formatMoveHtml,
+  parseUciLine,
+  formatLineText,
+  formatLineHtml,
+  buildLineTooltip,
+  renderNotationGuideHtml
+} from './notation.mjs';
 import book from './openings.json' with { type: 'json' };
 import mentorData from './mentor-data.json' with { type: 'json' };
+
+const TEACHER_PORTRAIT_IDS = {
+  clara: 53,
+  rafael: 54,
+  helena: 55,
+  caio: 56
+};
 
 const PROGRESS_KEY = 'mentorProgress';
 const PREFS_KEY = 'mentorPrefs';
@@ -110,7 +130,8 @@ function readPrefs() {
   const prefs = readJson(PREFS_KEY, {});
   return {
     teacherId: prefs.teacherId || mentorData.teachers[0].id,
-    color: prefs.color === 'b' ? 'b' : 'w'
+    color: prefs.color === 'b' ? 'b' : 'w',
+    notationMode: normalizeNotationMode(prefs.notationMode)
   };
 }
 
@@ -134,17 +155,27 @@ function countPlayerMoves(moves, color) {
   return count;
 }
 
+function getEntryMoves(entry) {
+  if (entry._verboseMoves) return entry._verboseMoves;
+  entry._verboseMoves = parseUciLine(entry.moves);
+  return entry._verboseMoves;
+}
+
 function formatLineSan(entry) {
   if (entry._sanPreview) return entry._sanPreview;
-  const chess = new Chess();
-  const tokens = [];
-  for (let i = 0; i < entry.moves.length; i++) {
-    const mv = chess.move(uciToMoveObj(entry.moves[i]));
-    if (!mv) break;
-    tokens.push((i % 2 === 0 ? `${Math.floor(i / 2) + 1}. ` : '') + mv.san);
-  }
-  entry._sanPreview = tokens.join(' ');
+  entry._sanPreview = formatLineText(getEntryMoves(entry), 'advanced');
   return entry._sanPreview;
+}
+
+function formatEntryMovesHtml(entry, notationMode) {
+  const moves = getEntryMoves(entry);
+  if (notationMode === 'beginner') {
+    return formatLineHtml(moves, 'beginner', { maxMoves: 4, interactive: false });
+  }
+  if (notationMode === 'intermediate') {
+    return formatLineHtml(moves, 'intermediate', { maxMoves: 8, interactive: false });
+  }
+  return formatLineHtml(moves, 'advanced', { interactive: false });
 }
 
 function getFamilyGuide(title) {
@@ -191,7 +222,8 @@ function buildCatalog(rawLines) {
       difficulty,
       popularScore,
       searchText: `${normTitle} ${normalize(eco)} ${moves.slice(0, 6).join(' ')}`,
-      _sanPreview: null
+      _sanPreview: null,
+      _verboseMoves: null
     };
   });
 }
@@ -357,64 +389,11 @@ function searchCatalog(catalog, rawQuery, { teacher, color, statusFilter, progre
 }
 
 export function teacherAvatarSvg(teacher) {
-  const p = teacher.palette;
-  const av = teacher.avatar || {};
-
-  let hairSvg = '';
-  if (av.hairStyle === 'bun') {
-    hairSvg = `
-      <circle cx="32" cy="14" r="6" fill="${p.hair}"/>
-      <path d="M19 33c0-9.5 5.4-15.5 13-15.5S45 23.5 45 33c-3-4.6-7.2-6.8-13-6.8S22 28.4 19 33z" fill="${p.hair}"/>
-    `;
-  } else if (av.hairStyle === 'bob') {
-    hairSvg = `
-      <path d="M18 39c0-13 5.5-21.5 14-21.5S46 26 46 39c-2.5-6-6.2-10-14-10s-11.5 4-14 10z" fill="${p.hair}"/>
-      <path d="M19 29c3.5-3.2 8.2-4.6 13-4.6s9.5 1.4 13 4.6" fill="none" stroke="${p.hair}" stroke-width="3"/>
-    `;
-  } else if (av.hairStyle === 'wave') {
-    hairSvg = `
-      <path d="M19.5 31.5c.8-9 5.8-14 12.8-14 6.5 0 11.7 5 12.2 14-2.5-3.5-6.2-5.5-11.5-5.5-5.4 0-9.6 1.8-13.5 5.5z" fill="${p.hair}"/>
-      <path d="M23 22c3.5-3.5 10-4 15.5-1" fill="none" stroke="${p.accent}" stroke-width="1.3" opacity="0.45" stroke-linecap="round"/>
-    `;
-  } else {
-    hairSvg = `
-      <path d="M20 31c.5-8.5 5.2-13.5 12-13.5S43.5 22.5 44 31c-2.8-3.4-6.8-4.8-12-4.8S22.8 27.6 20 31z" fill="${p.hair}"/>
-    `;
-  }
-
-  const glassesSvg = av.glasses
-    ? `<rect x="23.2" y="30.6" width="7" height="5" rx="2.2" fill="none" stroke="${p.trim}" stroke-width="1.6"/>
-       <rect x="33.8" y="30.6" width="7" height="5" rx="2.2" fill="none" stroke="${p.trim}" stroke-width="1.6"/>
-       <line x1="30.2" y1="33.1" x2="33.8" y2="33.1" stroke="${p.trim}" stroke-width="1.5"/>`
-    : '';
-
-  let badgeIcon = '';
-  if (av.badge === 'book') {
-    badgeIcon = `<path d="M47 48.5h4.5c.8 0 1.5.5 1.5 1.2v4.3h-6zM57 48.5h-4.5c-.8 0-1.5.5-1.5 1.2v4.3h6z" fill="${p.trim}"/>`;
-  } else if (av.badge === 'bolt') {
-    badgeIcon = `<polygon points="52.5,46.5 48.5,52.5 52,52.5 51,57 55.8,50.8 52.2,50.8" fill="${p.trim}"/>`;
-  } else if (av.badge === 'shield') {
-    badgeIcon = `<path d="M52 46.8 56.5 48.6v3.4c0 2.5-1.8 4.4-4.5 5.3-2.7-.9-4.5-2.8-4.5-5.3v-3.4z" fill="${p.trim}"/>`;
-  } else {
-    badgeIcon = `<circle cx="52" cy="52" r="4.5" fill="none" stroke="${p.trim}" stroke-width="1.5"/><polygon points="52,48.6 54.4,52 52,55.4 49.6,52" fill="${p.trim}"/>`;
-  }
-
-  return `<svg class="mentor-avatar-svg" viewBox="0 0 64 64" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <rect x="2" y="2" width="60" height="60" rx="16" fill="${p.bg}" stroke="${p.accent}" stroke-width="2.2"/>
-    <circle cx="14" cy="14" r="10" fill="${p.accent}" opacity="0.12"/>
-    <circle cx="52" cy="15" r="12" fill="${p.trim}" opacity="0.09"/>
-    <path d="M11 60c2.6-10.8 10.4-15.6 21-15.6S50.4 49.2 53 60z" fill="${p.cloth}"/>
-    <path d="M25.5 45.2 32 52.2l6.5-7" fill="none" stroke="${p.trim}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="28.5" y="41" width="7" height="6" rx="3" fill="${p.skin}"/>
-    <circle cx="32" cy="32.5" r="11.5" fill="${p.skin}"/>
-    ${hairSvg}
-    <circle cx="27" cy="33" r="1.6" fill="#182024"/>
-    <circle cx="37" cy="33" r="1.6" fill="#182024"/>
-    ${glassesSvg}
-    <path d="M27.8 39.2c1.4 2 7 2 8.4 0" fill="none" stroke="#634231" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="52" cy="52" r="7.2" fill="${p.bg}" stroke="${p.accent}" stroke-width="1.7"/>
-    ${badgeIcon}
-  </svg>`;
+  const id = TEACHER_PORTRAIT_IDS[teacher?.id] ?? 53;
+  const html = String(portrait(id) || '');
+  return html.includes('roque-portrait')
+    ? html
+    : `<span class="roque-portrait" aria-hidden="true">${html}</span>`;
 }
 
 function pieceLabel(type, withIndef = false) {
@@ -494,7 +473,7 @@ function explainMovePurpose(fenBefore, moveObj, hideSquares = false) {
     if (moveObj.to === 'c4' || moveObj.to === 'c5') {
       return hideSquares
         ? 'Disputa o centro pela lateral para pressionar a estrutura adversária.'
-        : `Pressiona o centro pela lateral com ${moveObj.san}${centerHits.length ? `, disputando ${centerHits.join(' e ')}` : ''}.`;
+        : `Pressiona o centro pela lateral em ${moveObj.to}${centerHits.length ? `, disputando ${centerHits.join(' e ')}` : ''}.`;
     }
     if (['g3', 'b3', 'g6', 'b6'].includes(moveObj.to)) {
       return 'Prepara o fianchetto para ativar o bispo na grande diagonal.';
@@ -502,12 +481,12 @@ function explainMovePurpose(fenBefore, moveObj, hideSquares = false) {
     if (['c3', 'd3', 'e3', 'c6', 'd6', 'e6'].includes(moveObj.to)) {
       return hideSquares
         ? 'Reforça o centro e prepara o apoio para o desenvolvimento das peças.'
-        : `Reforça o centro e apoia a estrutura de peões com ${moveObj.san}.`;
+        : `Reforça o centro e apoia a estrutura de peões em ${moveObj.to}.`;
     }
     if (['a6', 'h6', 'a3', 'h3'].includes(moveObj.to)) {
       return hideSquares
         ? 'Lance profilático de peão lateral para controlar invasões ou preparar expansão.'
-        : `Controla casas importantes na ala e evita saltos ou cravadas incômodas (${moveObj.san}).`;
+        : `Controla casas importantes na ala em ${moveObj.to} e evita saltos ou cravadas incômodas.`;
     }
     return hideSquares
       ? 'Avança o peão para ganhar espaço e apoiar o plano da abertura.'
@@ -628,7 +607,8 @@ function findImmediateThreats(fenAfter) {
   return null;
 }
 
-export function analyzeDeviationOffline(fenBefore, playedMove, expectedMove, openingsBook = book, ply = 0) {
+export function analyzeDeviationOffline(fenBefore, playedMove, expectedMove, openingsBook = book, ply = 0, notationMode = 'beginner') {
+  const mode = normalizeNotationMode(notationMode);
   const afterKey = playedMove.after.split(' ').slice(0, 4).join(' ');
   const otherOpening = openingsBook[afterKey] || null;
   const threat = findImmediateThreats(playedMove.after);
@@ -637,33 +617,50 @@ export function analyzeDeviationOffline(fenBefore, playedMove, expectedMove, ope
   const priorThreat = findImmediateThreats(fenBefore);
   const expectedPurpose = explainMovePurpose(fenBefore, expectedMove, false);
 
+  const fmtPlayedText = formatMoveText(playedMove, mode, { ply });
+  const fmtPlayedHtml = formatMoveHtml(playedMove, mode, { ply });
+  const fmtExpectedText = formatMoveText(expectedMove, mode, { ply });
+  const fmtExpectedHtml = formatMoveHtml(expectedMove, mode, { ply });
+  const fmtThreatText = threat?.reply ? formatMoveText(threat.reply, mode, { ply: ply + 1 }) : '';
+  const fmtThreatHtml = threat?.reply ? formatMoveHtml(threat.reply, mode, { ply: ply + 1 }) : '';
+  const playedOrigin = `${playedMove.from} → ${playedMove.to}`;
+  const expectedOrigin = `${expectedMove.from} → ${expectedMove.to}`;
+  const threatOrigin = threat?.reply ? `${threat.reply.from} → ${threat.reply.to}` : '';
+
   const notes = [];
   let verdict = 'alternative'; // 'book' | 'alternative' | 'imprecision' | 'blunder'
   let headline = 'Alternativa fora desta linha';
   let primaryReason = '';
+  let primaryReasonHtml = '';
 
   if (threat && threat.kind === 'mate') {
     verdict = 'blunder';
     headline = 'Perigo: xeque-mate permitido';
-    primaryReason = threat.summary;
+    primaryReason = `Permite xeque-mate imediato com ${fmtThreatText} (${threatOrigin}).`;
+    primaryReasonHtml = `Permite xeque-mate imediato com ${fmtThreatHtml} (${esc(threatOrigin)}).`;
   } else if (threat && (threat.kind === 'hanging' || threat.kind === 'material')) {
     const movedIntoTrouble = threat.reply.to === playedMove.to;
     const victimLabel = pieceLabel(threat.victim);
     if (movedIntoTrouble && threat.hanging) {
-      primaryReason = `Seu ${PIECE_META[playedMove.piece].name} em ${playedMove.to} ficou pendurado sem defesa: o adversário captura de graça com ${threat.reply.san} (${threat.reply.from} → ${threat.reply.to}).`;
+      primaryReason = `Seu ${PIECE_META[playedMove.piece].name} em ${playedMove.to} ficou pendurado sem defesa: o adversário captura de graça com ${fmtThreatText} (${threatOrigin}).`;
+      primaryReasonHtml = `Seu ${esc(PIECE_META[playedMove.piece].name)} em ${esc(playedMove.to)} ficou pendurado sem defesa: o adversário captura de graça com ${fmtThreatHtml} (${esc(threatOrigin)}).`;
     } else if (movedIntoTrouble) {
-      primaryReason = `Em ${playedMove.to}, ${victimLabel} pode ser capturado por uma peça de menor valor (${threat.reply.san}), gerando perda de material.`;
+      primaryReason = `Em ${playedMove.to}, ${victimLabel} pode ser capturado por uma peça de menor valor com ${fmtThreatText} (${threatOrigin}), gerando perda de material.`;
+      primaryReasonHtml = `Em ${esc(playedMove.to)}, ${esc(victimLabel)} pode ser capturado por uma peça de menor valor com ${fmtThreatHtml} (${esc(threatOrigin)}), gerando perda de material.`;
     } else if (threat.hanging) {
-      primaryReason = `${playedMove.san} deixou ${victimLabel} em ${threat.reply.to} sem proteção — o adversário pode capturar com ${threat.reply.san}.`;
+      primaryReason = `${fmtPlayedText} deixou ${victimLabel} em ${threat.reply.to} sem proteção — o adversário pode capturar com ${fmtThreatText} (${threatOrigin}).`;
+      primaryReasonHtml = `${fmtPlayedHtml} deixou ${esc(victimLabel)} em ${esc(threat.reply.to)} sem proteção — o adversário pode capturar com ${fmtThreatHtml} (${esc(threatOrigin)}).`;
     } else {
-      primaryReason = `${playedMove.san} permite ${threat.reply.san}, ganhando material sobre ${victimLabel} em ${threat.reply.to}.`;
+      primaryReason = `${fmtPlayedText} permite ${fmtThreatText} (${threatOrigin}), ganhando material sobre ${victimLabel} em ${threat.reply.to}.`;
+      primaryReasonHtml = `${fmtPlayedHtml} permite ${fmtThreatHtml} (${esc(threatOrigin)}), ganhando material sobre ${esc(victimLabel)} em ${esc(threat.reply.to)}.`;
     }
     verdict = threat.netLoss >= 2 ? 'blunder' : 'imprecision';
     headline = threat.hanging ? 'Atenção: peça pendurada' : 'Atenção: perda de material';
   } else if (otherOpening) {
     verdict = 'book';
     headline = 'Outra variante da teoria';
-    primaryReason = `${playedMove.san} é um lance válido e entra em "${otherOpening}", mas foge da sequência que estamos praticando agora.`;
+    primaryReason = `${fmtPlayedText} (${playedOrigin}) é um lance válido e entra em "${otherOpening}", mas foge da sequência que estamos praticando agora.`;
+    primaryReasonHtml = `${fmtPlayedHtml} (${esc(playedOrigin)}) é um lance válido e entra em "${esc(otherOpening)}", mas foge da sequência que estamos praticando agora.`;
   } else {
     // Positional heuristics (never falsely call solid moves a blunder!)
     const posBefore = new Chess(fenBefore);
@@ -673,34 +670,41 @@ export function analyzeDeviationOffline(fenBefore, playedMove, expectedMove, ope
     if (playedMove.piece === 'p' && ((playedMove.color === 'w' && ['f3', 'g4'].includes(playedMove.to)) || (playedMove.color === 'b' && ['f6', 'g5'].includes(playedMove.to))) && ply < 8) {
       verdict = 'imprecision';
       headline = 'Atenção à segurança do rei';
-      primaryReason = `${playedMove.san} enfraquece a diagonal do seu rei muito cedo na abertura.`;
+      primaryReason = `${fmtPlayedText} enfraquece a diagonal do seu rei muito cedo na abertura.`;
+      primaryReasonHtml = `${fmtPlayedHtml} enfraquece a diagonal do seu rei muito cedo na abertura.`;
     } else if (playedMove.piece === 'q' && ply < 8 && !playedMove.captured) {
       verdict = 'imprecision';
       headline = 'Dama exposta cedo demais';
-      primaryReason = `Sair com a dama em ${playedMove.to} tão cedo pode dar tempos ao adversário atacando-a enquanto desenvolve as próprias peças.`;
+      primaryReason = `${fmtPlayedText}: sair com a dama em ${playedMove.to} tão cedo pode dar tempos ao adversário atacando-a enquanto desenvolve as próprias peças.`;
+      primaryReasonHtml = `${fmtPlayedHtml}: sair com a dama em ${esc(playedMove.to)} tão cedo pode dar tempos ao adversário atacando-a enquanto desenvolve as próprias peças.`;
     } else if (playedMove.piece === 'n' && ['a3', 'h3', 'a6', 'h6'].includes(playedMove.to)) {
       verdict = 'imprecision';
       headline = 'Cavalo na borda do tabuleiro';
-      primaryReason = `O cavalo em ${playedMove.to} controla menos casas centrais do que em casas naturais como c3/f3 ou c6/f6.`;
+      primaryReason = `${fmtPlayedText}: o cavalo em ${playedMove.to} controla menos casas centrais do que em casas naturais como c3/f3 ou c6/f6.`;
+      primaryReasonHtml = `${fmtPlayedHtml}: o cavalo em ${esc(playedMove.to)} controla menos casas centrais do que em casas naturais como c3/f3 ou c6/f6.`;
     } else if ((playedMove.piece === 'b' || playedMove.piece === 'n') && ['d3', 'e3', 'd6', 'e6'].includes(playedMove.to)) {
       const blockedFile = playedMove.to[0];
       const blockedPawn = posBefore.get(blockedFile + pawnRank);
       if (blockedPawn && blockedPawn.type === 'p' && blockedPawn.color === playedMove.color) {
         notes.push(`Esse posicionamento em ${playedMove.to} pode travar o avanço do peão de ${blockedFile}${pawnRank}.`);
       }
-      primaryReason = `${playedMove.san} é uma alternativa possível, mas diverge do plano desta linha.`;
+      primaryReason = `${fmtPlayedText} é uma alternativa possível, mas diverge do plano desta linha.`;
+      primaryReasonHtml = `${fmtPlayedHtml} é uma alternativa possível, mas diverge do plano desta linha.`;
     } else if (playedMove.piece === 'p' && ['a', 'h'].includes(playedMove.to[0]) && ply < 6 && !EXTENDED_CENTER.has(playedMove.to)) {
       verdict = 'imprecision';
       headline = 'Lance lento na abertura';
-      primaryReason = `Mover peões da borda (${playedMove.san}) tão cedo atrasa o desenvolvimento das peças centrais e o roque.`;
+      primaryReason = `Mover peões da borda com ${fmtPlayedText} tão cedo atrasa o desenvolvimento das peças centrais e o roque.`;
+      primaryReasonHtml = `Mover peões da borda com ${fmtPlayedHtml} tão cedo atrasa o desenvolvimento das peças centrais e o roque.`;
     } else if (threat && threat.kind === 'check') {
       verdict = 'imprecision';
       headline = 'Permite xeque incômodo';
-      primaryReason = threat.summary;
+      primaryReason = `Permite o xeque incômodo ${fmtThreatText} (${threatOrigin}), limitando suas respostas e custando iniciativa.`;
+      primaryReasonHtml = `Permite o xeque incômodo ${fmtThreatHtml} (${esc(threatOrigin)}), limitando suas respostas e custando iniciativa.`;
     } else {
       verdict = 'alternative';
       headline = 'Alternativa jogável fora desta linha';
-      primaryReason = `${playedMove.san} não perde peça de imediato e pode ser jogável em outra abordagem, mas não segue o plano desta variante.`;
+      primaryReason = `${fmtPlayedText} não perde peça de imediato e pode ser jogável em outra abordagem, mas não segue o plano desta variante.`;
+      primaryReasonHtml = `${fmtPlayedHtml} não perde peça de imediato e pode ser jogável em outra abordagem, mas não segue o plano desta variante.`;
     }
 
     if (priorThreat && priorThreat.reply && priorThreat.reply.to !== playedMove.to && !threat) {
@@ -715,7 +719,9 @@ export function analyzeDeviationOffline(fenBefore, playedMove, expectedMove, ope
     verdict,
     headline,
     primaryReason,
-    expectedReason: `Nesta variante, a linha segue com ${expectedMove.san} (${expectedMove.from} → ${expectedMove.to}): ${expectedPurpose}`,
+    primaryReasonHtml,
+    expectedReason: `Nesta variante, a linha segue com ${fmtExpectedText} (${expectedOrigin}): ${expectedPurpose}`,
+    expectedReasonHtml: `Nesta variante, a linha segue com ${fmtExpectedHtml} (${esc(expectedOrigin)}): ${esc(expectedPurpose)}`,
     notes,
     otherOpening,
     threatReply: threat?.reply || null
@@ -795,7 +801,8 @@ function formatEvalDelta(engineEval, color) {
   return `Queda estimada de ${pawns} peões (Stockfish)`;
 }
 
-function buildProgressiveHint(fenBefore, expectedMove, level) {
+function buildProgressiveHint(fenBefore, expectedMove, level, notationMode = 'beginner', ply = null) {
+  const mode = normalizeNotationMode(notationMode);
   const actor = pieceLabel(expectedMove.piece);
   const concept = explainMovePurpose(fenBefore, expectedMove, true);
 
@@ -804,34 +811,57 @@ function buildProgressiveHint(fenBefore, expectedMove, level) {
       level: 1,
       title: 'Dica 1 de 3 · Ideia do lance',
       text: concept,
+      html: `<p>${esc(concept)}</p>`,
       shapes: []
     };
   }
   if (level === 2) {
+    const originCtx = `coluna ${expectedMove.from[0]}, fileira ${expectedMove.from[1]}`;
+    const msg = `Observe ${actor} em ${expectedMove.from} (${originCtx}). ${concept}`;
     return {
       level: 2,
       title: 'Dica 2 de 3 · Qual peça mover',
-      text: `Observe ${actor} em ${expectedMove.from}. ${concept}`,
+      text: msg,
+      html: `<p>${esc(msg)}</p>`,
       shapes: [{ orig: expectedMove.from, brush: 'yellow' }]
     };
   }
+  const info = describeMove(expectedMove, { ply });
+  const purpose = explainMovePurpose(fenBefore, expectedMove, false);
+  const moveText = formatMoveText(expectedMove, mode, { ply });
+  const moveHtml = formatMoveHtml(expectedMove, mode, { ply });
+  const originText = `${expectedMove.from} → ${expectedMove.to}`;
+  const decodeHtml = mode === 'beginner' && info.tokens.length
+    ? `<p class="mentor-not-decode"><strong>Como ler:</strong> ${info.tokens.map(t => `<code>${esc(t.token)}</code> ${esc(t.meaning)}`).join(' · ')}</p>`
+    : '';
+
   return {
     level: 3,
     title: 'Dica 3 de 3 · Lance completo',
-    text: `Jogue ${expectedMove.san} (${expectedMove.from} → ${expectedMove.to}). ${explainMovePurpose(fenBefore, expectedMove, false)}`,
+    text: `Jogue ${moveText} (${originText}). ${purpose}`,
+    html: `<p>Jogue ${moveHtml} (sai de <strong>${esc(originText)}</strong>). ${esc(purpose)}</p>${decodeHtml}`,
     shapes: [{ orig: expectedMove.from, dest: expectedMove.to, brush: 'green' }]
   };
 }
 
-function describeOpponentReply(moveObj) {
-  const actor = pieceLabel(moveObj.piece);
-  if (moveObj.san === 'O-O' || moveObj.san === 'O-O-O') {
-    return `O adversário fez o roque (${moveObj.san}) para proteger o rei. Sua vez!`;
+function describeOpponentReplyHtml(moveObj, notationMode = 'beginner', ply = null) {
+  const mode = normalizeNotationMode(notationMode);
+  const info = describeMove(moveObj, { ply });
+  const moveHtml = formatMoveHtml(moveObj, mode, { ply });
+  const originPart = info.originShort ? ` (sai de ${esc(info.originShort)})` : '';
+
+  if (info.details?.isCastle) {
+    const detail = mode === 'beginner' && info.originShort ? ` (${esc(info.originShort)})` : '';
+    return `O adversário fez ${moveHtml}${detail} para proteger o rei. Sua vez!`;
   }
-  if (moveObj.captured) {
-    return `O adversário jogou ${moveObj.san}, capturando em ${moveObj.to}. Como você responde nesta variante?`;
+  if (info.details?.isCapture) {
+    const detail = mode === 'advanced' ? '' : originPart;
+    return `O adversário jogou ${moveHtml}${detail}. Como você responde nesta variante?`;
   }
-  return `O adversário respondeu com ${moveObj.san} (${actor} para ${moveObj.to}). Sua vez de continuar a linha!`;
+  if (mode === 'advanced') {
+    return `O adversário respondeu com ${moveHtml}. Sua vez de continuar a linha!`;
+  }
+  return `O adversário respondeu com ${moveHtml}${originPart}. Sua vez de continuar a linha!`;
 }
 
 export async function openMentor(options = {}) {
@@ -847,6 +877,8 @@ export async function openMentor(options = {}) {
   const prefs = readPrefs();
   let selectedTeacherId = options.teacherId || prefs.teacherId;
   let selectedColor = options.color === 'b' ? 'b' : (options.color === 'w' ? 'w' : prefs.color);
+  let notationMode = normalizeNotationMode(options.notationMode || prefs.notationMode);
+  let notationGuideOpen = false;
   let statusFilter = 'all';
   let queryText = options.query || '';
   let visibleLimit = 30;
@@ -872,7 +904,8 @@ export async function openMentor(options = {}) {
   let deviation = null;
   let aiNote = '';
   let aiLoading = false;
-  let lastNotice = '';
+  let lastEvent = { type: 'intro' };
+  let activeTipTarget = null;
 
   const getTeacher = () => mentorData.teachers.find(t => t.id === selectedTeacherId) || mentorData.teachers[0];
 
@@ -889,9 +922,49 @@ export async function openMentor(options = {}) {
     }
   }
 
+  function hideNotationTooltip() {
+    const tipEl = document.getElementById('mentorNotationTooltip');
+    if (tipEl) tipEl.hidden = true;
+    if (activeTipTarget) {
+      activeTipTarget.removeAttribute('aria-describedby');
+      activeTipTarget = null;
+    }
+  }
+
+  function showNotationTooltip(target) {
+    if (closed || notationMode === 'advanced') return hideNotationTooltip();
+    const tip = target?.getAttribute?.('data-notation-tip');
+    const tipEl = document.getElementById('mentorNotationTooltip');
+    const appEl = document.getElementById('mentorApp');
+    if (!tip || !tipEl || !appEl) return hideNotationTooltip();
+
+    if (activeTipTarget && activeTipTarget !== target) {
+      activeTipTarget.removeAttribute('aria-describedby');
+    }
+    activeTipTarget = target;
+    target.setAttribute('aria-describedby', 'mentorNotationTooltip');
+    tipEl.textContent = tip;
+    tipEl.hidden = false;
+
+    const appRect = appEl.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    const tipRect = tipEl.getBoundingClientRect();
+    const maxLeft = Math.max(8, appRect.width - tipRect.width - 8);
+    const desiredLeft = (tRect.left - appRect.left) + (tRect.width / 2) - (tipRect.width / 2);
+    const left = Math.max(8, Math.min(maxLeft, desiredLeft));
+
+    let top = (tRect.top - appRect.top) - tipRect.height - 8;
+    if (top < 6) {
+      top = Math.min(appRect.height - tipRect.height - 6, (tRect.bottom - appRect.top) + 8);
+    }
+    tipEl.style.left = `${Math.round(left)}px`;
+    tipEl.style.top = `${Math.round(Math.max(6, top))}px`;
+  }
+
   function cleanup() {
     if (closed) return;
     closed = true;
+    hideNotationTooltip();
     clearTimersAndBoard();
     window.removeEventListener('keydown', onKeyDown);
     if (activeCleanup === cleanup) activeCleanup = null;
@@ -899,6 +972,9 @@ export async function openMentor(options = {}) {
 
   function onKeyDown(e) {
     if (closed || !modal.open) return;
+    if (e.key === 'Escape' && activeTipTarget) {
+      hideNotationTooltip();
+    }
     if (view === 'session' && deviation && (e.key === 'r' || e.key === 'R')) {
       if (document.activeElement?.tagName !== 'INPUT') {
         e.preventDefault();
@@ -912,7 +988,7 @@ export async function openMentor(options = {}) {
   modal.addEventListener('close', cleanup, { once: true });
 
   content.innerHTML = `
-    <div id="mentorApp" class="mentor-app">
+    <div id="mentorApp" class="mentor-app" data-notation-mode="${esc(notationMode)}">
       <div class="mentor-topbar">
         <div class="mentor-brand">
           <div id="mentorTopAvatar" class="mentor-top-avatar"></div>
@@ -921,8 +997,19 @@ export async function openMentor(options = {}) {
             <h2>Treino Guiado de Aberturas e Defesas</h2>
           </div>
         </div>
-        <div id="mentorProgressKpi" class="mentor-kpi"></div>
+        <div class="mentor-top-right">
+          <div class="mentor-notation-bar" role="group" aria-label="Modo de notação">
+            <button type="button" data-notation="beginner" id="mentorNotBeginner" title="${esc(NOTATION_MODE_META.beginner.description)}">Iniciante</button>
+            <button type="button" data-notation="intermediate" id="mentorNotIntermediate" title="${esc(NOTATION_MODE_META.intermediate.description)}">Intermediário</button>
+            <button type="button" data-notation="advanced" id="mentorNotAdvanced" title="${esc(NOTATION_MODE_META.advanced.description)}">SAN</button>
+            <button type="button" id="mentorNotHelpBtn" class="mentor-not-help-btn" aria-expanded="false" aria-controls="mentorNotationGuide" aria-label="Guia de notação" title="Entender siglas e números da notação">?</button>
+          </div>
+          <div id="mentorProgressKpi" class="mentor-kpi"></div>
+        </div>
       </div>
+
+      <div id="mentorNotationGuide" class="mentor-notation-guide" hidden></div>
+      <div id="mentorNotationTooltip" class="mentor-not-tooltip" role="tooltip" hidden></div>
 
       <div id="mentorExplorer" class="mentor-explorer">
         <div id="mentorTeachers" class="mentor-teachers" role="radiogroup" aria-label="Escolher professor"></div>
@@ -1017,6 +1104,86 @@ export async function openMentor(options = {}) {
   modal.scrollTop = 0;
 
   const el = id => document.getElementById(id);
+
+  function renderNotationControls() {
+    const appEl = el('mentorApp');
+    if (appEl) appEl.dataset.notationMode = notationMode;
+    const map = [
+      ['mentorNotBeginner', 'beginner'],
+      ['mentorNotIntermediate', 'intermediate'],
+      ['mentorNotAdvanced', 'advanced']
+    ];
+    for (const [id, mode] of map) {
+      const btn = el(id);
+      if (!btn) continue;
+      const active = notationMode === mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    const helpBtn = el('mentorNotHelpBtn');
+    if (helpBtn) {
+      helpBtn.classList.toggle('active', notationGuideOpen);
+      helpBtn.setAttribute('aria-expanded', String(notationGuideOpen));
+    }
+  }
+
+  function renderNotationGuide() {
+    const guideEl = el('mentorNotationGuide');
+    if (!guideEl) return;
+    guideEl.hidden = !notationGuideOpen;
+    if (!notationGuideOpen) return;
+    const hist = view === 'session' && game ? game.history({ verbose: true }) : [];
+    const sampleMove = hist.length ? hist.at(-1) : null;
+    guideEl.innerHTML = renderNotationGuideHtml(sampleMove);
+  }
+
+  function setNotationMode(nextMode) {
+    const normalized = normalizeNotationMode(nextMode);
+    if (normalized === notationMode) return;
+    notationMode = normalized;
+    savePrefs({ notationMode });
+    hideNotationTooltip();
+    renderNotationControls();
+    if (deviation) {
+      deviation.offline = analyzeDeviationOffline(
+        deviation.fenBefore,
+        deviation.playedMove,
+        deviation.expectedMove,
+        book,
+        deviation.ply,
+        notationMode
+      );
+    }
+    if (view === 'session' && currentEntry) {
+      renderSessionUI();
+    } else {
+      renderExplorerResults();
+    }
+    renderNotationGuide();
+  }
+
+  function renderLastEventHtml() {
+    const teacher = getTeacher();
+    if (!lastEvent || lastEvent.type === 'intro') {
+      return esc(teacher.voice.sessionIntro);
+    }
+    if (lastEvent.type === 'retry') {
+      return 'Posição restaurada! Tente novamente o lance da linha (ou use a Dica gradual).';
+    }
+    if (lastEvent.type === 'opponent' && lastEvent.move) {
+      return describeOpponentReplyHtml(lastEvent.move, notationMode, lastEvent.ply);
+    }
+    if (lastEvent.type === 'correct' && lastEvent.move) {
+      const mv = lastEvent.move;
+      const info = describeMove(mv, { ply: lastEvent.ply });
+      const moveHtml = formatMoveHtml(mv, notationMode, { ply: lastEvent.ply });
+      const originBit = notationMode === 'beginner' && info.originShort
+        ? ` (${esc(info.originShort)})`
+        : '';
+      return `${esc(lastEvent.praise)} ${moveHtml}${originBit}: ${esc(explainMovePurpose(lastEvent.fenBefore, mv, false))}`;
+    }
+    return esc(teacher.voice.sessionIntro);
+  }
 
   function updateHeaderKpi() {
     const teacher = getTeacher();
@@ -1194,11 +1361,17 @@ export async function openMentor(options = {}) {
       }
 
       const diffLabel = entry.difficulty === 'essencial' ? 'Essencial' : entry.difficulty === 'intermediaria' ? 'Intermediária' : 'Profunda';
+      const entryMoves = getEntryMoves(entry);
+      const lineTip = buildLineTooltip(entryMoves, 6);
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'mentor-variant-card' + (prog?.completed ? ' is-done' : '');
       card.dataset.lineId = entry.id;
       card.dataset.eco = entry.eco;
+      if (notationMode === 'intermediate' && lineTip) {
+        card.dataset.notationTip = lineTip;
+        card.title = lineTip;
+      }
       card.setAttribute('role', 'listitem');
       card.innerHTML = `
         <div class="mentor-v-top">
@@ -1208,7 +1381,7 @@ export async function openMentor(options = {}) {
         </div>
         <strong class="mentor-v-title">${esc(entry.family)}</strong>
         <span class="mentor-v-sub">${esc(entry.variant)}</span>
-        <code class="mentor-v-moves">${esc(formatLineSan(entry))}</code>
+        <div class="mentor-v-moves mode-${esc(notationMode)}"${lineTip && notationMode !== 'advanced' ? ` title="${esc(lineTip)}"` : ''}>${formatEntryMovesHtml(entry, notationMode)}</div>
         <div class="mentor-v-foot">
           <span>${totalForColor} ${totalForColor === 1 ? 'lance seu' : 'lances seus'} (${entry.plyCount} no total)</span>
           <em>Treinar →</em>
@@ -1226,15 +1399,18 @@ export async function openMentor(options = {}) {
   }
 
   function showExplorer() {
+    hideNotationTooltip();
     clearTimersAndBoard();
     view = 'explorer';
     el('mentorExplorer').hidden = false;
     el('mentorSession').hidden = true;
     updateHeaderKpi();
     renderExplorerResults();
+    renderNotationGuide();
   }
 
   function startSession(entry, color = selectedColor) {
+    hideNotationTooltip();
     clearTimersAndBoard();
     view = 'session';
     selectedColor = color;
@@ -1253,7 +1429,7 @@ export async function openMentor(options = {}) {
     deviation = null;
     aiNote = '';
     aiLoading = false;
-    lastNotice = getTeacher().voice.sessionIntro;
+    lastEvent = { type: 'intro' };
 
     saveLineProgress(entry, selectedColor, {
       step: 0,
@@ -1351,7 +1527,7 @@ export async function openMentor(options = {}) {
       if (hintLevel > 0 && ply < currentEntry.moves.length) {
         const exp = new Chess(game.fen()).move(uciToMoveObj(currentEntry.moves[ply]));
         if (exp) {
-          shapes = buildProgressiveHint(game.fen(), exp, hintLevel).shapes;
+          shapes = buildProgressiveHint(game.fen(), exp, hintLevel, notationMode, ply).shapes;
         }
       }
     }
@@ -1390,27 +1566,42 @@ export async function openMentor(options = {}) {
     const hist = game.history({ verbose: true });
     const parts = [];
     for (let i = 0; i < currentEntry.moves.length; i++) {
-      const prefix = i % 2 === 0 ? `${Math.floor(i / 2) + 1}. ` : '';
+      const moveNum = Math.floor(i / 2) + 1;
+      const turnColor = i % 2 === 0 ? 'w' : 'b';
       if (i < hist.length) {
-        parts.push(`<span class="trail-done">${prefix}${esc(hist[i].san)}</span>`);
+        const compactBlack = notationMode === 'advanced' && i > 0 && hist[i].color === 'b' && hist[i - 1].color === 'w';
+        parts.push(formatMoveHtml(hist[i], notationMode, {
+          ply: i,
+          className: 'trail-done',
+          compactBlack
+        }));
       } else if (i === ply) {
-        parts.push(`<span class="trail-now">${prefix}?</span>`);
+        const nowPrefix = turnColor === 'w' ? `${moveNum}. ` : `${moveNum}... `;
+        const nowTip = `Lance ${moveNum} das ${turnColor === 'w' ? 'Brancas' : 'Pretas'} — sua vez de jogar`;
+        parts.push(`<span class="trail-now" title="${esc(nowTip)}">${nowPrefix}?</span>`);
       } else {
-        parts.push(`<span class="trail-todo">${prefix}•</span>`);
+        const todoPrefix = turnColor === 'w' ? `${moveNum}. ` : '';
+        parts.push(`<span class="trail-todo">${todoPrefix}•</span>`);
       }
     }
-    box.innerHTML = parts.join(' ');
+    const sep = notationMode === 'beginner' ? '<span class="not-sep" aria-hidden="true"> · </span>' : ' ';
+    box.className = `mentor-move-trail mode-${notationMode}`;
+    box.innerHTML = parts.join(sep);
+    box.scrollTop = box.scrollHeight;
   }
 
   function renderSessionUI() {
     if (closed || !currentEntry) return;
+    hideNotationTooltip();
     const teacher = getTeacher();
     const prog = readMentorProgress()[progressKey(currentEntry.id, selectedColor)];
     const pct = playerTotal ? Math.round((playerStep / playerTotal) * 100) : 100;
+    const currentMoveNumber = game.moveNumber();
+    const currentTurnLabel = game.turn() === 'w' ? 'Brancas' : 'Pretas';
 
     el('mentorStepLabel').textContent = completed
       ? `Linha concluída · ${playerTotal}/${playerTotal} lances`
-      : `Seu progresso: ${playerStep} de ${playerTotal} ${playerTotal === 1 ? 'lance' : 'lances'}`;
+      : `Seu progresso: ${playerStep} de ${playerTotal} ${playerTotal === 1 ? 'lance' : 'lances'} · Lance ${currentMoveNumber} (${currentTurnLabel})`;
     el('mentorBarFill').style.width = `${pct}%`;
 
     const savedBadge = el('mentorSavedBadge');
@@ -1426,12 +1617,17 @@ export async function openMentor(options = {}) {
     }
 
     renderMoveTrail();
+    renderNotationGuide();
 
     const fb = el('mentorFeedback');
     const devTools = el('mentorDeviationTools');
     const completeTools = el('mentorCompleteTools');
 
     if (completed) {
+      const playedMoves = game.history({ verbose: true });
+      const lineHtml = playedMoves.length
+        ? formatLineHtml(playedMoves, notationMode)
+        : formatEntryMovesHtml(currentEntry, notationMode);
       fb.className = 'mentor-feedback tone-success';
       fb.innerHTML = `
         <div class="mentor-fb-head">
@@ -1439,16 +1635,16 @@ export async function openMentor(options = {}) {
           <small>${mistakes === 0 && hintsUsed === 0 ? 'Sem desvios nem dicas!' : `${mistakes} ${mistakes === 1 ? 'desvio' : 'desvios'} · ${hintsUsed} ${hintsUsed === 1 ? 'dica' : 'dicas'}`}</small>
         </div>
         <p>${esc(teacher.voice.complete)}</p>
-        <p class="mentor-fb-sub">Linha completa: <code>${esc(formatLineSan(currentEntry))}</code></p>
+        <p class="mentor-fb-sub">Linha completa: <span class="mentor-complete-line">${lineHtml}</span></p>
       `;
       devTools.hidden = true;
       completeTools.hidden = false;
     } else if (deviation) {
-      const { offline, engineEval, playedMove, expectedMove } = deviation;
+      const { offline, engineEval, playedMove } = deviation;
       let effectiveVerdict = offline.verdict;
       let effectiveHeadline = offline.headline;
       let engineDetail = '';
-      let refutationText = '';
+      let refutationHtml = '';
 
       if (engineEval) {
         engineDetail = formatEvalDelta(engineEval, playedMove.color);
@@ -1467,11 +1663,13 @@ export async function openMentor(options = {}) {
         if (engineEval.refutationReply) {
           const r = engineEval.refutationReply;
           const cap = r.captured ? ` capturando ${pieceLabel(r.captured, true)}` : '';
-          refutationText = `Resposta principal do adversário (Stockfish): ${r.san} (${r.from} → ${r.to})${cap}.`;
+          const rHtml = formatMoveHtml(r, notationMode, { ply: deviation.ply + 1 });
+          refutationHtml = `Resposta principal do adversário (Stockfish): ${rHtml} (${esc(r.from)} → ${esc(r.to)})${esc(cap)}.`;
         }
       } else if (offline.threatReply) {
         const r = offline.threatReply;
-        refutationText = `Ameaça imediata: ${r.san} (${r.from} → ${r.to}).`;
+        const rHtml = formatMoveHtml(r, notationMode, { ply: deviation.ply + 1 });
+        refutationHtml = `Ameaça imediata: ${rHtml} (${esc(r.from)} → ${esc(r.to)}).`;
       }
 
       const teacherComment = effectiveVerdict === 'blunder'
@@ -1496,25 +1694,27 @@ export async function openMentor(options = {}) {
         ? `<p class="mentor-fb-note">${esc(offline.notes.join(' '))}</p>`
         : '';
 
-      const refHtml = refutationText
-        ? `<div class="mentor-threat-box"><strong>Continuação / Ameaça:</strong> ${esc(refutationText)}${engineDetail ? ` <em>(${esc(engineDetail)})</em>` : ''}</div>`
+      const refHtml = refutationHtml
+        ? `<div class="mentor-threat-box"><strong>Continuação / Ameaça:</strong> ${refutationHtml}${engineDetail ? ` <em>(${esc(engineDetail)})</em>` : ''}</div>`
         : (engineDetail ? `<div class="mentor-threat-box"><strong>Avaliação:</strong> ${esc(engineDetail)}</div>` : '');
 
       const pendingEngine = !engineEval && deviation.enginePending
         ? `<small class="mentor-eval-pending">Refinando avaliação tática com Stockfish…</small>`
         : '';
 
+      const playedBadgeHtml = formatMoveHtml(playedMove, notationMode, { ply: deviation.ply });
+
       fb.className = `mentor-feedback ${toneClass}`;
       fb.innerHTML = `
         <div class="mentor-fb-head">
           <span class="mentor-pill ${pillClass}">${esc(effectiveHeadline)}</span>
-          <small>Você jogou ${esc(playedMove.san)}</small>
+          <small>Você jogou ${playedBadgeHtml}</small>
         </div>
         <p class="mentor-fb-voice">${esc(teacherComment)}</p>
-        <p><strong>Por quê:</strong> ${esc(offline.primaryReason)}</p>
+        <p><strong>Por quê:</strong> ${offline.primaryReasonHtml || esc(offline.primaryReason)}</p>
         ${refHtml}
         ${notesHtml}
-        <p class="mentor-fb-expected">${esc(offline.expectedReason)}</p>
+        <p class="mentor-fb-expected">${offline.expectedReasonHtml || esc(offline.expectedReason)}</p>
         ${pendingEngine}
       `;
 
@@ -1530,26 +1730,29 @@ export async function openMentor(options = {}) {
       cmpBtn.textContent = deviation.previewMode === 'compare' ? 'Voltar ao seu lance' : 'Comparar com a linha';
     } else if (hintLevel > 0 && ply < currentEntry.moves.length) {
       const exp = new Chess(game.fen()).move(uciToMoveObj(currentEntry.moves[ply]));
-      const hint = buildProgressiveHint(game.fen(), exp, hintLevel);
+      const hint = buildProgressiveHint(game.fen(), exp, hintLevel, notationMode, ply);
       fb.className = 'mentor-feedback tone-hint';
       fb.innerHTML = `
         <div class="mentor-fb-head">
           <span class="mentor-pill hint">${esc(hint.title)}</span>
-          <small>${selectedColor === 'w' ? 'Brancas' : 'Pretas'} jogam</small>
+          <small>Lance ${currentMoveNumber} · ${selectedColor === 'w' ? 'Brancas' : 'Pretas'} jogam</small>
         </div>
-        <p>${esc(hint.text)}</p>
+        ${hint.html || `<p>${esc(hint.text)}</p>`}
       `;
       devTools.hidden = true;
       completeTools.hidden = true;
     } else {
       const waitingOpp = game.turn() !== selectedColor;
+      const turnTag = waitingOpp
+        ? `Adversário jogando (Lance ${currentMoveNumber})…`
+        : `Sua vez · Lance ${currentMoveNumber} (${selectedColor === 'w' ? 'Brancas' : 'Pretas'})`;
       fb.className = 'mentor-feedback tone-neutral';
       fb.innerHTML = `
         <div class="mentor-fb-head">
-          <span class="mentor-pill neutral">${waitingOpp ? 'Adversário jogando…' : `Sua vez (${selectedColor === 'w' ? 'Brancas' : 'Pretas'})`}</span>
+          <span class="mentor-pill neutral">${esc(turnTag)}</span>
           <small>${esc(currentEntry.eco)}</small>
         </div>
-        <p>${esc(lastNotice)}</p>
+        <p>${renderLastEventHtml()}</p>
       `;
       devTools.hidden = true;
       completeTools.hidden = true;
@@ -1594,9 +1797,10 @@ export async function openMentor(options = {}) {
         completeLine();
         return;
       }
+      const movedPly = ply;
       ply++;
       hintLevel = 0;
-      lastNotice = describeOpponentReply(moved);
+      lastEvent = { type: 'opponent', move: moved, ply: movedPly };
       if (ply >= currentEntry.moves.length) {
         completeLine();
       } else {
@@ -1639,6 +1843,7 @@ export async function openMentor(options = {}) {
     if (playedUci === expectedUci) {
       const moved = game.move(uciToMoveObj(expectedUci));
       if (!moved) return syncBoard();
+      const movedPly = ply;
       ply++;
       playerStep++;
       hintLevel = 0;
@@ -1654,7 +1859,7 @@ export async function openMentor(options = {}) {
 
       const praises = getTeacher().voice.correct;
       const praise = praises[(playerStep - 1) % praises.length];
-      lastNotice = `${praise} ${moved.san}: ${explainMovePurpose(fenBefore, moved, false)}`;
+      lastEvent = { type: 'correct', praise, move: moved, fenBefore, ply: movedPly };
 
       if (ply >= currentEntry.moves.length) {
         completeLine();
@@ -1679,11 +1884,12 @@ export async function openMentor(options = {}) {
 
     mistakes++;
     aiNote = '';
-    const offline = analyzeDeviationOffline(fenBefore, playedMove, expectedMove, book, ply);
+    const offline = analyzeDeviationOffline(fenBefore, playedMove, expectedMove, book, ply, notationMode);
     const myAnalysisToken = ++analysisToken;
     const engineCanRun = isEngineSafeForMentor();
 
     deviation = {
+      ply,
       fenBefore,
       playedMove,
       expectedMove,
@@ -1719,7 +1925,7 @@ export async function openMentor(options = {}) {
     analysisToken++;
     deviation = null;
     aiNote = '';
-    lastNotice = 'Posição restaurada! Tente novamente o lance da linha (ou use a Dica gradual).';
+    lastEvent = { type: 'retry' };
     renderSessionUI();
     syncBoard();
   }
@@ -1770,6 +1976,45 @@ export async function openMentor(options = {}) {
       }
     }
   }
+
+  // Bind notation mode controls & live hover/focus tooltip
+  el('mentorNotBeginner').onclick = () => setNotationMode('beginner');
+  el('mentorNotIntermediate').onclick = () => setNotationMode('intermediate');
+  el('mentorNotAdvanced').onclick = () => setNotationMode('advanced');
+  el('mentorNotHelpBtn').onclick = () => {
+    notationGuideOpen = !notationGuideOpen;
+    renderNotationControls();
+    renderNotationGuide();
+  };
+
+  const appRoot = el('mentorApp');
+  appRoot.addEventListener('mouseover', (e) => {
+    const target = e.target?.closest?.('[data-notation-tip]');
+    if (target && appRoot.contains(target)) {
+      showNotationTooltip(target);
+    }
+  });
+  appRoot.addEventListener('mouseout', (e) => {
+    if (!activeTipTarget) return;
+    const leaving = e.target?.closest?.('[data-notation-tip]');
+    if (leaving && leaving === activeTipTarget && !leaving.contains(e.relatedTarget)) {
+      if (document.activeElement !== activeTipTarget) hideNotationTooltip();
+    }
+  });
+  appRoot.addEventListener('focusin', (e) => {
+    const target = e.target?.closest?.('[data-notation-tip]');
+    if (target && appRoot.contains(target)) {
+      showNotationTooltip(target);
+    } else {
+      hideNotationTooltip();
+    }
+  });
+  appRoot.addEventListener('focusout', (e) => {
+    if (activeTipTarget && (!e.relatedTarget || !activeTipTarget.contains(e.relatedTarget))) {
+      hideNotationTooltip();
+    }
+  });
+  appRoot.addEventListener('scroll', hideNotationTooltip, true);
 
   // Bind explorer events
   el('mentorQuery').value = queryText;
@@ -1851,6 +2096,7 @@ export async function openMentor(options = {}) {
   };
 
   // Initial render
+  renderNotationControls();
   updateHeaderKpi();
   renderTeachers();
   renderColorToggle();

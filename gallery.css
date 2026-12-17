@@ -1,0 +1,1023 @@
+/* Roque 3.3 — Galeria visual de bots (retratos ilustrados, foco em rostos)
+ * Carregado por último em index.html.
+ * Paleta padrão: cinza-claro neutro + detalhes azul-petróleo e marrom discreto.
+ * Compatível com o tema escuro (html[data-ui-theme="dark"]).
+ */
+
+/* ==========================================================================
+   Retratos reais fora e dentro da galeria (preserva background/sprite inline)
+   ========================================================================== */
+
+html .roque-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+html .player .player-avatar {
+  display: block;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+html main aside #botCard #botAvatarBtn {
+  display: block;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(26, 38, 46, 0.16);
+  box-shadow: 0 2px 6px rgba(17, 27, 34, 0.12);
+}
+
+html[data-ui-theme="dark"] main aside #botCard #botAvatarBtn {
+  border-color: rgba(232, 241, 246, 0.18);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.34);
+}
+
+/* ==========================================================================
+   Tokens isolados da Galeria (Claro neutro padrão / Escuro compatível)
+   ========================================================================== */
+
+html:not([data-ui-theme="dark"]) #modal:has(#botGallery) {
+  --gal-bg: #eceff2;
+  --gal-stage: #f6f8fa;
+  --gal-card: #ffffff;
+  --gal-card-hover: #f2f6f7;
+  --gal-well: #e2e6eb;
+  --gal-border: rgba(25, 38, 46, 0.11);
+  --gal-border-strong: rgba(25, 38, 46, 0.21);
+  --gal-ink: #1b242b;
+  --gal-ink-2: #3f4d57;
+  --gal-muted: #61707a;
+  --gal-accent: #1d6f76;
+  --gal-accent-hi: #248088;
+  --gal-accent-hover: #165a60;
+  --gal-accent-shadow: #104449;
+  --gal-accent-soft: rgba(29, 111, 118, 0.11);
+  --gal-accent-soft-2: rgba(29, 111, 118, 0.22);
+  --gal-on-accent: #f6fbfb;
+  --gal-warm: #7a5436;
+  --gal-warm-soft: rgba(122, 84, 54, 0.12);
+  --gal-portrait-bg: #dfe4e9;
+  --gal-motto-bg: #edf2f4;
+  --gal-shadow: 0 24px 60px rgba(18, 28, 36, 0.26);
+  --gal-card-shadow: 0 1px 4px rgba(18, 28, 36, 0.06);
+  --gal-hero-shadow: 0 12px 28px rgba(18, 28, 36, 0.14);
+}
+
+html[data-ui-theme="dark"] #modal:has(#botGallery) {
+  --gal-bg: #161b1f;
+  --gal-stage: #1d2329;
+  --gal-card: #242b32;
+  --gal-card-hover: #2b343c;
+  --gal-well: #12171b;
+  --gal-border: rgba(232, 241, 246, 0.1);
+  --gal-border-strong: rgba(232, 241, 246, 0.19);
+  --gal-ink: #edf3f6;
+  --gal-ink-2: #c4d0d8;
+  --gal-muted: #8f9ea8;
+  --gal-accent: #4bb3bc;
+  --gal-accent-hi: #5bc1ca;
+  --gal-accent-hover: #69ccd5;
+  --gal-accent-shadow: #236d74;
+  --gal-accent-soft: rgba(75, 179, 188, 0.15);
+  --gal-accent-soft-2: rgba(75, 179, 188, 0.26);
+  --gal-on-accent: #0b191b;
+  --gal-warm: #d6b282;
+  --gal-warm-soft: rgba(214, 178, 130, 0.16);
+  --gal-portrait-bg: #2a333b;
+  --gal-motto-bg: #252e36;
+  --gal-shadow: 0 26px 66px rgba(0, 0, 0, 0.62);
+  --gal-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  --gal-hero-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+
+/* ==========================================================================
+   Estrutura do modal da galeria
+   ========================================================================== */
+
+html #modal[open]:has(#botGallery) {
+  width: min(1056px, 95vw);
+  max-width: 95vw;
+  height: min(748px, 92vh);
+  max-height: 92vh;
+  padding: 0;
+  background: var(--gal-bg);
+  color: var(--gal-ink);
+  border: 1px solid var(--gal-border-strong);
+  border-radius: 18px;
+  box-shadow: var(--gal-shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+html #modal:has(#botGallery) #content {
+  white-space: normal;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+html #modal:has(#botGallery) #close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 6;
+  width: auto;
+  margin: 0;
+  padding: 6px 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  background: var(--gal-card);
+  color: var(--gal-ink-2);
+  border: 1px solid var(--gal-border-strong);
+  box-shadow: var(--gal-card-shadow);
+}
+
+html #modal:has(#botGallery) #close:hover {
+  background: var(--gal-card-hover);
+  color: var(--gal-ink);
+  border-color: var(--gal-accent);
+  filter: none;
+}
+
+/* ==========================================================================
+   Layout principal em duas colunas (Destaque à esquerda + Rostos à direita)
+   ========================================================================== */
+
+html #modal #content #botGallery {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  overflow: hidden;
+  color: var(--gal-ink);
+}
+
+/* ==========================================================================
+   Coluna esquerda — Retrato em destaque do bot selecionado
+   ========================================================================== */
+
+html #modal #content #botGallery #botSpotlight {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 18px 16px;
+  background: var(--gal-stage);
+  border-right: 1px solid var(--gal-border);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+html #modal #content #botGallery .spotlight-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+html #modal #content #botGallery .spotlight-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+html #modal #content #botGallery .spotlight-tier,
+html #modal #content #botGallery .spotlight-engine {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.25px;
+  line-height: 1.2;
+}
+
+html #modal #content #botGallery .spotlight-tier {
+  background: var(--gal-well);
+  color: var(--gal-ink-2);
+  border: 1px solid var(--gal-border);
+}
+
+html #modal #content #botGallery .spotlight-engine.engine-maia {
+  background: var(--gal-accent-soft);
+  color: var(--gal-accent);
+  border: 1px solid var(--gal-accent-soft-2);
+}
+
+html #modal #content #botGallery .spotlight-engine.engine-stockfish {
+  background: var(--gal-warm-soft);
+  color: var(--gal-warm);
+  border: 1px solid var(--gal-border);
+}
+
+html #modal #content #botGallery .spotlight-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+}
+
+html #modal #content #botGallery .spotlight-portrait {
+  display: block;
+  width: 172px;
+  height: 172px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--gal-portrait-bg);
+  border: 3px solid var(--gal-card);
+  box-shadow: var(--gal-hero-shadow), 0 0 0 1px var(--gal-border-strong);
+  flex: none;
+}
+
+html #modal #content #botGallery .spotlight-copy {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+html #modal #content #botGallery .spotlight-rec-pill {
+  margin-top: -11px;
+  position: relative;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gal-accent);
+  color: var(--gal-on-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  box-shadow: 0 3px 10px rgba(17, 27, 34, 0.2);
+}
+
+html #modal #content #botGallery .spotlight-identity {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+html #modal #content #botGallery .spotlight-name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+  color: var(--gal-ink);
+}
+
+html #modal #content #botGallery .spotlight-elo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--gal-warm-soft);
+  color: var(--gal-warm);
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+html #modal #content #botGallery .spotlight-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gal-accent);
+  line-height: 1.25;
+}
+
+html #modal #content #botGallery .spotlight-motto {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2px 0 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--gal-motto-bg);
+  border: 1px solid var(--gal-border);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--gal-ink);
+}
+
+html #modal #content #botGallery .spotlight-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gal-muted);
+  max-width: 28ch;
+}
+
+html #modal #content #botGallery .spotlight-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--gal-border);
+  flex: none;
+}
+
+html #modal #content #botGallery #botStartMatch {
+  margin: 0;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 0;
+  background: linear-gradient(180deg, var(--gal-accent-hi) 0%, var(--gal-accent) 100%);
+  color: var(--gal-on-accent);
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: -0.1px;
+  box-shadow: 0 3px 0 var(--gal-accent-shadow);
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+html #modal #content #botGallery #botStartMatch:hover {
+  background: linear-gradient(180deg, var(--gal-accent) 0%, var(--gal-accent-hover) 100%);
+  filter: none;
+}
+
+html #modal #content #botGallery #botStartMatch:active {
+  transform: translateY(1px);
+}
+
+html #modal #content #botGallery #botConfirm {
+  margin: 0;
+  width: 100%;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: transparent;
+  border: 1px solid var(--gal-border);
+  color: var(--gal-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+html #modal #content #botGallery #botConfirm:hover {
+  background: var(--gal-well);
+  color: var(--gal-ink);
+  border-color: var(--gal-border-strong);
+  filter: none;
+}
+
+/* ==========================================================================
+   Coluna direita — Cabeçalho, recomendações, filtros discretos e lista de rostos
+   ========================================================================== */
+
+html #modal #content #botGallery .gallery-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 18px 14px;
+  gap: 10px;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--gal-bg);
+}
+
+html #modal #content #botGallery .gallery-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 84px;
+  flex: none;
+}
+
+html #modal #content #botGallery .gallery-title-wrap {
+  min-width: 0;
+}
+
+html #modal #content #botGallery .gallery-eyebrow {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: var(--gal-accent);
+  line-height: 1.2;
+}
+
+html #modal #content #botGallery .gallery-topbar h2 {
+  margin: 1px 0 0;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.35px;
+  line-height: 1.2;
+  color: var(--gal-ink);
+}
+
+html #modal #content #botGallery .rating-pill {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--gal-card);
+  border: 1px solid var(--gal-border);
+  box-shadow: var(--gal-card-shadow);
+  flex: none;
+}
+
+html #modal #content #botGallery .rating-pill span {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--gal-muted);
+}
+
+html #modal #content #botGallery .rating-pill strong {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--gal-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recomendações compactas por nível (sem duplicar retratos) */
+
+html #modal #content #botGallery .rec-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: var(--gal-stage);
+  border: 1px solid var(--gal-border);
+  flex: none;
+}
+
+html #modal #content #botGallery .rec-strip-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--gal-muted);
+  white-space: nowrap;
+  flex: none;
+}
+
+html #modal #content #botGallery .rec-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+html #modal #content #botGallery .rec-card {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--gal-card);
+  border: 1px solid var(--gal-border);
+  color: var(--gal-ink);
+  text-align: left;
+  box-shadow: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+html #modal #content #botGallery .rec-card:hover {
+  background: var(--gal-card-hover);
+  border-color: var(--gal-accent);
+  filter: none;
+}
+
+html #modal #content #botGallery .rec-card.active {
+  background: var(--gal-accent-soft);
+  border-color: var(--gal-accent);
+  box-shadow: inset 0 0 0 1px var(--gal-accent-soft-2);
+}
+
+html #modal #content #botGallery .rec-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--gal-accent);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+html #modal #content #botGallery .rec-id {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+html #modal #content #botGallery .rec-id strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gal-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html #modal #content #botGallery .rec-id em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gal-warm);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* Busca e filtros discretos */
+
+html #modal #content #botGallery .gallery-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+}
+
+html #modal #content #botGallery .gallery-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+html #modal #content #botGallery #botSearch {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--gal-card);
+  color: var(--gal-ink);
+  border: 1px solid var(--gal-border-strong);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+html #modal #content #botGallery #botSearch:focus {
+  outline: none;
+  border-color: var(--gal-accent);
+  box-shadow: 0 0 0 2px var(--gal-accent-soft);
+}
+
+html #modal #content #botGallery #botSearch::placeholder {
+  color: var(--gal-muted);
+}
+
+html #modal #content #botGallery .chip-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+html #modal #content #botGallery .engine-row {
+  flex: none;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--gal-well);
+  border: 1px solid var(--gal-border);
+  gap: 2px;
+}
+
+html #modal #content #botGallery .gallery-subfilters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html #modal #content #botGallery .chip {
+  margin: 0;
+  width: auto;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--gal-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: none;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+
+html #modal #content #botGallery .tier-row .chip {
+  background: var(--gal-card);
+  border-color: var(--gal-border);
+  color: var(--gal-ink-2);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+html #modal #content #botGallery .chip:hover {
+  background: var(--gal-card-hover);
+  color: var(--gal-ink);
+  filter: none;
+}
+
+html #modal #content #botGallery .chip.active {
+  background: var(--gal-accent);
+  color: var(--gal-on-accent);
+  border-color: transparent;
+}
+
+html #modal #content #botGallery .gallery-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gal-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+/* ==========================================================================
+   Lista rolável agrupada por nível de dificuldade (fileiras de rostos ~74px)
+   ========================================================================== */
+
+html #modal #content #botGallery #botGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 6px 10px 2px;
+  scrollbar-width: thin;
+}
+
+html #modal #content #botGallery .bot-tier-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html #modal #content #botGallery .bot-tier-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 2px 0;
+}
+
+html #modal #content #botGallery .bot-tier-head::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--gal-border);
+  order: 2;
+}
+
+html #modal #content #botGallery .bot-tier-title {
+  order: 1;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.25px;
+  text-transform: uppercase;
+  color: var(--gal-ink-2);
+  white-space: nowrap;
+}
+
+html #modal #content #botGallery .bot-tier-meta {
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+html #modal #content #botGallery .bot-tier-range {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gal-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+html #modal #content #botGallery .bot-tier-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gal-well);
+  color: var(--gal-muted);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+html #modal #content #botGallery .bot-tier-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+}
+
+html #modal #content #botGallery .bot-card {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 5px 8px;
+  border-radius: 13px;
+  background: var(--gal-card);
+  border: 1.5px solid var(--gal-border);
+  box-shadow: var(--gal-card-shadow);
+  color: var(--gal-ink);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.14s, background-color 0.14s, transform 0.12s, box-shadow 0.14s;
+}
+
+html #modal #content #botGallery .bot-card:hover {
+  background: var(--gal-card-hover);
+  border-color: var(--gal-accent);
+  transform: translateY(-1px);
+  filter: none;
+}
+
+html #modal #content #botGallery .bot-card.active {
+  background: var(--gal-accent-soft);
+  border-color: var(--gal-accent);
+  box-shadow: 0 0 0 2px var(--gal-accent-soft-2);
+}
+
+html #modal #content #botGallery .bot-face-frame {
+  position: relative;
+  display: block;
+  width: 74px;
+  height: 74px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--gal-portrait-bg);
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+html #modal #content #botGallery .bot-card.active .bot-face-frame {
+  box-shadow: 0 0 0 2px var(--gal-accent);
+}
+
+html #modal #content #botGallery .bot-rec-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--gal-accent);
+  color: var(--gal-on-accent);
+  font-size: 10px;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+html #modal #content #botGallery .bot-face-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gal-ink);
+  line-height: 1.15;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html #modal #content #botGallery .bot-face-elo {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gal-warm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+html #modal #content #botGallery .gallery-empty {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--gal-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+html #modal #content #botGallery .gallery-empty p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+html #modal #content #botGallery .gallery-reset-btn {
+  margin: 0;
+  width: auto;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: var(--gal-card);
+  border: 1px solid var(--gal-border-strong);
+  color: var(--gal-accent);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+html #modal #content #botGallery .gallery-reset-btn:hover {
+  background: var(--gal-accent-soft);
+  border-color: var(--gal-accent);
+  filter: none;
+}
+
+/* ==========================================================================
+   Responsividade — 940x720 (tamanho mínimo Electron) sem cortes nem overflow
+   ========================================================================== */
+
+@media (max-width: 980px), (max-height: 750px) {
+  html #modal #content #botGallery {
+    grid-template-columns: 258px minmax(0, 1fr);
+  }
+
+  html #modal #content #botGallery #botSpotlight {
+    padding: 14px 14px 12px;
+  }
+
+  html #modal #content #botGallery .spotlight-body {
+    gap: 6px;
+  }
+
+  html #modal #content #botGallery .spotlight-portrait {
+    width: 152px;
+    height: 152px;
+    border-radius: 19px;
+  }
+
+  html #modal #content #botGallery .spotlight-name {
+    font-size: 21px;
+  }
+
+  html #modal #content #botGallery .spotlight-motto {
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  html #modal #content #botGallery .spotlight-desc {
+    font-size: 11.5px;
+    line-height: 1.38;
+  }
+
+  html #modal #content #botGallery .spotlight-actions {
+    margin-top: 8px;
+    padding-top: 9px;
+  }
+
+  html #modal #content #botGallery #botStartMatch {
+    padding: 9px 12px;
+    font-size: 13.5px;
+  }
+
+  html #modal #content #botGallery .gallery-main {
+    padding: 12px 14px 10px;
+    gap: 8px;
+  }
+
+  html #modal #content #botGallery .gallery-topbar h2 {
+    font-size: 18px;
+  }
+
+  html #modal #content #botGallery .rec-strip {
+    padding: 6px 8px;
+    gap: 8px;
+  }
+
+  html #modal #content #botGallery .rec-card {
+    padding: 5px 8px;
+  }
+
+  html #modal #content #botGallery .gallery-controls {
+    gap: 6px;
+  }
+
+  html #modal #content #botGallery #botSearch {
+    height: 32px;
+    font-size: 12.5px;
+  }
+
+  html #modal #content #botGallery .tier-row .chip {
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+
+  html #modal #content #botGallery .bot-tier-row {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 7px;
+  }
+
+  html #modal #content #botGallery .bot-face-frame {
+    width: 72px;
+    height: 72px;
+    border-radius: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  html #modal #content #botGallery {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  html #modal #content #botGallery #botSpotlight {
+    border-right: 0;
+    border-bottom: 1px solid var(--gal-border);
+    padding: 12px 14px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  html #modal #content #botGallery .spotlight-body {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    gap: 12px;
+    overflow: visible;
+  }
+
+  html #modal #content #botGallery .spotlight-copy {
+    align-items: flex-start;
+    text-align: left;
+    gap: 4px;
+    flex: 1 1 auto;
+  }
+
+  html #modal #content #botGallery .spotlight-identity {
+    justify-content: flex-start;
+  }
+
+  html #modal #content #botGallery .spotlight-top,
+  html #modal #content #botGallery .spotlight-desc {
+    display: none;
+  }
+
+  html #modal #content #botGallery .spotlight-portrait {
+    width: 84px;
+    height: 84px;
+    border-radius: 14px;
+  }
+
+  html #modal #content #botGallery .spotlight-actions {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    min-width: 150px;
+  }
+
+  html #modal #content #botGallery .rec-strip {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

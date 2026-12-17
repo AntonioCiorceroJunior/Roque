@@ -90,7 +90,101 @@ async function clickSquare(page, selector, square) {
   );
 }
 
+async function runNotationUnitTests() {
+  const { pathToFileURL } = require('node:url');
+  const { Chess } = await import(pathToFileURL(path.join(__dirname, 'node_modules/chess.js/dist/esm/chess.js')).href);
+  const notation = await import(pathToFileURL(path.join(__dirname, 'notation.mjs')).href);
+
+  // 1. Sequência básica real: 1. e4 e5 2. Nf3 Nc6 3. d4
+  const g1 = new Chess();
+  g1.move('e4');
+  g1.move('e5');
+  const nf3 = g1.move('Nf3');
+  g1.move('Nc6');
+  const d4 = g1.move('d4');
+
+  assert.equal(notation.formatMoveText(nf3, 'beginner'), 'Cavalo para f3 (2. Nf3)');
+  assert.equal(notation.formatMoveText(d4, 'beginner'), 'Peão para d4 (3. d4)');
+  assert.equal(notation.formatMoveText(nf3, 'intermediate'), '2. Nf3');
+  assert.equal(notation.formatMoveText(nf3, 'advanced'), '2. Nf3');
+  assert.equal(notation.describeMove(nf3).originShort, 'g1 → f3');
+
+  // 2. Captura de cavalo com xeque das Pretas no lance 3 (3... Nxd4+)
+  const gCheck = new Chess('r3k2r/pppp1ppp/2n5/4p3/3P4/8/PPP1KPPP/RNBQ1B1R b kq - 0 3');
+  const nxd4Check = gCheck.move({ from: 'c6', to: 'd4' });
+  assert.equal(nxd4Check.san, 'Nxd4+');
+  assert.equal(notation.formatMoveText(nxd4Check, 'beginner'), 'Cavalo captura em d4 e dá xeque (3... Nxd4+)');
+  assert.equal(notation.formatMoveText(nxd4Check, 'advanced'), '3... Nxd4+');
+  const checkInfo = notation.describeMove(nxd4Check);
+  assert.equal(checkInfo.originShort, 'c6 → d4');
+  assert(checkInfo.tokens.some(t => t.token === '3...' && /Pretas/i.test(t.meaning)));
+  assert(checkInfo.tokens.some(t => t.token === 'N' && /Cavalo/i.test(t.meaning)));
+  assert(checkInfo.tokens.some(t => t.token === 'x' && /Captura/i.test(t.meaning)));
+  assert(checkInfo.tokens.some(t => t.token === '+' && /xeque/i.test(t.meaning)));
+
+  // 3. Roque curto e roque longo
+  const gShort = new Chess('r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4');
+  const oo = gShort.move({ from: 'e1', to: 'g1' });
+  assert.equal(notation.formatMoveText(oo, 'beginner'), 'Roque curto (4. O-O)');
+  assert.match(notation.describeMove(oo).originShort, /e1 → g1/);
+
+  const gLong = new Chess('r3kbnr/pppqpppp/2n5/3p1b2/3P1B2/2N5/PPPQPPPP/R3KBNR b KQkq - 4 5');
+  const ooo = gLong.move({ from: 'e8', to: 'c8' });
+  assert.equal(notation.formatMoveText(ooo, 'beginner'), 'Roque longo (5... O-O-O)');
+  assert.match(notation.describeMove(ooo).originShort, /e8 → c8/);
+
+  // 4. Promoção simples e captura + promoção + xeque
+  const gPromo = new Chess('8/k3P3/8/8/8/8/8/4K3 w - - 0 40');
+  const promo = gPromo.move({ from: 'e7', to: 'e8', promotion: 'q' });
+  assert.equal(notation.formatMoveText(promo, 'beginner'), 'Peão para e8 e promove para Dama (40. e8=Q)');
+
+  const gCapPromo = new Chess('k2r4/4P3/8/8/8/8/8/4K3 w - - 0 41');
+  const capPromo = gCapPromo.move({ from: 'e7', to: 'd8', promotion: 'q' });
+  assert.equal(notation.formatMoveText(capPromo, 'beginner'), 'Peão da coluna e captura em d8, promove para Dama e dá xeque (41. exd8=Q+)');
+
+  // 5. En passant real
+  const gEp = new Chess();
+  gEp.move('e4');
+  gEp.move('a6');
+  gEp.move('e5');
+  gEp.move('d5');
+  const ep = gEp.move({ from: 'e5', to: 'd6' });
+  assert.equal(notation.formatMoveText(ep, 'beginner'), 'Peão da coluna e captura en passant em d6 (3. exd6)');
+  assert.match(notation.describeMove(ep).originShort, /e5 → d6/);
+  assert.match(notation.describeMove(ep).originShort, /d5/);
+
+  // 6. Xeque-mate real (Mate do Pastor)
+  const gMate = new Chess();
+  gMate.move('e4');
+  gMate.move('e5');
+  gMate.move('Bc4');
+  gMate.move('Nc6');
+  gMate.move('Qh5');
+  gMate.move('Nf6');
+  const mate = gMate.move('Qxf7#');
+  assert.equal(notation.formatMoveText(mate, 'beginner'), 'Dama captura em f7 e dá xeque-mate (4. Qxf7#)');
+
+  // 7. Desambiguação por coluna (Nbd7) e por fileira (R1e2)
+  const gDisFile = new Chess();
+  gDisFile.move('d4');
+  gDisFile.move('d5');
+  gDisFile.move('c4');
+  gDisFile.move('e6');
+  gDisFile.move('Nc3');
+  gDisFile.move('Nf6');
+  gDisFile.move('Nf3');
+  const nbd7 = gDisFile.move({ from: 'b8', to: 'd7' });
+  assert.equal(nbd7.san, 'Nbd7');
+  assert.equal(notation.formatMoveText(nbd7, 'beginner'), 'Cavalo da coluna b para d7 (4... Nbd7)');
+
+  const gDisRank = new Chess('k7/8/8/8/8/4R3/8/4R1K1 w - - 0 15');
+  const r1e2 = gDisRank.move({ from: 'e1', to: 'e2' });
+  assert.equal(r1e2.san, 'R1e2');
+  assert.equal(notation.formatMoveText(r1e2, 'beginner'), 'Torre da fileira 1 para e2 (15. R1e2)');
+}
+
 async function run() {
+  await runNotationUnitTests();
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'roque-mentor-'));
   const app = await _electron.launch({
     executablePath: process.env.ROQUE_BIN,
@@ -131,7 +225,27 @@ async function run() {
     await p.waitForSelector('#mentorApp');
     await p.waitForSelector('#mentorVariants .mentor-variant-card');
     assert.equal(await p.locator('#mentorTeachers .mentor-teacher-card').count(), 4);
-    assert.equal(await p.locator('#mentorTeachers .mentor-avatar-svg').count(), 4);
+    assert.equal(await p.locator('#mentorTeachers .roque-portrait').count(), 4);
+    assert.equal(await p.locator('#mentorTopAvatar .roque-portrait').count(), 1);
+    const portraitStyle = await p.locator('#mentorTeachers .roque-portrait').first().evaluate(el => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { display: cs.display, w: r.width, h: r.height };
+    });
+    assert.equal(portraitStyle.display, 'inline-block', 'Retrato .roque-portrait deve ter display inline-block');
+    assert(portraitStyle.w >= 24 && portraitStyle.h >= 24, 'Retrato .roque-portrait deve preencher o avatar');
+
+    // Verificar modo padrão Iniciante no explorador + guia rápido de notação
+    assert.equal(await p.locator('#mentorNotBeginner').getAttribute('aria-pressed'), 'true');
+    assert.match(await p.locator('#mentorVariants .mentor-v-moves').first().textContent(), /\(1\.\s*[A-Za-z0-9-]+\)/);
+    await p.click('#mentorNotHelpBtn');
+    await p.waitForSelector('#mentorNotationGuide:not([hidden])');
+    const guideText = await p.textContent('#mentorNotationGuide');
+    assert.match(guideText, /Cavalo/);
+    assert.match(guideText, /1\.\.\./);
+    assert.match(guideText, /O-O/);
+    await p.click('#mentorNotHelpBtn');
+    await p.waitForSelector('#mentorNotationGuide', { state: 'hidden' });
 
     // Trocar perfil de professor e confirmar persistência
     await p.click('#mentorTeachers [data-teacher-id="rafael"]');
@@ -169,6 +283,14 @@ async function run() {
     await giuocoCard.click();
     await p.waitForSelector('#mentorSession:not([hidden])');
     await waitForBoardStable(p, '#mentorBoard');
+    assert.equal(await p.locator('#mentorTeacherBanner .roque-portrait').count(), 1);
+
+    // Sem revelar solução antes da tentativa quando não pediu dica
+    const initialFb = await p.textContent('#mentorFeedback');
+    const initialTrail = await p.textContent('#mentorMoveTrail');
+    assert(!/Peão para e4|\(1\. e4\)/i.test(initialFb), 'Feedback inicial não deve revelar a solução antes da tentativa');
+    assert(!/\be4\b/.test(initialTrail), 'Trilha de lances não deve revelar lances futuros antes da tentativa');
+    assert.match(initialTrail, /1\.\s*\?/);
 
     const whiteOriented = await p.locator('#mentorBoard').evaluate(
       el => el.classList.contains('orientation-white') || Boolean(el.querySelector('.orientation-white'))
@@ -185,26 +307,60 @@ async function run() {
     await p.click('#mentorRetry');
     await p.waitForSelector('#mentorDeviationTools', { state: 'hidden' });
 
-    // 6. Dica gradual em 3 níveis com destaque e seta no Chessground
+    // 6. Dica gradual em 3 níveis com destaque e seta no Chessground (sem revelar solução nos níveis 1 e 2)
     await p.click('#mentorHint');
-    assert.match(await p.textContent('#mentorFeedback'), /Dica 1 de 3/);
+    const hint1Text = await p.textContent('#mentorFeedback');
+    assert.match(hint1Text, /Dica 1 de 3/);
+    assert(!/\be4\b/i.test(hint1Text), 'Dica 1 não deve revelar casa destino');
     await p.click('#mentorHint');
-    assert.match(await p.textContent('#mentorFeedback'), /Dica 2 de 3/);
+    const hint2Text = await p.textContent('#mentorFeedback');
+    assert.match(hint2Text, /Dica 2 de 3/);
+    assert.match(hint2Text, /e2/);
+    assert(!/\be4\b/i.test(hint2Text), 'Dica 2 deve indicar só a origem, sem revelar destino');
     await p.waitForFunction(() => document.querySelectorAll('#mentorBoard svg.cg-shapes circle').length >= 1);
     await p.click('#mentorHint');
-    assert.match(await p.textContent('#mentorFeedback'), /Dica 3 de 3/);
-    assert.match(await p.textContent('#mentorFeedback'), /e2 → e4/);
+    const hint3Text = await p.textContent('#mentorFeedback');
+    assert.match(hint3Text, /Dica 3 de 3/);
+    assert.match(hint3Text, /Peão para e4 \(1\. e4\)/);
+    assert.match(hint3Text, /e2 → e4/);
     await p.waitForFunction(() => document.querySelectorAll('#mentorBoard svg.cg-shapes line').length >= 1);
 
     // 7. Executar lances corretos com respostas automáticas do adversário
     await clickSquare(p, '#mentorBoard', 'e2');
     await clickSquare(p, '#mentorBoard', 'e4');
     await p.waitForFunction(() => (document.querySelector('#mentorMoveTrail')?.textContent || '').includes('e5'));
+    assert.match(await p.textContent('#mentorFeedback'), /Peão para e5 \(1\.\.\. e5\)/);
 
     await clickSquare(p, '#mentorBoard', 'g1');
     await clickSquare(p, '#mentorBoard', 'f3');
     await p.waitForFunction(() => (document.querySelector('#mentorMoveTrail')?.textContent || '').includes('Nc6'));
+    assert.match(await p.textContent('#mentorFeedback'), /Cavalo para c6 \(2\.\.\. Nc6\)/);
     assert.match(await p.textContent('#mentorStepLabel'), /2 de 3/);
+
+    // Alternar modos de notação na sessão: Intermediário (tooltip + foco) e Avançado SAN sem perder progresso
+    await p.click('#mentorNotIntermediate');
+    assert.equal(await p.locator('#mentorNotIntermediate').getAttribute('aria-pressed'), 'true');
+    assert.match(await p.textContent('#mentorStepLabel'), /2 de 3/);
+    const interToken = p.locator('#mentorMoveTrail .not-intermediate').nth(2);
+    await interToken.focus();
+    await p.waitForSelector('#mentorNotationTooltip:not([hidden])');
+    const tipText = await p.textContent('#mentorNotationTooltip');
+    assert.match(tipText, /Cavalo para f3/i);
+    assert.match(tipText, /g1 → f3/);
+    const prefsInter = await p.evaluate(() => JSON.parse(localStorage.mentorPrefs || '{}'));
+    assert.equal(prefsInter.notationMode, 'intermediate');
+
+    await p.click('#mentorNotAdvanced');
+    assert.equal(await p.locator('#mentorNotAdvanced').getAttribute('aria-pressed'), 'true');
+    const advTrail = await p.textContent('#mentorMoveTrail');
+    assert.match(advTrail, /1\. e4 e5 2\. Nf3 Nc6/);
+    assert(!/Cavalo para f3/.test(advTrail), 'Modo avançado SAN deve ser compacto');
+    const prefsAdv = await p.evaluate(() => JSON.parse(localStorage.mentorPrefs || '{}'));
+    assert.equal(prefsAdv.notationMode, 'advanced');
+
+    // Voltar para Iniciante para conferir feedback detalhado no desvio
+    await p.click('#mentorNotBeginner');
+    assert.equal(await p.locator('#mentorNotBeginner').getAttribute('aria-pressed'), 'true');
 
     // 8. Desvio tático real (3.Nxe5? pendurando o cavalo para Cxe5) -> explicação concreta + retry sem perder posição
     await clickSquare(p, '#mentorBoard', 'f3');
@@ -300,6 +456,16 @@ async function run() {
       return el.scrollWidth - el.clientWidth;
     });
     assert(explorerOverflow <= 4, 'Overflow horizontal no explorador em 940x720');
+
+    // Persistência do modo de notação após fechar e reabrir o modal
+    await p.click('#mentorNotIntermediate');
+    await p.click('#close');
+    await p.waitForFunction(() => !document.getElementById('modal').open);
+
+    await p.click('#teachers');
+    await p.waitForSelector('#mentorApp');
+    assert.equal(await p.locator('#mentorNotIntermediate').getAttribute('aria-pressed'), 'true', 'Modo de notação deveria persistir ao reabrir');
+    await p.click('#mentorNotBeginner');
 
     // 11. Fechar modal e comprovar que a partida principal não foi afetada
     await p.click('#close');

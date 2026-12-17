@@ -126,15 +126,18 @@ async function run(){
     await p.keyboard.press('End');
     assert.equal(await p.locator('#replay .kingMark.draw').count(),2);
     await p.click('#close');
-    // Fluxos v3.1: avatares locais, galeria interativa de bots, roteiro diário, dicas didáticas e conexão pós-jogo
-    assert.equal(await p.locator('#topAvatar svg').count(),1);
+    // Fluxos v3.3: retratos ilustrados locais, galeria visual de bots, roteiro diário, dicas didáticas e conexão pós-jogo
+    assert.equal(await p.locator('#topAvatar .roque-portrait').count(),1);
     assert.equal(await p.locator('#bottomAvatar svg').count(),1);
-    assert.equal(await p.locator('#botAvatarBtn svg').count(),1);
+    assert.equal(await p.locator('#botAvatarBtn .roque-portrait').count(),1);
     await p.click('#openBots');
     await p.waitForSelector('#botGallery');
+    assert.equal(await p.locator('#botSpotlight .roque-portrait').count(),1);
+    assert.equal(await p.locator('#botGrid .bot-tier-group').count(),5);
     assert.equal(await p.locator('#botGrid .bot-card').count(),53);
-    assert.equal(await p.locator('#botGrid .bot-card svg').count(),53);
+    assert.equal(await p.locator('#botGrid .bot-card .roque-portrait').count(),53);
     assert.equal(await p.locator('#botRecs .rec-card').count(),3);
+    assert.equal(await p.locator('#botRecs .roque-portrait').count(),0);
     await p.click('#botEngines [data-engine="stockfish"]');
     assert.equal(await p.locator('#botGrid .bot-card').count(),5);
     await p.click('#botEngines [data-engine="maia"]');
@@ -147,6 +150,8 @@ async function run(){
     await p.click('#botGrid [data-bot-index="18"]');
     assert.equal(await p.locator('#bot').inputValue(),'18');
     assert.match(await p.textContent('#bio'),/Disputa o centro/);
+    assert.match(await p.textContent('#botSpotlight'),/Caio/);
+    assert.match(await p.textContent('#botStartMatch'),/Jogar com Caio/);
     await p.click('#botStartMatch');
     await p.waitForFunction(()=>!document.getElementById('modal').open);
     assert.match(await p.textContent('#top'),/Caio/);

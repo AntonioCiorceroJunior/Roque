@@ -10,6 +10,7 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
+| `3.3.0` · local | Nova galeria com retratos originais para os 53 bots e 4 professores, notação didática em 3 modos e tema claro **Névoa** reequilibrado (cinza claro/pérola neutro, cartões brancos, barra lateral cinza grafite, tipografia antracite, detalhes bronze sutis e botões azul petróleo) no desktop e no portal web, preservando o tema **Escuro** alternativo e as cores do tabuleiro e das peças. |
 | `3.2.0` · local | Navegação 940×720 aprimorada sem rolagem indevida, botão **Internet** (portal web separado no navegador padrão via IPC seguro), botão **Professores** (`mentor.mjs`), avatares variados com falas contextuais dos bots, explicação de iniciante e ponte ao professor na revisão, e Academia com trilhas guiadas. |
 | `3.1.0` · local | Visual unificado, galeria interativa de bots com avatares locais, roteiro diário personalizado, dicas didáticas e conexão pós-jogo. |
 | Plataformas | macOS com Apple Silicon testado. Pacote Windows x64 gerado e conferido, ainda sem teste de execução no Windows. |
@@ -205,7 +206,7 @@ flowchart TD
 | Arquivos | Responsabilidade |
 |---|---|
 | [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, comunicação com o Ollama, seleção de rede LAN, abertura da sala e IPC seguro do portal **Internet** (`ROQUE_ONLINE_URL` HTTPS / loopback `127.0.0.1:8787`). |
-| [index.html](index.html), [style.css](style.css), [studio.css](studio.css), [v31.css](v31.css) e [app.mjs](app.mjs) | Interface principal responsiva (940×720+), partida, falas contextuais dos bots, controles, pontos, histórico, portal Internet e integração com galeria, roteiro e professores. |
+| [index.html](index.html), [style.css](style.css), [studio.css](studio.css), [v31.css](v31.css), [cafe.css](cafe.css), [cafe.mjs](cafe.mjs), `gallery.css` e [app.mjs](app.mjs) | Interface principal responsiva (940×720+), tema claro **Névoa** / **Escuro** alternativo, nova galeria de retratos, notação didática em 3 modos, partida, falas contextuais dos bots, controles, pontos, histórico, portal Internet e integração com roteiro e professores. |
 | [bots.mjs](bots.mjs), [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs) e [ai/](ai/) | Avatares SVG variados e originais, personalidades e falas contextuais, galeria interativa e recomendações por rating, relógio, escolha ponderada de lances e execução local do modelo Maia-3 5M com ONNX Runtime Web. |
 | [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish em Web Worker, classificação, precisão, gráfico, navegação, explicação de iniciante e ponte ao professor na revisão. |
 | [study.mjs](study.mjs), [learn.mjs](learn.mjs), [tactics.mjs](tactics.mjs) e [spacing.mjs](spacing.mjs) | Roteiro diário personalizado, trilhas da Academia, explicações didáticas para iniciantes, progresso local, lições, exercícios e repetição espaçada. |
@@ -239,8 +240,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3, repetição de erros, galeria de bots, roteiro diário e conexão pós-jogo. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.2/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.2/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.3/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.3/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -266,6 +267,13 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 
 <a name="retomada"></a>
 ## Onde paramos e como retomar
+
+### Novidades da versão 3.3
+
+1. **Nova galeria de retratos originais:** retratos originais dedicados aos **53 bots** offline e aos **4 professores**, com estilo próprio em `gallery.css` carregado após `cafe.css` para destacar personalidade e facilitar a escolha por iniciantes.
+2. **Notação didática em 3 modos:** leitura flexível dos lances em 3 modos didáticos, permitindo evoluir gradualmente da leitura amigável para iniciantes até a notação padrão do xadrez.
+3. **Mudança de tema para Névoa (desktop e portal web):** tema claro padrão reequilibrado para cinza claro/pérola neutro predominante, cartões brancos, barra lateral cinza grafite (ajustada para `940×720`), tipografia antracite, detalhes bronze/café sutis e acento azul petróleo nos botões de ação. O seletor na barra lateral alterna entre **Névoa** e o tema **Escuro** alternativo preservado, mantendo compatibilidade com a preferência salva (`roqueUiTheme`) e sem alterar as cores do tabuleiro ou das peças.
+4. **Empacotamento 3.3.0:** versão atualizada para `3.3.0` e scripts `npm run mac` e `npm run win` apontando para `dist/v3.3` com as exclusões preservadas.
 
 ### Novidades da versão 3.2
 
