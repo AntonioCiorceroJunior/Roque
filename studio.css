@@ -95,7 +95,7 @@ button.primary:hover {
 }
 
 body[data-palette="0"] cg-board {
-  background: conic-gradient(from 90deg, #77936e 25%, #eee9d3 0 50%, #77936e 0 75%, #eee9d3 0);
+  background: conic-gradient(from 0deg, #77936e 25%, #eee9d3 0 50%, #77936e 0 75%, #eee9d3 0);
   background-size: 25% 25%;
 }
 

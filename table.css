@@ -41,7 +41,7 @@ main {
 cg-board {
   width: 100%;
   height: 100%;
-  background: conic-gradient(from 90deg, var(--light-teal) 25%, var(--light-gold) 0 50%, var(--light-teal) 0 75%, var(--light-gold) 0);
+  background: conic-gradient(from 0deg, var(--light-teal) 25%, var(--light-gold) 0 50%, var(--light-teal) 0 75%, var(--light-gold) 0);
   background-size: 25% 25%;
 }
 

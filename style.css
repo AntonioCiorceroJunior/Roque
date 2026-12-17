@@ -77,7 +77,7 @@ main {
 }
 
 cg-board {
-  background: conic-gradient(from 90deg, #62938c 25%, #efdfc3 0 50%, #62938c 0 75%, #efdfc3 0);
+  background: conic-gradient(from 0deg, #62938c 25%, #efdfc3 0 50%, #62938c 0 75%, #efdfc3 0);
   background-size: 25% 25%;
 }
 
@@ -196,8 +196,8 @@ nav span {margin-left:15px}
 #matches {max-height:51vh;overflow:auto}
 #matches button {text-align:left;font-size:13px}
 #query {background:#14232a;color:white;padding:12px;border:1px solid #5d7f87;width:60%;border-radius:8px;margin:12px 8px 6px 0}
-body[data-palette="1"] cg-board {background-image:conic-gradient(from 90deg,#967051 25%,#ecd7bc 0 50%,#967051 0 75%,#ecd7bc 0)}
-body[data-palette="2"] cg-board {background-image:conic-gradient(from 90deg,#6481a1 25%,#ddecf0 0 50%,#6481a1 0 75%,#ddecf0 0)}
+body[data-palette="1"] cg-board {background-image:conic-gradient(from 0deg,#967051 25%,#ecd7bc 0 50%,#967051 0 75%,#ecd7bc 0)}
+body[data-palette="2"] cg-board {background-image:conic-gradient(from 0deg,#6481a1 25%,#ddecf0 0 50%,#6481a1 0 75%,#ddecf0 0)}
 nav button{padding:9px 11px} nav {align-items:center}
 @media(max-width:1080px){nav button{padding:8px 6px;font-size:13px}header{padding:0 2vw}nav span{margin-left:2px}}
 #modal:has(#reviewGrid) {max-width:min(92vw,894px)}

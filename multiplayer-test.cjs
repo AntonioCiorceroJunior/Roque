@@ -40,6 +40,9 @@ const { chromium, _electron } = require("playwright"),
     await h.waitForFunction(() => !document.querySelector("#resign").disabled);
     await g.waitForSelector("#board cg-board piece");
     await h.waitForTimeout(350);
+    const {checkSquares}=require('./test.cjs');
+    await checkSquares(h);
+    await checkSquares(g);
     async function move(pg, x, y, z, t) {
       let a = await pg.locator("#board").boundingBox();
       for (let [u, v] of [

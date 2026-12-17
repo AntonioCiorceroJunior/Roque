@@ -223,8 +223,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm test` | Exercita a interface em perfil temporário, incluindo lições, partida, rating, revisão, Maia-3 e repetição de um erro. |
 | `npm run test:friends` | Abre Electron e Google Chrome, joga com os dois lados, recarrega a página, pede revanche e verifica o encerramento do servidor. Exige Chrome instalado. |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v2.2/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v2.2/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v2.2.1/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v2.2.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 

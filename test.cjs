@@ -4,6 +4,17 @@ const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
 const {Chess}=require('chess.js');
+async function checkSquares(page,selector='#board'){
+  const png=await page.locator(selector+' cg-board').screenshot({style:'cg-board > * {visibility:hidden!important}'});
+  const light=await page.evaluate(async url=>{
+    const img=new Image();img.src=url;await img.decode();
+    const ctx=document.createElement('canvas').getContext('2d');
+    ctx.canvas.width=img.width;ctx.canvas.height=img.height;ctx.drawImage(img,0,0);
+    return Array.from({length:64},(_,i)=>ctx.getImageData((i%8+.5)*img.width/8,(Math.floor(i/8)+.5)*img.height/8,1,1).data[0]>190);
+  },'data:image/png;base64,'+png.toString('base64'));
+  light.forEach((square,i)=>assert.equal(square,(i%8+Math.floor(i/8))%2===0,'Cor na casa visual '+i));
+}
+module.exports={checkSquares};
 async function run(){
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),'roque-'));
   const app=await _electron.launch({executablePath:process.env.ROQUE_BIN,args:['--user-data-dir='+profile,...(process.env.ROQUE_BIN?[]:['.'])]});
@@ -19,6 +30,7 @@ async function run(){
       const b=await p.locator(id).boundingBox();
       await p.mouse.click(b.x+b.width*(square.charCodeAt(0)-96.5)/8,b.y+b.height*(8.5-Number(square[1]))/8);
     };
+    for(let i=0;i<3;i++){await checkSquares(p);await p.click('#theme')}
     await p.click('#learn');
     for(const [i,[title,,fen,move]] of require('./lessons.json').entries()){
       assert(new Chess(fen).move(move));
@@ -55,6 +67,7 @@ async function run(){
     await p.selectOption('#bot','4');
     await p.click('#new');
     await p.waitForFunction(()=>document.querySelector('#status').textContent==='Sua vez');
+    for(let i=0;i<3;i++){await checkSquares(p);await p.click('#theme')}
     await p.click('#hint');
     await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('Sugestão'));
     await p.click('#give');
@@ -99,4 +112,4 @@ async function run(){
     console.log('OK');
   }finally{await app.close();fs.rmSync(profile,{recursive:true,force:true})}
 }
-run().catch(e=>{console.error(e);process.exitCode=1});
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});

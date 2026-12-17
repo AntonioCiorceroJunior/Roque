@@ -1,13 +1,13 @@
 {
   "name": "roque",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Xadrez offline com treino e revisão de partidas",
   "main": "main.cjs",
   "scripts": {
     "test": "node test.cjs",
     "start": "electron .",
-    "mac": "electron-packager . Roque --platform=darwin --arch=arm64 --out=dist/v2.2 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'",
-    "win": "electron-packager . Roque --platform=win32 --arch=x64 --out=dist/v2.2 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'",
+    "mac": "electron-packager . Roque --platform=darwin --arch=arm64 --out=dist/v2.2.1 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'",
+    "win": "electron-packager . Roque --platform=win32 --arch=x64 --out=dist/v2.2.1 --overwrite --ignore='^/dist' --ignore='^/node_modules/stockfish/src/stockfish-17[.]1-(?!lite-single)' --ignore='^/openings/'",
     "lib": "node -e \"require('esbuild').buildSync({stdin:{contents:'export {Chess} from \\'chess.js\\'; export {Chessground} from \\'@lichess-org/chessground\\';',resolveDir:process.cwd()},bundle:true,format:'esm',minify:true,outfile:'lib.js'})\"",
     "test:friends": "node multiplayer-test.cjs"
   },
