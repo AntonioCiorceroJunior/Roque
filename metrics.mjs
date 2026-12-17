@@ -24,7 +24,14 @@ export function summary(moves, scores, results, side) {
   const accuracy = count === 0 ? null : Math.round(totalAccuracy / count);
   phases.forEach((sum,i)=>phases[i]=sizes[i]?Math.round(sum/sizes[i]):null);
 
-  return { accuracy, phases, counts };
+  const sample=moves.flatMap((m,i)=>m.color===side&&results[i+1]&&results[i+1].label!=='Lance de livro'?[results[i+1].loss]:[]);
+  const quality=sample.reduce((sum,loss)=>sum+Math.exp(-Math.min(1000,loss)/300),0);
+  const adjusted=(quality+3)/(sample.length+4);
+  const rating=sample.length?Math.round((300+2300*Math.pow(adjusted,4))/10)*10:null;
+  return {accuracy,phases,counts,rating,sample:sample.length,
+    checks:moves.filter(m=>m.color===side&&/[+#]/.test(m.san)).length,
+    captures:moves.filter(m=>m.color===side&&m.captured).length,
+    count};
 }
 
 export function graph(scores) {

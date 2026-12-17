@@ -218,3 +218,18 @@ nav button{padding:9px 11px} nav {align-items:center}
 #network{margin-top:16px;width:100%}
 #content:has(#network) p {margin-top:13px;color:#c3d4d5}
 @media(max-width:1100px){header nav{gap:1px}header nav button{padding-inline:6px}header nav span{display:none}}
+
+@font-face{font-family:"Nunito Sans";font-weight:200 1000;src:url("ui/nunito.woff2") format("woff2")}
+body button,body select,body input,body dialog {font-family:"Nunito Sans",sans-serif}
+header strong,header nav button,aside button:not([hidden]),.opponent{display:flex;align-items:center;gap:10px}
+header strong .word {font:900 27px "Nunito Sans";letter-spacing:-1.4px;color:#f6f3e8}
+header strong svg{color:#b5d779;width:36px;height:36px}
+header nav button svg,aside button svg {width:19px;height:19px;flex:none}
+header nav #friends {background:transparent;color:#e1e4df}
+header nav #friends:hover{background:#343a32}
+header nav #learn,header nav #stats{border-top:1px solid #ffffff14;margin-top:11px;padding-top:20px}
+#live {margin-top:auto;font:700 12px 'Nunito Sans';color:#afca90;padding:14px 6px}
+main aside button {justify-content:center}
+.opponent{background:#353a3d;padding:0 12px;border-radius:11px}
+.opponent svg{color:#bbd98a;flex:none}
+.opponent #bot{flex:1;min-width:0;background:transparent;padding-left:0;font-weight:800}

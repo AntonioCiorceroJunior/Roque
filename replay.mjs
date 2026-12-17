@@ -4,6 +4,8 @@ import book from './openings.json' with {type:'json'};
 import {evaluate,classify} from './analysis.mjs';
 
 import {summary,graph} from './metrics.mjs';
+import {grades,icon,compare} from './report.mjs';
+import {markKings} from './marks.mjs';
 const cache=new Map();
 const $=id=>document.getElementById(id);
 export async function review(entry){
@@ -11,39 +13,76 @@ export async function review(entry){
   const game=new Chess();
   game.loadPgn(pgn);
   const moves=game.history({verbose:true}), positions=[new Chess().fen(),...moves.map(m=>m.after)];
+  const them=side==='w'?'b':'w';
+  const ending=game.isDraw()||entry.score===.5?'draw':game.isCheckmate()?(game.turn()==='w'?'b':'w'):entry.score===1?side:entry.score===0?them:'';
   const modal=$('modal'), panel=$('content');
-  panel.innerHTML=`<div class="review-head"><h2>Revisão</h2><span id="progress"></span></div>
-    <div id="line"></div><div id="reviewGrid"><div><div id="position"><div class="practice" id="replay"></div><span id="badge"></span><div id="balance"></div></div><div id="curve" title="Clique para ir ao lance"></div></div>
-    <div class="insight"><div id="grade">Calculando a precisão…</div>
+  panel.innerHTML=`<div class="review-head"><h2 id="outcome"></h2><span id="progress"></span></div>
+    <div id="reviewGrid"><div class="stage"><div id="line"></div><div id="position"><div class="practice" id="replay"></div><span id="badge"></span><div id="balance"></div></div><div id="curve" title="Clique para ir ao lance"></div></div>
+    <div class="insight"><div id="tabs"><button data-pane="grade">Resumo</button><button data-pane="walk">Lances</button><button data-pane="numbers">Estatísticas</button></div>
+    <div id="grade"><div id="scores"></div><div id="classes"></div><button class="primary" id="begin">Rever a partida →</button></div>
+    <div id="numbers" hidden></div><div id="walk" hidden>
     <div class="review-head"><strong id="verdict"></strong><span id="eval"></span></div>
     <div id="reason"></div><div id="suggest"></div>
     <div class="controls"><button id="first" title="Início">|‹</button><button id="back" title="Anterior">←</button><button id="step" title="Próximo">→</button><button id="last" title="Fim">›|</button></div>
-    <div class="controls"><button id="worst">Maior erro</button><button id="mistake">Próximo erro</button></div><button id="retry" class="primary">Refazer este lance</button></div></div>`;
+    <div class="controls"><button id="worst">Maior erro</button><button id="mistake">Próximo erro</button></div><button id="retry" class="primary">Refazer este lance</button><div id="notation"></div></div></div></div>`;
+  $('outcome').textContent=(ending==='draw'?'Empate':!ending?'Revisão':ending===side?'Vitória':'Derrota')+(game.isCheckmate()?' por xeque-mate':game.isStalemate()?' por afogamento':'');
   if(!modal.open) modal.showModal();
   const board=Chessground($('replay'),{orientation:side==='w'?'white':'black',viewOnly:true});
   const scores=[],results=[],names=[];
-  let index=Math.min(1,moves.length),closed=false;
+  let index=moves.length,closed=false;
   positions.forEach((fen,i)=>names.push(book[fen.split(' ').slice(0,4).join(' ')]||names[i-1]||'Posição inicial'));
   const mistakes=()=>results.map((r,i)=>r && moves[i-1].color===side && (r.loss>=50||r.label==='Chance perdida')?i:0).filter(Boolean);
+  const rival=entry.rival||'Bot';
+  const pct=n=>n==null?'—':n+'%';
+  const row=(title,a,b)=>`<div class="duo"><b>${a}</b><span>${title}</span><b>${b}</b></div>`;
+  function scorecard(){
+    const [a,b]=[side,them].map(c=>summary(moves,scores,results,c));
+    const teams=row('Jogadores','Você',rival);
+    const estimate=n=>n.rating==null?'—':'≈ '+n.rating+(n.sample<8?'*':'');
+    $('scores').innerHTML=teams+row('Precisão',pct(a.accuracy),pct(b.accuracy))+row('Rating da partida',estimate(a),estimate(b));
+    $('classes').innerHTML=compare(a,b);
+    $('numbers').innerHTML=teams+['Abertura','Meio-jogo','Final'].map((name,i)=>row(name,pct(a.phases[i]),pct(b.phases[i]))).join('')+
+      row('Lances',a.count,b.count)+row('Capturas',a.captures,b.captures)+row('Xeques',a.checks,b.checks)+row('Fora da teoria',a.sample,b.sample)+
+      '<p>* Estimativa pouco confiável com menos de oito lances fora da teoria. Sem esses lances, o rating fica em branco.</p><p>A precisão usa as perdas avaliadas pelo Stockfish. O rating é uma estimativa interna de desempenho e não altera seus pontos. As fases usam os primeiros 8 pares de lances, os 22 seguintes e o restante.</p>';
+  }
+  function tab(name){
+    for(const button of $('tabs').children){
+      const active=button.dataset.pane===name;
+      $(button.dataset.pane).hidden=!active;
+      button.setAttribute('aria-pressed',String(active));
+    }
+  }
+  for(const button of $('tabs').children)button.onclick=()=>tab(button.dataset.pane);
+  tab('grade');
+  $('begin').onclick=()=>{tab('walk');show(mistakes()[0]||1)};
+  $('classes').onclick=e=>{
+    const label=e.target.closest('button')?.dataset.label;
+    const hits=results.flatMap((r,i)=>r?.label===label?[i]:[]);
+    if(hits.length){tab('walk');show(hits.find(i=>moves[i-1].color===side)||hits[0])}
+  };
+  $('notation').onclick=e=>{const b=e.target.closest('button');if(b)show(Number(b.dataset.ply))};
   function show(i){
     index=Math.max(0,Math.min(i,moves.length));
     const m=moves[index-1],r=results[index],score=scores[index]?.cp;
     $('retry').disabled=!r || m.color!==side || scores[index-1].move===m.lan;
     $('curve').style.setProperty('--cursor',100*index/Math.max(1,moves.length)+'%');
     $('curve').innerHTML=graph(scores);
-    board.set({fen:positions[index],lastMove:m?[m.from,m.to]:undefined});
+    const pos=new Chess(positions[index]);
+    board.set({fen:positions[index],turnColor:pos.turn()==='w'?'white':'black',check:pos.inCheck(),lastMove:m?[m.from,m.to]:undefined});
+    markKings($('replay'),positions[index],index===moves.length?ending:'');
     const badge=$('badge');
     badge.hidden=!r;
     if(r){
       const x=m.to.charCodeAt(0)-97,y=8-Number(m.to[1]);
       badge.style.left=((side==='w'?x:7-x)+.91)*12.5+'%';
       badge.style.top=((side==='w'?y:7-y)+.1)*12.5+'%';
-      badge.textContent=({'Genial':'!!','Grande lance':'!','Imprecisão':'?!','Erro':'?','Erro grave':'??','Lance de livro':'▤','Chance perdida':'×','Melhor lance':'★'})[r.label]||'✓';
-      badge.style.background=r.loss>=100?'#b93d32':r.loss>=50?'#b27112':'#156d65';
+      badge.innerHTML=icon(r.label);
+      badge.title=grades[r.label][2];
+      badge.hidden=index===moves.length && !!ending && m.piece==='k';
     }
     $('balance').style.setProperty('--edge',50+49*Math.tanh((score||0)/350)+'%');
     $('line').textContent=names[index];
-    $('verdict').textContent=m?Math.ceil(index/2)+(m.color==='w'?'. ':'… ')+m.san+' · '+(r?.label||'Analisando…'):'Posição inicial';
+    $('verdict').textContent=m?Math.ceil(index/2)+(m.color==='w'?'. ':'… ')+m.san+' · '+(r?grades[r.label][2]:'Analisando…'):'Posição inicial';
     $('verdict').style.color=!r?'white':r.label==='Genial'?'#59dcf5':r.loss>=100?'#ff927d':r.loss>=50?'#f8cb75':'#99dca8';
     $('eval').textContent=score===undefined?'':Math.abs(score)>9000?'Mate · '+(score>0?'brancas':'pretas'):(score>0?'+':'')+(score/100).toFixed(2);
     if(index>0 && r){
@@ -84,7 +123,7 @@ export async function review(entry){
   $('worst').onclick=()=>show(mistakes().sort((a,b)=>results[b].loss-results[a].loss)[0]);
   const keydown=e=>{
     const id={ArrowLeft:'back',ArrowRight:'step',Home:'first',End:'last'}[e.key];
-    if(id){e.preventDefault();$(id).click()}
+    if(id){tab('walk');e.preventDefault();$(id).click()}
   };
   window.addEventListener('keydown',keydown);
   modal.addEventListener('close',()=>{closed=true;window.removeEventListener('keydown',keydown);board.destroy()},{once:true});
@@ -98,11 +137,7 @@ export async function review(entry){
       if(i) results[i]=classify(moves[i-1],scores[i-1],scores[i],scores[i-2]);
       show(index);
     }
-    const mine=summary(moves,scores,results,side),other=summary(moves,scores,results,side==='w'?'b':'w');
-    const pct=n=>n===null?'—':n+'%';
-    $('grade').innerHTML='<small>PRECISÃO ESTIMADA</small><h2>Você '+pct(mine.accuracy)+' · Bot '+pct(other.accuracy)+'</h2>'+
-      '<p>'+['Início','Meio','Fim'].map((name,i)=>name+' '+pct(mine.phases[i])).join(' · ')+'</p>'+
-      '<details><summary>Seus lances</summary>'+Object.entries(mine.counts).map(([k,v])=>k+' · '+v).join('<br>')+'</details>';
+    const mine=summary(moves,scores,results,side);
     entry.accuracy=mine.accuracy;
     entry.opening=names.at(-1);
     const queue=JSON.parse(localStorage.missed||'{}');

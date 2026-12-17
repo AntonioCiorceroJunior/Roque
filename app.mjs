@@ -235,8 +235,8 @@ async function drillLine(name,line,color){
 }
 $('theme').onclick=()=>document.body.dataset.palette=localStorage.palette=(Number(localStorage.palette||0)+1)%3;
 document.body.dataset.palette=localStorage.palette||'0';
-$('sound').onclick=()=>{localStorage.sound=localStorage.sound==='1'?'0':'1';$('sound').textContent=localStorage.sound==='1'?'Som ✓':'Som'};
-if(localStorage.sound==='1')$('sound').textContent='Som ✓';
+$('sound').onclick=()=>{localStorage.sound=localStorage.sound==='1'?'0':'1';$('sound').querySelector('.word').textContent=localStorage.sound==='1'?'Som ✓':'Som'};
+if(localStorage.sound==='1')$('sound').querySelector('.word').textContent='Som ✓';
 
 $('friends').onclick=async()=>{
   const ips=await window.rooms.networks();
