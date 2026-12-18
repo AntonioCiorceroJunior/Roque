@@ -1,5 +1,12 @@
 # ♞ Roque
 
+> [!IMPORTANT]
+> **Leitura obrigatória antes de começar ou retomar o desenvolvimento**
+>
+> [Visão do Roque, comparação com o Chess.com Diamond e plano de evolução](docs/visao-e-roadmap.md)
+>
+> Veja o que já funciona, os diferenciais que queremos preservar e as propostas para as versões 4.0 a 4.8.
+
 **Xadrez em português para jogar, rever a partida e treinar os próprios erros.** Jogue contra bots sem internet ou convide alguém da mesma rede para uma partida pelo navegador. Não é preciso criar conta.
 
 [Como instalar](#instalar) · [Primeira partida](#jogar) · [Jogar com amigos](#amigos) · [Análise](#analise) · [História](#historia) · [Arquitetura](#arquitetura) · [Onde paramos](#retomada)
