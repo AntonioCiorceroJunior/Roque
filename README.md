@@ -8,19 +8,17 @@
 
 | Estado do projeto | O que você encontra |
 |---|---|
-| [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
-| [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
-| `3.9.0` · local | Lista FIDE mensal, picos históricos, torneios personalizados, ritmos clássicos e exploração direta no tabuleiro. |
-| `3.8.0` · local | Circuito de torneios e análise de variantes durante duelos ao vivo. |
+| [Roque 3.9.0](https://github.com/AntonioCiorceroJunior/Roque/releases/tag/v3.9.0) · `main` | 377 mestres com retratos, lista FIDE mensal, torneios personalizados, exploração ao vivo e reflexão com base em tempos observados. |
+| `3.8.0` | Circuito de torneios e análise de variantes durante duelos ao vivo. |
 | `3.7.0` | Duelo de mestres offline com repertórios individuais, acompanhamento lance a lance e exportação PGN. |
 | `3.6.1` | Barra do Stockfish ao lado do tabuleiro contra bots e na revisão. Começa no meio, sem número. Desde o primeiro lance, valores positivos favorecem as brancas e negativos favorecem as pretas, em unidades de peão. |
 | `3.6.0` | Revisão com exploração livre de posição e retorno à partida, professores com continuação jogável após a linha, novos perfis de mestres e Napoleão além dos 53 bots originais, opções diretas de Stockfish 17.1 Lite e Maia-3, e aberturas por contagens de partidas em `players-book.json` com fallback curado em `style-book.mjs`. |
-| `3.5.0` · local | Painel offline de **Estatísticas** pessoais (`#insights`, acessível pela barra lateral e pelo cartão de perfil no **Início**), baseado nos dados salvos no perfil local (`localStorage`). |
-| `3.3.0` · local | Nova galeria com retratos originais para os 53 bots e 4 professores, notação didática em 3 modos e tema claro **Névoa** reequilibrado (cinza claro/pérola neutro, cartões brancos, barra lateral cinza grafite, tipografia antracite, detalhes bronze sutis e botões azul petróleo) no desktop e no portal web, preservando o tema **Escuro** alternativo e as cores do tabuleiro e das peças. |
-| `3.2.0` · local | Navegação 940×720 aprimorada sem rolagem indevida, botão **Internet** (portal web separado no navegador padrão via IPC seguro), botão **Professores** (`mentor.mjs`), avatares variados com falas contextuais dos bots, explicação de iniciante e ponte ao professor na revisão, e Academia com trilhas guiadas. |
-| `3.1.0` · local | Visual unificado, galeria interativa de bots com avatares locais, roteiro diário personalizado, dicas didáticas e conexão pós-jogo. |
+| `3.5.0` | Painel offline de **Estatísticas** pessoais (`#insights`, acessível pela barra lateral e pelo cartão de perfil no **Início**), baseado nos dados salvos no perfil local (`localStorage`). |
+| `3.3.0` | Nova galeria com retratos originais para os 53 bots e 4 professores, notação didática em 3 modos e tema claro **Névoa** reequilibrado (cinza claro/pérola neutro, cartões brancos, barra lateral cinza grafite, tipografia antracite, detalhes bronze sutis e botões azul petróleo) no desktop e no portal web, preservando o tema **Escuro** alternativo e as cores do tabuleiro e das peças. |
+| `3.2.0` | Navegação 940×720 aprimorada sem rolagem indevida, botão **Internet** (portal web separado no navegador padrão via IPC seguro), botão **Professores** (`mentor.mjs`), avatares variados com falas contextuais dos bots, explicação de iniciante e ponte ao professor na revisão, e Academia com trilhas guiadas. |
+| `3.1.0` | Visual unificado, galeria interativa de bots com avatares locais, roteiro diário personalizado, dicas didáticas e conexão pós-jogo. |
 | Plataformas | macOS com Apple Silicon testado. Pacote Windows x64 gerado e conferido, ainda sem teste de execução no Windows. |
-| Internet | O app Electron permanece offline e nunca embute login. Partidas pela rede local usam **Amigos LAN**; o modo **Internet** abre o portal web separado (`npm run online` em `http://127.0.0.1:8787` ou servidor HTTPS do anfitrião via `ROQUE_ONLINE_URL`) no navegador padrão. |
+| Internet | O jogo local funciona sem conexão. A atualização da lista FIDE usa internet. Partidas pela rede local usam **Amigos LAN**; o modo **Internet** abre o portal web separado (`npm run online` em `http://127.0.0.1:8787` ou servidor HTTPS do anfitrião via `ROQUE_ONLINE_URL`) no navegador padrão. |
 
 ## Por que o Roque existe?
 
@@ -33,14 +31,16 @@ O Roque é um projeto independente. Os bots, as classificações e as estimativa
 <a name="instalar"></a>
 ## Instalar e abrir
 
-O repositório contém o código e os dados do jogo. Os aplicativos empacotados em `dist/` ficam fora do Git. Para executar a partir do código, use Git, Node.js e npm. O ambiente testado usou Node.js 22.23.5 em um Mac com Apple Silicon.
+**[Baixar para Mac com Apple Silicon](https://github.com/AntonioCiorceroJunior/Roque/releases/download/v3.9.0/Roque-3.9-macOS-arm64.zip)** · **[Baixar para Windows x64](https://github.com/AntonioCiorceroJunior/Roque/releases/download/v3.9.0/Roque-3.9-Windows-x64.zip)**
+
+Para executar a partir do código da branch `main`, use Git, Node.js e npm. O ambiente testado usou Node.js 22.23.5 em um Mac com Apple Silicon.
 
 ```sh
 npm ci
 npm start
 ```
 
-Execute os comandos acima dentro da pasta do código da 2.2. Para baixar a versão pública estável, use a [branch principal](https://github.com/AntonioCiorceroJunior/Roque/tree/main) e consulte as instruções daquela versão.
+Execute os comandos na raiz do repositório.
 
 A primeira instalação precisa de internet para baixar dependências e o Electron. Com os arquivos instalados, bots, revisão e exercícios funcionam localmente. **Ollama é opcional.** Nenhuma chave de API é necessária para jogar.
 
