@@ -45,7 +45,8 @@ async function runUnitChecks() {
       assert.strictEqual(profile[4], 0);
       assert.strictEqual(profile[5], 0, `Não deve inventar estilo para ${normId}`);
       assert.strictEqual(profile[6], 1);
-      assert.strictEqual(hasBuiltInPortrait(profile), false, `Novo perfil não deve usar retrato inexistente: ${normId}`);
+      assert.strictEqual(hasBuiltInPortrait(profile), true);
+      assert(fs.existsSync(path.join(__dirname, 'portraits', normId + '.jpg')));
     }
   }
 
@@ -176,9 +177,6 @@ async function runElectronChecks(duelProfiles, normalizeSearchText) {
     assert.strictEqual(await p.$$eval('#duelWhite option', els => els.length), duelProfiles.length);
     assert.strictEqual(await p.$$eval('#duelBlack option', els => els.length), duelProfiles.length);
 
-    // Abre o seletor avançado
-    await p.waitForSelector('#duelRosterOpen', { state: 'visible' });
-    await p.click('#duelRosterOpen');
     await p.waitForSelector('#duelRosterDialog', { state: 'visible' });
 
     // Verifica contagem, seleção atual e zero imagens quebradas/inexistentes para novos perfis
@@ -186,7 +184,8 @@ async function runElectronChecks(duelProfiles, normalizeSearchText) {
     assert.match(await p.$eval('#duelRosterWhiteSummary', el => el.textContent), /Carlsen/);
     assert.match(await p.$eval('#duelRosterBlackSummary', el => el.textContent), /Supi/);
     const rosterOnlyImgs = await p.$$eval('#duelRosterList .dr-row[data-roster-only="true"] img', els => els.length);
-    assert.strictEqual(rosterOnlyImgs, 0, 'Novos jogadores não devem renderizar <img> de retrato inexistente');
+    assert(rosterOnlyImgs > 0);
+    assert.equal(rosterOnlyImgs, await p.locator('#duelRosterList .dr-row[data-roster-only=true]').count());
 
     // Verifica encaixe visual na janela 940x720 sem estouro horizontal
     const fitLight = await p.evaluate(() => {

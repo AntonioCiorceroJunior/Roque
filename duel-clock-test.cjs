@@ -487,6 +487,15 @@ async function run() {
     const dOpening = computeThinkDelay(openingGame, { move: 'e2e4', source: 'history', count: 140, total: 200 }, classicOpts);
     assert(dOpening < 1500, `Lance de livro (${dOpening}) deve ser < 1500ms`);
 
+    for (const playerId of ["carlsen", "supi", "fischer"]) {
+      const opening = mod.computeThinkPlan(openingGame, { playerId, source: "engine" }, opts120);
+      assert(opening.ms <= 2000);
+      assert.match(opening.reason, playerId === "fischer" ? /Estimativa/ : /Média real/);
+      const reply = new Chess(); reply.move("e4");
+      assert(computeThinkDelay(reply, { playerId, source: "style" }, classicOpts) <= 2000);
+      reply.move("e5");
+      assert(computeThinkDelay(reply, { playerId, source: "history", count: 1 }, classicOpts) <= 3500);
+    }
     assert(mod.TIME_PRESETS.some(p => p.value === '90+30'), 'TIME_PRESETS deve incluir 90+30 (5400+30)');
     assert(mod.TIME_PRESETS.some(p => p.value === '120+30'), 'TIME_PRESETS deve incluir 120+30 (7200+30)');
     const tc90 = mod.parseTimeControl('90+30');

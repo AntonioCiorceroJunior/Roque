@@ -1,3 +1,4 @@
+import moveTimes from "./duel-times.json" with { type: "json" };
 /**
  * Relógio configurável e simulador de reflexão natural para Duelo de Mestres.
  * Módulo puro sem dependências de DOM ou Node no nível superior.
@@ -476,6 +477,17 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
     targetMs *= timePressureFactor;
   }
 
+  const pace = baseMs + 40 * incMs;
+  const group = pace < 600_000 ? "b" : pace < 3_600_000 ? "r" : "c";
+  const samples = enabled && moveTimes[decision?.playerId]?.[group];
+  const observed = samples && samples[game.fen().split(" ").slice(0,4).join(" ")];
+  if (observed && !isForced && !info.givesMate) {
+    const historical = observed[0] * timePressureFactor;
+    targetMs = isCritical ? Math.max(targetMs, historical) : historical;
+  }
+  if (info.ply < 2) hardBudgetCap = Math.min(hardBudgetCap, 2000);
+  else if (info.ply < 10 && (!isCritical || source === 'history')) hardBudgetCap = Math.min(hardBudgetCap, 3500);
+  else if (info.ply < 20 && !isCritical) hardBudgetCap = Math.min(hardBudgetCap, source === 'history' ? 5500 : 3500 + (info.ply - 9) * 3500);
   const randVal = typeof random === 'function' ? Number(random()) : Math.random();
   const safeRand = Number.isFinite(randVal) ? Math.max(0, Math.min(1, randVal)) : 0.5;
   const jitter = 0.85 + safeRand * 0.30;
@@ -535,6 +547,8 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
     reason = 'Avaliando posição · plano estratégico';
   }
 
+  if (observed) reason = `Média real · ${(observed[0] / 1000).toFixed(1).replace(".", ",")} s · ${observed[1]} registros`;
+  else if (enabled) reason = "Estimativa · " + reason;
   return { ms, reason };
 }
 

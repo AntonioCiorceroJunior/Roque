@@ -120,6 +120,7 @@ async function run() {
 
     // 1. Abrir Duelo de mestres e verificar botão #duelExplore junto a Reiniciar e Baixar PGN
     await p.click('#duelNav');
+    await p.click('#duelRosterDone');
     await p.waitForSelector('#duelDialog', { state: 'visible' });
     await p.waitForSelector('#duelExplore', { state: 'visible' });
     const box = await p.locator("#duelBoard").boundingBox();

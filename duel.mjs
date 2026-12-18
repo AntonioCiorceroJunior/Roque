@@ -3,7 +3,7 @@ import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessg
 import book from './openings.json' with { type: 'json' };
 import { markKings } from './marks.mjs';
 import { mountDuelScout } from './duel-scout.mjs';
-import { DUEL_PROFILES, mountRosterPicker } from './duel-roster.mjs';
+import { DUEL_PROFILES, mountRosterPicker, portraitCredit, hasBuiltInPortrait } from './duel-roster.mjs';
 import { mountDuelExplorer } from './duel-explore.mjs';
 import { chooseDuelMove } from './duel-engine.mjs';
 import { createLiveEval } from './live-eval.mjs';
@@ -117,7 +117,8 @@ function renderPortrait(container, profile) {
   mono.textContent = monogram;
   container.appendChild(mono);
 
-  if (!details.rosterOnly && /^[a-z0-9_-]+$/i.test(id)) {
+  container.title = portraitCredit(id);
+  if (hasBuiltInPortrait(profile) && /^[a-z0-9_-]+$/i.test(id)) {
     const img = document.createElement('img');
     img.src = `portraits/${encodeURIComponent(id)}.jpg`;
     img.alt = `Retrato de ${name}`;
@@ -737,7 +738,7 @@ async function executeOneMove({ autoContinue }) {
     const effectiveDecision = resolved.decision;
 
     if (autoContinue) {
-      const baseDelay = getBaseReflectionMs(game, effectiveDecision);
+      const baseDelay = getBaseReflectionMs(game, { ...effectiveDecision, playerId: activeProfile[7].id });
       const targetMs = Math.max(0, Math.round(baseDelay * getSpeedScale()));
       const elapsedMs = performance.now() - startedAt;
       const waitMs = Math.max(0, Math.round(targetMs - elapsedMs));
@@ -1066,7 +1067,7 @@ function initDuel() {
   }
 
   populateSelectors();
-  mountRosterPicker();
+  const rosterPicker = mountRosterPicker();
   tournament = mountTournament(MASTER_PROFILES, (w,b) => {
     $('duelWhite').value=w;
     $('duelBlack').value=b;
@@ -1081,7 +1082,10 @@ function initDuel() {
   updateMovesList();
   updateUI();
 
-  navBtn.addEventListener('click', openDuelDialog);
+  navBtn.addEventListener('click', () => {
+    openDuelDialog();
+    if (state === 'idle' && !tournament.active()) rosterPicker?.open();
+  });
 
   $('duelClose')?.addEventListener('click', () => {
     duelEval.reset();

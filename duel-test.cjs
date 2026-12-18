@@ -18,6 +18,7 @@ async function run() {
     const games = await p.evaluate(() => localStorage.getItem('games'));
     const rating = await p.evaluate(() => localStorage.getItem('rating'));
     await p.click('#duelNav');
+    await p.click('#duelRosterDone');
     await p.waitForSelector('#duelDialog', { state: 'visible' });
     assert.strictEqual(await p.$eval('#duelWhite', el => el.value), 'carlsen');
     assert.strictEqual(await p.$eval('#duelBlack', el => el.value), 'supi');

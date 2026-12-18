@@ -850,3 +850,5 @@ html #duelRosterDialog #duelRosterDone.dr-done-btn:hover {
 #tournamentList input { width:18px; height:18px; accent-color:#a5cf97 }
 #tournamentDialog pre { font:500 16px/1.8 system-ui; white-space:pre-wrap }
 #tournamentDialog button, #duelDialog #createTournament { padding:9px 14px; border-radius:9px; color:#202422; background:#b9d8b1; font-weight:700 }
+#tournamentList label {align-items:center}
+#tournamentList img {width:36px;height:36px;object-fit:cover;object-position:center 20%;border-radius:50%}

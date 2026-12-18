@@ -73,6 +73,14 @@ A contagem indica quantas vezes o jogador fez aquele lance entre as respostas re
 
 **Reflexão natural** simula o tempo de decisão conforme a posição. Os tempos são estimativas do Roque. O relógio de cada lado corre durante a reflexão e o cálculo. O incremento é creditado após o lance. Pause para observar sem gastar tempo. O ritmo **Tempo real** inclui 90+30 e 120+30, com incremento desde o primeiro lance e sem segunda etapa. Em decisões críticas, o motor pode gastar mais tempo quando encontra uma única boa alternativa. Uma resposta legal obrigatória costuma ser rápida. A simulação ajusta o tempo de reflexão ao saldo, ao incremento e à fase da partida. Para ver só o tempo de cálculo, desative a reflexão antes de iniciar.
 
+O Duelo abre a seleção de jogadores. Os 377 perfis têm imagem local. São 26 retratos anteriores, 247 fotos do Wikimedia Commons relacionadas por ID FIDE via Wikidata e 104 novas ilustrações de IA. As ilustrações são aproximações. Cada foto conserva sua licença. Consulte [autoria, fonte e licença de cada foto](portraits/credits.json) ou passe o ponteiro sobre o retrato. As miniaturas são redimensionadas e exibidas com recorte quadrado.
+
+#### Tempos observados
+
+O arquivo [duel-times.json](duel-times.json) reúne médias de relógio das [transmissões abertas do Lichess](https://database.lichess.org/#broadcasts) de dezembro de 2025 a novembro de 2026. A amostra aproveitou 493.031 tempos em 17.932 partidas. Para cada jogador, ritmo e posição com pelo menos duas observações, guarda o par de média em milissegundos e quantidade de registros. São 19.985 combinações em 328 perfis. A posição inclui lado a jogar, roque e captura en passant. O ritmo é agrupado pelo tempo inicial mais 40 incrementos, com cortes de 10 e 60 minutos.
+
+O tempo é a diferença entre registros consecutivos do mesmo jogador mais o incremento. O primeiro usa o tempo inicial previsto. Há imprecisões de transmissão e arredondamento. O filtro descarta valores negativos, acima de 20 minutos ou 45% do tempo inicial, e primeiros lances acima de 60 segundos. O simulador mostra a média observada ou identifica a estimativa. Em tempo real, a espera simulada do primeiro lance de cada lado fica limitada a 2 segundos, e as sequências conhecidas até o quinto lance a 3,5 segundos. O cálculo do motor pode demorar mais. O apuro, as decisões críticas e o multiplicador de velocidade também influenciam a simulação.
+
 #### Circuito e repertórios
 
 Em **Escolher mestres**, procure por nome, país ou torneio entre os 377 perfis. Em **Torneio**, marque de dois a oito jogadores. Cada par joga uma partida. A vitória vale um ponto, o empate vale meio. Consulte o placar ao fim de cada partida e avance para a próxima. Reiniciar encerra a competição. O torneio fica em memória.

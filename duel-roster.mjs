@@ -1,3 +1,4 @@
+import credits from './portraits/credits.json' with { type: 'json' };
 /**
  * Elenco estendido e seletor avançado para o Duelo de Mestres do Roque.
  * Une os 26 perfis clássicos de legends.mjs (kind === 'legend') ao elenco
@@ -281,9 +282,9 @@ applyRatings(DUEL_PROFILES);
 
 export function hasBuiltInPortrait(profile) {
   const details = profile?.[7];
-  if (!details || details.rosterOnly) return false;
+  if (!details) return false;
   const id = String(details.id ?? '').trim().toLowerCase();
-  return Boolean(id && ORIGINAL_PORTRAIT_IDS.has(id));
+  return Boolean(id && (ORIGINAL_PORTRAIT_IDS.has(id) || roster.some(p => p.id === id)));
 }
 
 function getProfileSortRating(profile) {
@@ -415,6 +416,7 @@ function createAvatarEl(doc, profile, compact = false) {
 
   if (hasBuiltInPortrait(profile)) {
     const img = doc.createElement('img');
+    box.title = portraitCredit(id);
     img.src = `portraits/${encodeURIComponent(id)}.jpg`;
     img.alt = '';
     img.loading = 'lazy';
@@ -622,7 +624,7 @@ export function mountRosterPicker(options = {}) {
 
   const footNote = doc.createElement('span');
   footNote.className = 'dr-foot-note';
-  footNote.textContent = 'Ratings FIDE são referência; retratos ilustrados disponíveis para os 26 mestres clássicos.';
+  footNote.textContent = 'Fotos do Wikimedia Commons e ilustrações de IA. Passe o mouse sobre o retrato para ver os créditos.';
 
   const doneBtn = doc.createElement('button');
   doneBtn.type = 'button';
@@ -1045,4 +1047,11 @@ export function mountRosterPicker(options = {}) {
     trigger: triggerBtn
   };
   return mountedController;
+}
+
+export function portraitCredit(id) {
+  const photo = credits[id];
+  return photo
+    ? [photo.author, photo.license, photo.source, photo.link].filter(Boolean).join(' · ')
+    : 'Ilustração de IA · aparência aproximada';
 }

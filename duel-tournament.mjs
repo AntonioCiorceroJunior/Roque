@@ -1,3 +1,4 @@
+import { portraitCredit } from './duel-roster.mjs';
 export function mountTournament(profiles, launch, finish) {
  const $ = id => document.getElementById(id);
  const names=new Map(profiles.map(p=>[p[7].id,p[0]]));
@@ -23,7 +24,9 @@ export function mountTournament(profiles, launch, finish) {
      const label=document.createElement('label'),box=document.createElement('input');
      box.type='checkbox';box.value=id;box.checked=selected.has(id);box.disabled=!box.checked&&selected.size>=8;
      box.onchange=()=>{if(box.checked)selected.add(id);else selected.delete(id);render()};
-     label.append(box,name);list.append(label);
+     const img=document.createElement('img');
+     img.src='portraits/'+encodeURIComponent(id)+'.jpg';img.alt='';img.loading='lazy';img.title=portraitCredit(id);
+     label.append(box,img,name);list.append(label);
    }
    $('startTournament').disabled=selected.size<2;
    $('startTournament').textContent='Começar torneio · '+selected.size+' de 8';
