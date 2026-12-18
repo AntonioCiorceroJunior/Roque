@@ -474,15 +474,30 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
       }
     }
 
-    targetMs *= timePressureFactor;
+    if (timePressureFactor < 1) {
+      // Apuro de tempo: manter contraste entre lances obvios e criticos.
+      const tm = decision?.tacticsMeta || {};
+      let tier;
+      if (isCritical || tm.isOnlyGoodMove || tm.isCriticalTrap) tier = [1600, 4200];
+      else if (isForced || isHighBook || info.givesMate) tier = [150, 450];
+      else if ((info.inCheck && info.legalCount > 1) || info.givesCheck || info.legalCount > 30) tier = [900, 2200];
+      else if (info.isCapture) tier = [200, 600];
+      else tier = [450, 1400];
+      const pr = typeof random === 'function' ? Number(random()) : Math.random();
+      const r = Number.isFinite(pr) ? Math.max(0, Math.min(1, pr)) : 0.5;
+      const depthScale = Math.max(0.3, Math.min(1, Math.sqrt(remainingMs / lowThreshold)));
+      targetMs = (tier[0] + (tier[1] - tier[0]) * Math.pow(r, 1.3)) * depthScale;
+    } else {
+      targetMs *= timePressureFactor;
+    }
   }
 
   const pace = baseMs + 40 * incMs;
   const group = pace < 600_000 ? "b" : pace < 3_600_000 ? "r" : "c";
   const samples = enabled && moveTimes[decision?.playerId]?.[group];
   const observed = samples && samples[game.fen().split(" ").slice(0,4).join(" ")];
-  if (observed && !isForced && !info.givesMate) {
-    const historical = observed[0] * timePressureFactor;
+  if (observed && !isForced && !info.givesMate && timePressureFactor >= 1) {
+    const historical = observed[0];
     targetMs = isCritical ? Math.max(targetMs, historical) : historical;
   }
   if (info.ply < 2) hardBudgetCap = Math.min(hardBudgetCap, 2000);
