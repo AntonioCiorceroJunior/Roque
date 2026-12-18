@@ -836,3 +836,17 @@ html #duelRosterDialog #duelRosterDone.dr-done-btn:hover {
     justify-content: flex-end;
   }
 }
+
+#duelDialog .dr-trigger-row { gap: 8px }
+#tournamentDialog { width:min(440px,90vw); padding:22px; border:1px solid #646465; border-radius:18px; color:#f4f2ee; background:#29292b }
+#tournamentDialog::backdrop { background:#111a }
+#tournamentDialog h2 { margin: 4px 0 18px }
+#tournamentDialog #closeCup { float:right }
+#tournamentSearch, #startTournament, #nextGame { width:100%; padding:10px; border-radius:9px }
+#tournamentSearch { background:#19191a; color:inherit; border:1px solid #777 }
+#tournamentList { max-height:48vh; overflow:auto; margin:10px 0 }
+#tournamentList label { display:flex; gap:10px; padding:9px; cursor:pointer; border-radius:6px }
+#tournamentList label:hover, #tournamentList label:has(:checked) { background:#ffffff15 }
+#tournamentList input { width:18px; height:18px; accent-color:#a5cf97 }
+#tournamentDialog pre { font:500 16px/1.8 system-ui; white-space:pre-wrap }
+#tournamentDialog button, #duelDialog #createTournament { padding:9px 14px; border-radius:9px; color:#202422; background:#b9d8b1; font-weight:700 }

@@ -276,6 +276,8 @@ export function buildDuelProfiles(baseLegends = [], rosterRecords = []) {
 }
 
 export const DUEL_PROFILES = buildDuelProfiles(LEGENDS, roster);
+import { applyRatings } from './duel-ratings.mjs';
+applyRatings(DUEL_PROFILES);
 
 export function hasBuiltInPortrait(profile) {
   const details = profile?.[7];
@@ -300,7 +302,7 @@ function formatProfileRating(profile) {
     return {
       short: `FIDE ${val}`,
       period: fide.period || '',
-      label: fide.period ? `FIDE ${val} · ${fide.period}` : `FIDE ${val}`
+      label: fide.period ? `FIDE ${val} · ${fide.current ? '#' + fide.rank : details.rosterOnly ? 'Ref.' : 'Pico'} · ${fide.period}` : `FIDE ${val}`
     };
   }
   const approx = Math.round(Number(elo) || 2000);

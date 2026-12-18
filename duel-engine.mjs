@@ -505,20 +505,26 @@ export function createDuelChooser(deps = {}) {
   };
 }
 
-const defaultChooseDuelMove = createDuelChooser();
+
 
 export async function chooseDuelMove(
   game,
   profile,
   { mode = 'frequent', signal, rng = Math.random, remainingMs = Infinity } = {}
 ) {
-  if (!Number.isFinite(remainingMs)) return defaultChooseDuelMove(game, profile, { mode, signal, rng });
+  let gapCp = 0;
   const budget = Math.max(80, Math.floor(remainingMs / 32));
   const choose = createDuelChooser({
-    analyzeCandidates: (fen, opts) => defaultAnalyzeCandidates(fen, {
+    analyzeCandidates: async (fen, opts) => {
+      const report = await defaultAnalyzeCandidates(fen, {
       ...opts, movetime: Math.min(opts.movetime, budget),
       extraMovetime: budget < 350 ? 0 : Math.min(opts.extraMovetime || 0, Math.floor(budget / 4))
-    })
+      });
+      const [first, second] = report.candidates.filter(c => c.source === 'root' && !c.bound);
+      if (second && first.depth === second.depth) gapCp = Math.max(0, first.cp - second.cp);
+      return report;
+    }
   });
-  return choose(game, profile, { mode, signal, rng });
+  const decision = await choose(game, profile, { mode, signal, rng });
+  return decision && gapCp ? { ...decision, gapCp, critical: gapCp >= 150 } : decision;
 }

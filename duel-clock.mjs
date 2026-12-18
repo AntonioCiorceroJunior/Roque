@@ -14,6 +14,8 @@ export const TIME_PRESETS = Object.freeze([
   { value: '10+0', label: '10+0 · Rápido', baseSec: 600, incSec: 0 },
   { value: '10+5', label: '10+5 · Rápido', baseSec: 600, incSec: 5 },
   { value: '15+10', label: '15+10 · Rápido', baseSec: 900, incSec: 10 },
+  { value: '90+30', label: '90+30 · Clássico', baseSec: 5400, incSec: 30 },
+  { value: '120+30', label: '120+30 · Clássico', baseSec: 7200, incSec: 30 },
   { value: 'custom', label: 'Personalizado…', baseSec: null, incSec: null }
 ]);
 
@@ -31,6 +33,7 @@ const PIECE_VALUE = Object.freeze({
 const TICK_INTERVAL_MS = 50;
 const UNTIMED_HARD_CAP_MS = 4800;
 const TIMED_HARD_CAP_MS = 5500;
+const CLASSICAL_HARD_CAP_MS = 420_000;
 const MAX_CUSTOM_MINUTES = 180;
 const MAX_CUSTOM_SECONDS = 59;
 const MAX_CUSTOM_INCREMENT = 60;
@@ -290,7 +293,8 @@ function computePaceScale(enabled, baseMs, incMs) {
   if (effectiveSec <= 60) return 0.24 + ((effectiveSec - 15) / 45) * 0.26;
   if (effectiveSec <= 250) return 0.50 + ((effectiveSec - 60) / 190) * 0.36;
   if (effectiveSec <= 600) return 0.86 + ((effectiveSec - 250) / 350) * 0.30;
-  return Math.min(1.38, 1.16 + ((effectiveSec - 600) / 700) * 0.22);
+  if (effectiveSec <= 1300) return 1.16 + ((effectiveSec - 600) / 700) * 0.22;
+  return 1.38 * Math.sqrt(effectiveSec / 1300);
 }
 
 /**
@@ -318,10 +322,15 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
   const source = typeof decision?.source === 'string' ? decision.source : 'engine';
   const count = Math.max(0, Number(decision?.count) || 0);
   const total = Math.max(0, Number(decision?.total) || 0);
-  const totalObs = Math.max(total, count); // amostra desta posição, não da carreira inteira
+  const totalObs = Math.max(total, count);
   const freqRatio = totalObs > 0 ? count / totalObs : 0;
 
   const isForced = source === 'forced' || info.legalCount === 1;
+  const hasGapCp = Number.isFinite(decision?.gapCp) && decision.gapCp >= 0;
+  const gapCp = hasGapCp ? decision.gapCp : 150;
+  const isCritical = !isForced && !info.givesMate && info.legalCount >= 2 &&
+    (decision?.critical === true || (hasGapCp && gapCp >= 150));
+
   const isHighBook =
     !isForced &&
     source === 'history' &&
@@ -351,7 +360,6 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
     baseDuration = 740;
     complexityWeight = 0.65;
   } else {
-    // source === 'engine'
     if (info.ply < 8) {
       baseDuration = 920;
     } else if (info.nonKingPieces <= 6) {
@@ -362,7 +370,6 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
     complexityWeight = 1.0;
   }
 
-  // Pontuação de complexidade tática e posicional
   let complexityAdd = 0;
 
   if (info.inCheck && info.legalCount > 1) {
@@ -405,12 +412,28 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
     complexityAdd += 320;
   }
 
+  if (enabled && isCritical) {
+    complexityAdd += 950 + Math.min(900, Math.max(0, gapCp - 150) * 2);
+    complexityWeight = Math.max(complexityWeight, 0.7);
+  }
+
   const paceScale = computePaceScale(enabled, baseMs, incMs);
   let targetMs = Math.max(120, (baseDuration + complexityAdd * complexityWeight) * paceScale);
 
-  // Economia em apuro de tempo quando relógio está ativo
+  const isLongControl = enabled && baseMs >= 1_800_000;
+  if (isLongControl) {
+    const maxPace = 1.38;
+    if (isForced || isHighBook) {
+      targetMs = Math.min(targetMs, (baseDuration + complexityAdd * complexityWeight) * maxPace);
+    }
+  }
+
   let timePressureFactor = 1.0;
   let hardBudgetCap = enabled ? TIMED_HARD_CAP_MS : UNTIMED_HARD_CAP_MS;
+
+  if (isLongControl) {
+    hardBudgetCap = CLASSICAL_HARD_CAP_MS;
+  }
 
   if (enabled && Number.isFinite(remainingMs)) {
     const lowThreshold = Math.min(30_000, Math.max(10_000, baseMs * 0.22));
@@ -441,10 +464,18 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
       hardBudgetCap = Math.min(hardBudgetCap, Math.max(40, remainingMs * 0.22));
     }
 
+    if (isLongControl && baseMs > 0) {
+      const scale = Math.min(1, Math.sqrt(remainingMs / baseMs));
+      targetMs *= scale;
+      if (!isForced && !isHighBook && !info.givesMate) {
+        const budget = remainingMs / 45 + incMs * 0.75;
+        targetMs = budget * Math.min(2.8, targetMs / 6000);
+      }
+    }
+
     targetMs *= timePressureFactor;
   }
 
-  // Jitter orgânico (±15%)
   const randVal = typeof random === 'function' ? Number(random()) : Math.random();
   const safeRand = Number.isFinite(randVal) ? Math.max(0, Math.min(1, randVal)) : 0.5;
   const jitter = 0.85 + safeRand * 0.30;
@@ -455,18 +486,25 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
       ? Math.min(80, Math.max(25, Math.floor(remainingMs * 0.18)))
       : 120;
 
-  const clamped = Math.max(
+  let clamped = Math.max(
     Math.min(minFloor, hardBudgetCap),
     Math.min(hardBudgetCap, targetMs)
   );
+
+  if (enabled && Number.isFinite(remainingMs) && remainingMs > 0) {
+    const upperBound = Math.floor(remainingMs * 0.95);
+    clamped = Math.min(clamped, upperBound);
+  }
+
   const ms = Math.max(0, Math.round(clamped));
 
-  // Motivo curto em pt-BR para exibição compacta
   let reason;
   if (isForced) {
     reason = 'Lance forçado · resposta rápida';
   } else if (enabled && timePressureFactor < 0.5) {
     reason = 'Apuro de tempo · lance econômico';
+  } else if (isCritical) {
+    reason = 'Posição crítica · calculando alternativas';
   } else if (isHighBook) {
     reason = info.ply < 14 ? 'Abertura conhecida · ritmo rápido' : 'Linha recorrente · ritmo firme';
   } else if (isMidBook) {

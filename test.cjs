@@ -198,7 +198,7 @@ async function run(){
     assert.match(fischerSpot,/Para treinar/);
     await p.fill('#botSearch','Carlsen');
     assert.equal(await p.locator('#botGrid .bot-card').count(),1);
-    assert.match(await p.textContent('#botGrid [data-bot-index="54"]'),/FIDE 2882/);
+    assert.match(await p.textContent('#botGrid [data-bot-index="54"]'),/FIDE [0-9]{4}/);
     await p.click('#botGrid [data-bot-index="54"]');
     await p.waitForFunction(()=>{
       const img=document.querySelector('#botSpotlight .roque-legend-portrait img.roque-portrait-img');

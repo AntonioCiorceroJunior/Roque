@@ -122,6 +122,14 @@ async function run() {
     await p.click('#duelNav');
     await p.waitForSelector('#duelDialog', { state: 'visible' });
     await p.waitForSelector('#duelExplore', { state: 'visible' });
+    const box = await p.locator("#duelBoard").boundingBox();
+    await p.mouse.move(box.x + box.width * 4.5/8, box.y + box.height * 6.5/8);
+    await p.mouse.down();
+    await p.mouse.move(box.x + box.width * 4.5/8, box.y + box.height * 4.5/8);
+    await p.mouse.up();
+    await p.waitForSelector("#duelExploreDialog[open]");
+    assert.match(await p.textContent("#varMoveCount"), /1 lance/);
+    await p.click("#duelBackLive");
     assert.match(await p.textContent('#duelExplore'), /Explorar/);
     const sameActionGroup = await p.evaluate(() => {
       const explore = document.getElementById('duelExplore');

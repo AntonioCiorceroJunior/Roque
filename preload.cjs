@@ -15,3 +15,4 @@ contextBridge.exposeInMainWorld('onlinePortal', {
   openLoopback: () => ipcRenderer.invoke('online:open-loopback'),
   openHost: hostUrl => ipcRenderer.invoke('online:open-host', hostUrl)
 });
+contextBridge.exposeInMainWorld('fideSync', { latest: () => ipcRenderer.invoke('fide:latest') });

@@ -226,7 +226,14 @@ export async function analyzeCandidates(fen, {
     let settled = false;
     let budgetTimer = null;
 
+    // Retain the last complete MultiPV iteration instead of stale root candidates.
+    const currentPV = new Map();
+    let completePV = [];
     const buildResult = () => {
+      if (completePV.length && !extraByMove.size) {
+        rootByMove.clear();
+        for (const line of completePV) rootByMove.set(line.move, line);
+      }
       const merged = new Map();
       for (const [mv, info] of rootByMove.entries()) {
         merged.set(mv, { ...info, source: 'root' });
@@ -345,6 +352,12 @@ export async function analyzeCandidates(fen, {
       if (message.startsWith('info ')) {
         const parsed = parseUciInfo(message, turn);
         if (!parsed) return;
+        if (phase === 'root' && !parsed.bound) {
+          if (parsed.multipv === 1) currentPV.clear();
+          currentPV.set(parsed.multipv, parsed);
+          if (currentPV.size === safeMultipv && [...currentPV.values()].every(c => c.depth === parsed.depth))
+            completePV = [...currentPV.values()];
+        }
         const targetMap = phase === 'root' ? rootByMove : extraByMove;
         const prev = targetMap.get(parsed.move);
         if (shouldReplaceEntry(prev, parsed)) {
@@ -357,6 +370,10 @@ export async function analyzeCandidates(fen, {
         clearTimeout(budgetTimer);
         const bm = message.split(/\s+/)[1];
         if (phase === 'root') {
+          if (completePV.length) {
+            rootByMove.clear();
+            for (const line of completePV) rootByMove.set(line.move, line);
+          }
           if (bm && bm !== '(none)') rootBestMove = bm;
           const missing = safeExtraMovetime > 0
             ? extras.filter(mv => !rootByMove.has(mv))

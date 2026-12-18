@@ -304,7 +304,7 @@ function syncBotPreview(idx = bot) {
   const isEngine = info.kind === 'engine';
   if (isLegend) {
     const prefix = info.fictional ? 'Interpretação livre' : 'Simulação de estilo';
-    $('bio').textContent = bots[safeIdx][7].fide?.rating ? 'Pico FIDE clássico · Força simulada' : `${prefix} · Nível estimado`;
+    $('bio').textContent = bots[safeIdx][7].fide?.rating ? (bots[safeIdx][7].fide.current ? 'FIDE clássico' : 'Pico FIDE clássico') + ' · Força simulada' : `${prefix} · Nível estimado`;
   } else if (isEngine) {
     $('bio').textContent = info.meta?.description || (meta.summary + ' · ' + meta.pace);
   } else {

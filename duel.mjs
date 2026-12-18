@@ -44,6 +44,10 @@ let game = new Chess();
 let board = null;
 let clock = null;
 let clockStarted = false;
+import { LEGENDS } from './legends.mjs';
+import { watchRatings } from './duel-ratings.mjs';
+import { mountTournament } from './duel-tournament.mjs';
+let tournament;
 let state = 'idle'; // 'idle' | 'running' | 'paused' | 'finished'
 let thinking = false;
 let runId = 0;
@@ -70,10 +74,10 @@ function ratingMeta(profile) {
     const period = fide.period ? ` (${fide.period})` : '';
     return {
       short: `FIDE ${Math.round(fideNum)}`,
-      sub: fide.period ? `Ref. ${fide.period}` : 'Ref. FIDE',
+      sub: fide.period ? `${fide.current ? "#"+fide.rank : details.rosterOnly ? "Ref." : "Pico"} ${fide.period}` : 'Ref. FIDE',
       optionTag: `FIDE ${Math.round(fideNum)}`,
       pgnElo: String(Math.round(fideNum)),
-      title: `${details.rosterOnly ? 'Referência FIDE' : 'Pico clássico FIDE'} · ${Math.round(fideNum)}${period} · simulação de estilo com força aproximada`
+      title: `${fide.current ? "FIDE clássico" : details.rosterOnly ? "Referência FIDE" : 'Pico clássico FIDE'} · ${Math.round(fideNum)}${period} · simulação de estilo com força aproximada`
     };
   }
   const approx = Math.round(Number(elo) || 2000);
@@ -524,6 +528,7 @@ function updateUI(errorText = '') {
 
   if (startBtn) {
     startBtn.disabled = state === 'running' || state === 'paused';
+    if (tournament?.active() && state === 'finished') { startBtn.textContent='Placar'; startBtn.disabled=false; } else
     startBtn.textContent = state === 'finished' ? 'Novo duelo' : 'Iniciar';
   }
   if (pauseBtn) {
@@ -566,13 +571,6 @@ function getDelayMs() {
 }
 
 function getSpeedScale() {
-  if ($('duelSpeed').value === 'tournament' && clock) {
-    const left = clock.remaining(game.turn()) / 1000;
-    if (!Number.isFinite(left)) return 1;
-    const increment = Number(clock.pgnControl().split('+')[1]) || 0;
-    const turns = Math.max(12, 42 - Math.floor(game.history().length / 2));
-    return Math.min(35, Math.max(1, (left / turns + increment * 0.7) / 2));
-  }
   const val = Number($('duelSpeed')?.value);
   if (!Number.isFinite(val)) return 1;
   if (val <= 0) return 0;
@@ -689,6 +687,7 @@ function handleFlag(flaggedColor) {
   syncBoard();
   updateMovesList();
   updateUI();
+  tournament?.record(getOutcome().pgnResult);
 }
 
 async function executeOneMove({ autoContinue }) {
@@ -805,6 +804,7 @@ async function executeOneMove({ autoContinue }) {
     if (game.isGameOver()) {
       state = 'finished';
       clock?.finish();
+      tournament?.record(getOutcome().pgnResult);
       syncBoard();
       updateMovesList();
       updateUI();
@@ -1067,6 +1067,13 @@ function initDuel() {
 
   populateSelectors();
   mountRosterPicker();
+  tournament = mountTournament(MASTER_PROFILES, (w,b) => {
+    $('duelWhite').value=w;
+    $('duelBlack').value=b;
+    resetDuel();
+    startDuel();
+  }, resetDuel);
+  watchRatings([...LEGENDS,...MASTER_PROFILES], () => state === 'idle' && !tournament.active(), updatePlayerCards);
   mountDuelScout({getWhiteProfile, getBlackProfile});
   mountDuelExplorer({dialog, getGame: () => game, getStatus: () => $('duelStatus').textContent});
   updatePlayerCards();
@@ -1108,10 +1115,13 @@ function initDuel() {
     }
   });
 
-  $('duelStart')?.addEventListener('click', startDuel);
+  $('duelStart')?.addEventListener('click', () => tournament?.active() ? $('createTournament').click() : startDuel());
   $('duelPause')?.addEventListener('click', togglePause);
   $('duelStep')?.addEventListener('click', stepDuel);
-  $('duelReset')?.addEventListener('click', resetDuel);
+  $('duelReset')?.addEventListener('click', () => {
+    if (tournament?.active() && !confirm('Encerrar o torneio e reiniciar o duelo?')) return;
+    tournament?.cancel(); resetDuel();
+  });
   $('duelPgn')?.addEventListener('click', downloadPgn);
 }
 

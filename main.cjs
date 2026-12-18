@@ -199,3 +199,15 @@ ipcMain.handle('online:open-host', async (e, candidate) => {
     return { ok: false, error: 'Não foi possível abrir o navegador padrão.' };
   }
 });
+
+let ratingJob;
+ipcMain.handle('fide:latest', e => {
+  if (e.sender !== mainWindow?.webContents) return null;
+  return ratingJob ??= new Promise(resolve => {
+    const cacheFile = require('node:path').join(app.getPath('userData'), 'fide-current.json');
+    const worker = new (require('node:worker_threads').Worker)(require.resolve('./fide-sync.cjs'), {workerData:{cacheFile}});
+    worker.once('message', resolve);
+    worker.once('error', () => resolve(null));
+    worker.once('exit', () => resolve(null));
+  }).finally(() => { ratingJob = null; });
+});

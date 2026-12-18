@@ -638,6 +638,11 @@ export function openVariationExplorer({
     isOpen: () => !destroyed,
     redraw: () => { if (!destroyed) board.redrawAll(); },
     reset: () => resetBtn.click(),
+    playFromBoard(from, to) {
+      if (destroyed || pendingPromotion) return;
+      if (to) handleBoardMove(from, to);
+      else board.selectSquare(from);
+    },
     getSnapshot: () => state.getSnapshot()
   };
 }

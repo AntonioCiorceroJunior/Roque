@@ -10,6 +10,7 @@
 |---|---|
 | [`main`](https://github.com/AntonioCiorceroJunior/Roque/tree/main) · versão 2.1.0 | Versão para jogar. Inclui bots, revisão, exercícios e salas na rede local. |
 | [`wip/revisao-visual`](https://github.com/AntonioCiorceroJunior/Roque/tree/wip/revisao-visual) | Versão 2.2 em teste com revisão automática e indicadores dos reis. |
+| `3.9.0` · local | Lista FIDE mensal, picos históricos, torneios personalizados, ritmos clássicos e exploração direta no tabuleiro. |
 | `3.8.0` · local | Circuito de torneios e análise de variantes durante duelos ao vivo. |
 | `3.7.0` | Duelo de mestres offline com repertórios individuais, acompanhamento lance a lance e exportação PGN. |
 | `3.6.1` | Barra do Stockfish ao lado do tabuleiro contra bots e na revisão. Começa no meio, sem número. Desde o primeiro lance, valores positivos favorecem as brancas e negativos favorecem as pretas, em unidades de peão. |
@@ -70,11 +71,11 @@ Em **Duelo**, escolha quem conduz cada cor. O exemplo inicial é Magnus Carlsen 
 
 A contagem indica quantas vezes o jogador fez aquele lance entre as respostas registradas na posição. A base do Supi usa 823 partidas do [BrasilBase](https://brasilbase.pro.br/jsupi.php). Com as pretas após `1.e4`, 195 de 205 respostas foram `…c5`. As jogadas dos dois lados vêm de partidas diferentes. Fora da base, o motor calcula a continuação com preferências de estilo.
 
-**Reflexão natural** simula o tempo de decisão conforme a posição. Os tempos são estimativas do Roque. O relógio de cada lado corre durante a reflexão e o cálculo. O incremento é creditado após o lance. Pause para observar sem gastar tempo. Para esperas mais longas em partidas com relógio, selecione **Torneio**. A simulação ajusta o tempo de reflexão ao saldo, ao incremento e à fase da partida. Para ver só o tempo de cálculo, desative a reflexão antes de iniciar.
+**Reflexão natural** simula o tempo de decisão conforme a posição. Os tempos são estimativas do Roque. O relógio de cada lado corre durante a reflexão e o cálculo. O incremento é creditado após o lance. Pause para observar sem gastar tempo. O ritmo **Tempo real** inclui 90+30 e 120+30, com incremento desde o primeiro lance e sem segunda etapa. Em decisões críticas, o motor pode gastar mais tempo quando encontra uma única boa alternativa. Uma resposta legal obrigatória costuma ser rápida. A simulação ajusta o tempo de reflexão ao saldo, ao incremento e à fase da partida. Para ver só o tempo de cálculo, desative a reflexão antes de iniciar.
 
 #### Circuito e repertórios
 
-Em **Escolher mestres**, procure por nome, país ou torneio. O Duelo reúne 377 perfis. São 26 originais e 351 adicionais exclusivos do modo espectador. Os 16 nomes que já estavam na galeria e também constam do circuito conservam o repertório e o pico clássico da galeria. Para os demais, o número é o rating clássico da [lista FIDE de dezembro de 2026](https://ratings.fide.com/download_lists.phtml). Os dois filtros de Top 20 foram calculados com jogadores ativos dessa lista. Os retratos novos usam iniciais.
+Em **Escolher mestres**, procure por nome, país ou torneio entre os 377 perfis. Em **Torneio**, marque de dois a oito jogadores. Cada par joga uma partida. A vitória vale um ponto, o empate vale meio. Consulte o placar ao fim de cada partida e avance para a próxima. Reiniciar encerra a competição. O torneio fica em memória.
 
 O recorte inclui Candidatos e Candidatas, Tata Steel Masters e Challengers, Norway Chess aberto e feminino e a etapa clássica do Grand Chess Tour na Romênia em 2026. Inclui também Grand Swiss e Copas do Mundo de 2025, abertos e femininos. Na Copa aberta, 203 de 206 inscritos tiveram lances próprios registrados. A Olimpíada de 2026 complementa as amostras e tem cobertura parcial. Dados de abertura compilados a partir dos PGNs do [TWIC](https://theweekinchess.com/chessnews/events), da [Olimpíada](https://theweekinchess.com/chessnews/events/46th-world-chess-olympiad-2026) e do [PGN Mentor](https://www.pgnmentor.com/files.html).
 
@@ -82,7 +83,7 @@ Clique no nome do jogador junto ao tabuleiro para consultar o **repertório**. O
 
 #### Testar uma ideia durante o duelo
 
-Clique em **Explorar** para jogar pelos dois lados ou clique num lance da notação para começar de uma posição anterior. **Reiniciar linha** restaura a posição escolhida. **Voltar ao vivo** ou **Esc** descarta a simulação e mostra o duelo atualizado. Os relógios continuam correndo em segundo plano. Para voltar ao mesmo instante, pause antes de explorar. As variantes de estudo ficam fora do PGN da partida.
+Arraste uma peça no tabuleiro ao vivo para abrir uma cópia da posição com seu lance. Clique em **Explorar** para jogar pelos dois lados ou clique num lance da notação para começar de uma posição anterior. **Reiniciar linha** restaura a posição escolhida. **Voltar ao vivo** ou **Esc** descarta a simulação e mostra o duelo atualizado. Os relógios continuam correndo em segundo plano. Para voltar ao mesmo instante, pause antes de explorar. As variantes de estudo ficam fora do PGN da partida.
 
 ### Galeria
 
@@ -100,7 +101,9 @@ Clique em **Galeria** (ou no avatar do adversário) para abrir a galeria interat
 
 O Stockfish 17.1 Lite procura lances fortes. O Maia-3 estima quais lances uma pessoa escolheria a partir da posição, das jogadas recentes e dos níveis dos dois jogadores. Nos perfis originais do Maia-3, o Roque ajusta essas probabilidades de acordo com o estilo do perfil, como buscar xeques, capturar, disputar o centro ou desenvolver as peças.
 
-O [arquivo de ratings](fide.json) registra mês, valor e fonte do pico de rating clássico de 23 jogadores. A simulação usa o pico como referência para definir o tempo de cálculo, a profundidade e a margem de erro. A força efetiva depende da máquina e da posição. Capablanca, Morphy e Napoleão viveram antes da primeira lista oficial da [FIDE](https://museum.fide.com/fide-history) e têm apenas nível interno.
+O Roque consulta a [lista clássica mensal da FIDE](https://ratings.fide.com/download_lists.phtml) ao abrir, ao recuperar a conexão e a cada hora em repouso. O cache local vale 12 horas. Offline, usa a última lista disponível ou a cópia de dezembro de 2026. O número de ordem é calculado entre os ativos por rating, com empates na ordem do arquivo. O rating oficial muda a cada lista publicada. A atividade de um torneio em andamento não altera o rating no aplicativo.
+
+Para aposentados e históricos, o [arquivo de picos](fide.json) preserva a melhor referência clássica registrada. Capablanca e Morphy recebem estimativas internas de 2740 e 2700. Napoleão é um perfil recreativo. A força de jogo é simulada e depende da posição e da máquina.
 
 A barra usa avaliação rápida na partida contra bots. A revisão calcula por mais tempo, então os valores podem variar. A posição inicial aparece neutra por convenção visual, sem modificar a avaliação usada para classificar a primeira jogada.
 
@@ -302,8 +305,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm run test:evaluation` | Verifica a barra na partida, ao desfazer e na revisão. |
 | `npm run test:grading` | Exercita o modelo heurístico de classificação de lances (`grading-test.cjs`). |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.8/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.8/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.9/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.9/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 

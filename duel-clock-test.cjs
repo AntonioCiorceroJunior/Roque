@@ -458,6 +458,44 @@ async function run() {
     });
     assert(dClassicCap <= 5500, `Delay deve respeitar teto anti-trava (<= 5500ms), obtido ${dClassicCap}`);
 
+    const classicOpts = { ...baseOpts, baseMs: 5_400_000, remainingMs: 5_400_000, incMs: 30_000 };
+    const critical = { move: 'c4f7', source: 'engine', critical: true, gapCp: 220 };
+
+    const dClassicCritical = computeThinkDelay(sharpGame, critical, classicOpts);
+    const dBlitzCritical = computeThinkDelay(sharpGame, critical, baseOpts);
+    assert(dClassicCritical > 5500, `Reflexão crítica no clássico (${dClassicCritical}) deve exceder 5500ms`);
+    assert(dClassicCritical > dBlitzCritical, `Reflexão crítica no clássico (${dClassicCritical}) > blitz crítico (${dBlitzCritical})`);
+
+    const dClassicNormal = computeThinkDelay(sharpGame, { move: 'c4f7', source: 'engine' }, classicOpts);
+    assert(dClassicCritical > dClassicNormal, `Reflexão crítica no clássico (${dClassicCritical}) > clássico sem alerta (${dClassicNormal})`);
+
+    const dGapOnly = computeThinkDelay(sharpGame, { move: 'c4f7', source: 'engine', gapCp: 220 }, classicOpts);
+    assert(dGapOnly > dClassicNormal, `gapCp sozinho (${dGapOnly}) deve adicionar tempo vs normal (${dClassicNormal})`);
+
+    const dExtremeClassic = computeThinkDelay(sharpGame, critical, { ...classicOpts, remainingMs: 900 });
+    assert(dExtremeClassic < 250, `Apuro extremo clássico (${dExtremeClassic}) deve ser < 250ms`);
+
+    const opts120 = { ...baseOpts, baseMs: 7_200_000, remainingMs: 7_200_000, incMs: 30_000 };
+    const opts90 = { ...baseOpts, baseMs: 5_400_000, remainingMs: 5_400_000, incMs: 30_000 };
+    const d120 = computeThinkDelay(sharpGame, critical, opts120);
+    const d90 = computeThinkDelay(sharpGame, critical, opts90);
+    assert(d120 > d90, `120+30 (${d120}) deve ser maior que 90+30 (${d90})`);
+
+    const dForcedCritical = computeThinkDelay(forcedGame, { move: 'h1h2', source: 'engine', critical: true, gapCp: 220 }, classicOpts);
+    assert(dForcedCritical < 1000, `Lance forçado com critical/gapCp (${dForcedCritical}) deve permanecer < 1000ms`);
+
+    const dOpening = computeThinkDelay(openingGame, { move: 'e2e4', source: 'history', count: 140, total: 200 }, classicOpts);
+    assert(dOpening < 1500, `Lance de livro (${dOpening}) deve ser < 1500ms`);
+
+    assert(mod.TIME_PRESETS.some(p => p.value === '90+30'), 'TIME_PRESETS deve incluir 90+30 (5400+30)');
+    assert(mod.TIME_PRESETS.some(p => p.value === '120+30'), 'TIME_PRESETS deve incluir 120+30 (7200+30)');
+    const tc90 = mod.parseTimeControl('90+30');
+    const tc120 = mod.parseTimeControl('120+30');
+    assert.equal(mod.formatPgnControl(tc90), '5400+30', 'formatPgnControl(parseTimeControl("90+30")) === "5400+30"');
+    assert.equal(mod.formatPgnControl(tc120), '7200+30', 'formatPgnControl(parseTimeControl("120+30")) === "7200+30"');
+
+    // Preserve old 15+10 and disabled tests (already present above)
+
     // Reflexão desligada retorna 0 em qualquer posição
     assert.equal(
       computeThinkDelay(sharpGame, { move: 'c4f7', source: 'engine' }, { ...baseOpts, thinkEnabled: false }),

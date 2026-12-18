@@ -258,7 +258,7 @@ const profiles = [
     }
   ],
   [
-    'José Raúl Capablanca', 2230, 17, 12, 0, 0, 1,
+    'José Raúl Capablanca', 2740, 20, 16, 0, 0, 1,
     {
       id: 'capablanca',
       kind: 'legend',
@@ -286,7 +286,7 @@ const profiles = [
     }
   ],
   [
-    'Paul Morphy', 2160, 16, 11, 0, 4, 1,
+    'Paul Morphy', 2700, 20, 16, 0, 4, 1,
     {
       id: 'morphy',
       kind: 'legend',
@@ -410,3 +410,6 @@ export const LEGENDS = profiles.map(profile => {
   const depth = fide.rating ? Math.round(12 + (elo - 2450) / 100) : profile[3];
   return [profile[0], elo, profile[2], depth, ...profile.slice(4, 7), { ...details, fide }];
 });
+
+import { applyRatings } from './duel-ratings.mjs';
+applyRatings(LEGENDS);

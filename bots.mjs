@@ -480,6 +480,7 @@ export function getBotMeta(index, bots) {
       rating: fideRating,
       period: fidePeriod,
       year: fideYearMatch ? fideYearMatch[1] : fidePeriod,
+      current: rawFide?.current, peak: details?.peak,
       url: rawFide?.url ? String(rawFide.url).trim() : '',
       note: rawFide?.note ? String(rawFide.note).trim() : ''
     };
@@ -830,10 +831,10 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
         middleBlock = `
           <div class="spotlight-fide-card"${noteAttr}>
             <div class="spotlight-fide-row">
-              <span class="spotlight-fide-label">Pico FIDE clássico</span>
+              <span class="spotlight-fide-label">${m.fide.current ? "FIDE clássico" : "Pico FIDE clássico"}</span>
               <strong class="spotlight-fide-value">${m.fide.rating}${periodHtml}</strong>
             </div>
-            <span class="spotlight-fide-sub">Dados do jogador · força simulada aproximada</span>
+            <span class="spotlight-fide-sub">${m.fide.current && m.fide.peak?.rating ? `Pico FIDE clássico · ${m.fide.peak.rating} (${esc(m.fide.peak.period)})` : "Dados do jogador"} · força simulada aproximada</span>
           </div>
         `;
       } else {
@@ -1021,8 +1022,8 @@ export function openBotGallery({ bots, currentBot, rating, currentSide = 'w', cu
       const originPart = m.countryLabel ? `${m.countryLabel}, ` : '';
       if (m.fide?.rating != null) {
         const periodLabel = m.fide.period ? ` (${m.fide.period})` : '';
-        cardAria = `${m.name}, ${originPart}pico FIDE clássico ${m.fide.rating}${periodLabel}, força simulada aproximada, ${m.style}`;
-        cardEloMarkup = `<span class="bot-face-elo is-fide-tag" title="Pico FIDE clássico do jogador${esc(periodLabel)} · força simulada aproximada">FIDE ${m.fide.rating}</span>`;
+        cardAria = `${m.name}, ${originPart}${m.fide.current ? "" : "pico "}FIDE clássico ${m.fide.rating}${periodLabel}, força simulada aproximada, ${m.style}`;
+        cardEloMarkup = `<span class="bot-face-elo is-fide-tag" title="${m.fide.current ? "" : "Pico "}FIDE clássico do jogador${esc(periodLabel)} · força simulada aproximada">FIDE ${m.fide.rating}</span>`;
       } else if (m.fictional) {
         cardAria = `${m.name}, ${originPart}sem rating FIDE, nível estimado ${m.elo}, interpretação livre, ${m.style}`;
         cardEloMarkup = `<span class="bot-face-elo is-est-tag is-fictional-tag" title="Sem rating FIDE · interpretação livre · nível estimado ${m.elo}">Est. ${m.elo} · livre</span>`;

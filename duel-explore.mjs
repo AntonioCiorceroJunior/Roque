@@ -1,3 +1,4 @@
+import { bindDuelGestures } from './duel-gesture.mjs';
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import book from './openings.json' with { type: 'json' };
 import { describeMove } from './notation.mjs';
@@ -534,6 +535,13 @@ export function mountDuelExplorer({ dialog, getGame, getStatus } = {}) {
     closeExplorer({ restoreFocus: false });
   }
 
+  const unbindGestures = bindDuelGestures(dialog.querySelector('#duelBoard'),
+    () => snapshotDuelPosition(safeGetGame()),
+    (snap, from, to) => {
+      if (!mounted || exploreDialog.open) return;
+      mountSnapshot(snap);
+      variationSession?.playFromBoard(from, to);
+    });
   exploreBtn.addEventListener('click', handleExploreBtnClick);
   movesEl?.addEventListener('click', handleMovesClick);
   backLiveBtn?.addEventListener('click', handleBackLiveClick);
@@ -546,7 +554,7 @@ export function mountDuelExplorer({ dialog, getGame, getStatus } = {}) {
     isOpen: () => mounted && exploreDialog.open,
     destroy() {
       if (!mounted) return;
-      mounted = false;
+      mounted = false; unbindGestures();
       closeExplorer({ restoreFocus: false });
       exploreBtn.removeEventListener('click', handleExploreBtnClick);
       movesEl?.removeEventListener('click', handleMovesClick);
