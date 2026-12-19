@@ -1,3 +1,4 @@
+import { playBoardSound } from './board-audio.mjs';
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
 import book from './openings.json' with { type: 'json' };
@@ -790,6 +791,7 @@ async function executeOneMove({ autoContinue }) {
       return;
     }
 
+    playBoardSound(applied);
     const fenKey = game.fen().split(' ').slice(0, 4).join(' ');
     if (book[fenKey]) {
       currentOpening = book[fenKey];

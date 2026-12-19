@@ -129,6 +129,12 @@ Nos perfis de mestres, a abertura consulta contagens de partidas por jogador em 
 
 ### Aprender e praticar
 
+Em **Início → Cursos e desafio diário**, escolha uma aula ou resolva o problema do dia. Os três cursos trazem 12 aulas originais sobre fundamentos, tática e finais, com referências a partidas, estudos e livros de enxadristas. Cada exercício ensina uma linha específica. Outras jogadas legais podem ser boas.
+
+O desafio muda à meia-noite local e usa a mesma posição para quem está na mesma data e versão. A sequência de dias e as aulas concluídas ficam neste dispositivo. Depois de acertar, use **Treino Espelho** para resolver a posição com as cores trocadas. A coluna de cada peça continua a mesma e a primeira fileira passa a ser a oitava.
+
+Em **Sons e peças**, ouça a diferença entre um lance e uma captura, ajuste o volume e experimente as peças medievais ou de seleções. As opções Madeira, Microfone próximo e Sala usam [gravações de peças reais](sounds/README.md) disponíveis offline.
+
 | Área | Como usar |
 |---|---|
 | **Professores** | Mentoria interativa local (`mentor.mjs`) acessível pela navegação lateral e diretamente pela revisão pós-jogo, permitindo continuar jogando a partir da posição após concluir a linha. |
@@ -348,6 +354,10 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 
 <a name="retomada"></a>
 ## Onde paramos e como retomar
+
+### Cursos e personalização em desenvolvimento
+
+Execute `npm run test:courses` para conferir as linhas das aulas e o fluxo interativo. Os recursos desta seção estão no código em desenvolvimento e ainda não fazem parte dos downloads.
 
 ### 3.9.1 em desenvolvimento
 

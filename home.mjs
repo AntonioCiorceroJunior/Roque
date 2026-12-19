@@ -489,6 +489,14 @@ export function initHome({ bots = [], getRating, getHistory, onReview, hasGame, 
                 </div>
               </div>
               <div class="home-study-list">
+                <button type="button" id="homeCourses" class="home-study-item">
+                  <span class="home-study-icon is-amber">${ICONS.tactics}</span>
+                  <span class="home-study-body">
+                    <span class="home-study-name">Cursos e desafio diário</span>
+                    <span class="home-study-desc">Aprenda uma ideia e treine com as duas cores</span>
+                  </span>
+                  <span class="home-study-chevron">${ICONS.chevron}</span>
+                </button>
                 <button type="button" id="homeStudyPlan" class="home-study-item is-plan">
                   <span class="home-study-icon">${ICONS.compass}</span>
                   <span class="home-study-body">
@@ -580,6 +588,7 @@ export function initHome({ bots = [], getRating, getHistory, onReview, hasGame, 
       document.getElementById('openBots')?.click();
     });
 
+    root.querySelector('#homeCourses')?.addEventListener('click', () => document.getElementById('coursesNav').click());
     root.querySelector('#homeStudyPlan')?.addEventListener('click', () => {
       document.getElementById('plan')?.click();
     });

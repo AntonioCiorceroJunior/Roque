@@ -1,0 +1,62 @@
+#courseHub, #roqueOptions {
+  --panel:var(--cafe-pearl,#25353e);
+  --line:var(--cafe-border,#ffffff29);
+  --accent:var(--cafe-petrol,#8cd8ca);
+  box-sizing:border-box;
+  width:min(1080px,95vw);
+  max-width:96vw;
+  max-height:92vh;
+  overflow:auto;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:clamp(15px,2vw,28px);
+  background:var(--cafe-modal-bg,#16232b);
+  color:var(--cafe-ink,#edf2f4);
+}
+#roqueOptions {width:min(550px,94vw)}
+#roqueOptions > div {padding:20px 0;border-top:1px solid var(--line)}
+#roqueAudioSettings {display:grid;gap:14px}
+#roqueAudioSettings label {display:flex;align-items:center;gap:12px}
+#roqueAudioSettings input[type=range] {flex:1;accent-color:var(--accent)}
+:is(#courseHub,#roqueOptions) .courseBar {display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;gap:12px}
+:is(#courseHub,#roqueOptions) .courseBar h2 {font-size:21px;margin:0}
+:is(#courseHub,#roqueOptions) .courseBar button {border-radius:50%;width:34px;height:34px;font-size:21px;padding:0}
+#courseHub .daily {
+  position:relative;isolation:isolate;overflow:hidden;
+  border-radius:16px;background:linear-gradient(110deg,#103e47,#1a706e);
+  padding:20px 7% 22px 24px;color:#fff;
+}
+#courseHub .daily::after {
+  content:'♞';position:absolute;right:4%;top:46%;transform:translateY(-50%) rotate(-12deg);
+  font:260px/1 Georgia,serif;color:#b2e8df40;z-index:-1;pointer-events:none;
+}
+#courseHub small {display:block;font-size:11px;letter-spacing:.1em;font-weight:800;text-transform:uppercase;color:var(--accent)}
+#courseHub .daily small {color:#b1e3d8}
+#courseHub .daily h2 {font-size:30px;line-height:1.15;margin:5px 0;color:white}
+#courseHub .daily p {margin:5px 0 12px;color:white}
+#courseHub #openDaily {width:fit-content;background:#f9ead0;color:#163e42;border:0;font-weight:800;padding:10px 18px}
+#courseHub #openDaily:hover {background:white}
+#courseHub .catalog {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+#courseHub article {display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
+#courseHub h3 {font-size:21px;line-height:1.2;margin:8px 0 12px}
+#courseHub progress {width:100%;height:7px;accent-color:var(--accent)}
+#courseHub article p {font-size:14px;flex:1;margin:12px 0}
+#courseHub .unit {
+  background:transparent;color:inherit;display:flex;align-items:center;gap:9px;text-align:left;
+  font-size:14px;padding:10px 3px;border:0;border-radius:0;border-top:1px solid var(--line);
+}
+#courseHub .unit b {display:grid;place-items:center;background:#5cafa62b;color:var(--accent);border-radius:50%;width:24px;height:24px;flex:none}
+#courseHub .unit:hover {background:#5cafa61f}
+#courseHub footer, #courseHub .echoNote {font-size:13px;opacity:.83;margin:14px 0 0}
+#courseHub .classroom {display:grid;grid-template-columns:min(63vh,49vw,575px) 1fr;gap:26px;align-items:start}
+#courseBoard {width:100%;height:auto;aspect-ratio:1;position:relative}
+#courseHub .lessonPanel small {margin-top:22px}
+#courseHub .lessonPanel h3 {font-size:25px}
+#courseHub #feedback {padding:14px;background:var(--panel);border-radius:12px;border-left:4px solid var(--accent)}
+#courseHub #feedback:empty {display:none}
+#courseActions {margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+#courseHub #libraryBack {background:transparent;color:var(--accent);border:0;padding:5px 0}
+@media(max-width:760px) {
+  #courseHub .catalog,#courseHub .classroom {grid-template-columns:1fr}
+  #courseBoard {max-width:50vh;margin:auto}
+}

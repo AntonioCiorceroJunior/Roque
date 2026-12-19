@@ -16,6 +16,8 @@ import { openAcademy } from './learn.mjs';
 import { initHome } from './home.mjs';
 import { createLiveEval } from './live-eval.mjs';
 
+import { mountBoardAudio, playBoardSound } from './board-audio.mjs';
+
 const $ = id => document.getElementById(id);
 
 const clock = timer(flag => {
@@ -152,28 +154,15 @@ function human(from, to) {
     dialog.returnValue = '';
     dialog.onclose = () => {
       if (!dialog.returnValue) return render();
-      game.move({ from, to, promotion: dialog.returnValue });
-      advance();
+      advance(game.move({ from, to, promotion: dialog.returnValue }));
     };
     return dialog.showModal();
   }
-  game.move({ from, to });
-  advance();
+  advance(game.move({ from, to }));
 }
 
-let audio;
-function moveSound() {
-  if (localStorage.sound !== '1') return;
-  audio ??= new AudioContext();
-  const oscillator = audio.createOscillator(), gain = audio.createGain();
-  oscillator.frequency.value = game.inCheck() ? 720 : game.history({ verbose: true }).at(-1)?.captured ? 350 : 490;
-  gain.gain.setValueAtTime(.12, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .10);
-  oscillator.connect(gain).connect(audio.destination); oscillator.start(); oscillator.stop(audio.currentTime + .11);
-}
-
-async function advance() {
-  if (game.history().length) moveSound();
+async function advance(move) {
+  if (move) playBoardSound(move);
   clock.switchTo(game.turn());
   if (finished) return;
   const ticket = bumpEpoch();
@@ -243,7 +232,7 @@ async function advance() {
 
     if (ticket === epoch && !finished && applied) {
       lastBotDecision = decision;
-      advance();
+      advance(applied);
     }
   }
 }
@@ -601,8 +590,7 @@ async function drillLine(name, line, color) {
 
 $('theme').onclick = () => document.body.dataset.palette = localStorage.palette = (Number(localStorage.palette || 0) + 1) % 3;
 document.body.dataset.palette = localStorage.palette || '0';
-$('sound').onclick = () => { localStorage.sound = localStorage.sound === '1' ? '0' : '1'; $('sound').querySelector('.word').textContent = localStorage.sound === '1' ? 'Som ✓' : 'Som'; };
-if (localStorage.sound === '1') $('sound').querySelector('.word').textContent = 'Som ✓';
+mountBoardAudio($('roqueAudioSettings'));
 
 $('friends').onclick = async () => {
   const ips = await window.rooms.networks();

@@ -1,3 +1,4 @@
+import { playBoardSound } from './board-audio.mjs';
 import { compareMoves } from './compare-moves.mjs';
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
@@ -232,7 +233,9 @@ export async function review(entry) {
   }
   function show(i) {
     if (exploring || closed) return;
+    const previousIndex = index;
     index = Math.max(0, Math.min(i, moves.length));
+    if (index > 0 && index !== previousIndex) playBoardSound(moves[index - 1]);
     previewIndex = null;
     previewMode = '';
     const current = $('notation').children[index - 1];

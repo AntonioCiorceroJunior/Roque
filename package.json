@@ -20,6 +20,7 @@
     "test:insights": "node insights-test.cjs",
     "test:circuit": "node duel-book-test.cjs && node duel-roster-test.cjs && node duel-explore-test.cjs",
     "test:duel": "node duel-engine-test.cjs && node duel-clock-test.cjs && node duel-test.cjs",
+    "test:courses": "node courses-data-test.cjs && node courses-test.cjs",
     "test:evaluation": "node evaluation-test.cjs",
     "test:grading": "node grading-test.cjs"
   },
