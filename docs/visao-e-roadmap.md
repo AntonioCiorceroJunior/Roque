@@ -9,6 +9,8 @@ O Chess.com Diamond é a referência de comparação para facilidade de uso, aca
 
 Ao retomar o projeto, confira a versão atual no [package.json](../package.json) e leia também [Onde paramos](../README.md#retomada). Este documento registra o ponto de partida da 3.9. As versões futuras são propostas para discussão. Uma mudança só deve ser tratada como entregue quando estiver implementada e verificada.
 
+**3.9.1 em desenvolvimento.** No Duelo, o tempo restante e a dificuldade do lance orientam a estimativa durante o apuro. Em nove testes com Stockfish no ritmo 3+2, a resposta forçada saiu antes da decisão crítica com 15, 4 e 0,9 segundos no relógio. Com 0,9 segundo, os tempos da posição calma e da crítica ficaram próximos pelo custo do cálculo. Esses testes cobrem posições isoladas.
+
 ## 1. O que vale preservar
 
 - **Uma decisão de cada vez.** Na revisão, mostre primeiro o lance, a consequência e uma alternativa compreensível. Deixe as linhas extensas disponíveis sob demanda.

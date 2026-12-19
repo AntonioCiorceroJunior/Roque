@@ -15,7 +15,8 @@
 
 | Estado do projeto | O que você encontra |
 |---|---|
-| [Roque 3.9.0](https://github.com/AntonioCiorceroJunior/Roque/releases/tag/v3.9.0) · `main` | 377 mestres com retratos, lista FIDE mensal, torneios personalizados, exploração ao vivo e reflexão com base em tempos observados. |
+| `3.9.1` · em desenvolvimento | O Duelo ajusta a espera à dificuldade do lance e ao tempo restante no relógio. |
+| [Roque 3.9.0](https://github.com/AntonioCiorceroJunior/Roque/releases/tag/v3.9.0) · download disponível | 377 mestres com retratos, lista FIDE mensal, torneios personalizados, exploração ao vivo e reflexão com base em tempos observados. |
 | `3.8.0` | Circuito de torneios e análise de variantes durante duelos ao vivo. |
 | `3.7.0` | Duelo de mestres offline com repertórios individuais, acompanhamento lance a lance e exportação PGN. |
 | `3.6.1` | Barra do Stockfish ao lado do tabuleiro contra bots e na revisão. Começa no meio, sem número. Desde o primeiro lance, valores positivos favorecem as brancas e negativos favorecem as pretas, em unidades de peão. |
@@ -320,8 +321,8 @@ Execute os comandos na raiz do projeto após `npm ci`.
 | `npm run test:evaluation` | Verifica a barra na partida, ao desfazer e na revisão. |
 | `npm run test:grading` | Exercita o modelo heurístico de classificação de lances (`grading-test.cjs`). |
 | `npm run lib` | Recria `lib.js` com chess.js e Chessground para a mesa de amigos. |
-| `npm run mac` | Gera `dist/v3.9/Roque-darwin-arm64/Roque.app`. |
-| `npm run win` | Gera a pasta `dist/v3.9/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
+| `npm run mac` | Gera `dist/v3.9.1/Roque-darwin-arm64/Roque.app`. |
+| `npm run win` | Gera a pasta `dist/v3.9.1/Roque-win32-x64/` com `Roque.exe` e seus arquivos. |
 
 O código de inferência em [human.mjs](human.mjs) e o arquivo empacotado em [ai/human.js](ai/human.js) têm funções diferentes. O aplicativo carrega o segundo. Se você modificar o primeiro, recrie o pacote com o esbuild instalado pelo projeto.
 
@@ -347,6 +348,12 @@ Os scripts de empacotamento substituem a saída anterior do mesmo alvo. O comand
 
 <a name="retomada"></a>
 ## Onde paramos e como retomar
+
+### 3.9.1 em desenvolvimento
+
+No apuro de tempo, o Duelo mostra **Estimativa** e deixa de usar a média histórica da posição. Uma resposta forçada costuma sair rápido. Quando há várias opções e só uma salva a partida, o mestre pode gastar mais tempo. Com menos de um segundo, o próprio cálculo do motor pode ocupar quase toda a espera.
+
+Para conferir o relógio, o motor e a interface do Duelo, execute `npm run test:duel`. Os downloads acima continuam na versão 3.9.0.
 
 ### Novidades da versão 3.6
 

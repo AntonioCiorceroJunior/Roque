@@ -491,6 +491,10 @@ async function run() {
       const opening = mod.computeThinkPlan(openingGame, { playerId, source: "engine" }, opts120);
       assert(opening.ms <= 2000);
       assert.match(opening.reason, playerId === "fischer" ? /Estimativa/ : /Média real/);
+      const pressure = { ...baseOpts, remainingMs: 15_000 };
+      const rushed = mod.computeThinkPlan(openingGame, { playerId, source: "engine" }, pressure);
+      assert.match(rushed.reason, /^Estimativa/);
+      assert.equal(rushed.ms, computeThinkDelay(openingGame, { source: "engine" }, pressure));
       const reply = new Chess(); reply.move("e4");
       assert(computeThinkDelay(reply, { playerId, source: "style" }, classicOpts) <= 2000);
       reply.move("e5");

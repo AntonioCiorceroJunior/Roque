@@ -494,9 +494,10 @@ export function computeThinkPlan(game, decision = {}, options = {}) {
 
   const pace = baseMs + 40 * incMs;
   const group = pace < 600_000 ? "b" : pace < 3_600_000 ? "r" : "c";
-  const samples = enabled && moveTimes[decision?.playerId]?.[group];
+  const samples = enabled && !isForced && !info.givesMate && timePressureFactor >= 1
+    && moveTimes[decision?.playerId]?.[group];
   const observed = samples && samples[game.fen().split(" ").slice(0,4).join(" ")];
-  if (observed && !isForced && !info.givesMate && timePressureFactor >= 1) {
+  if (observed) {
     const historical = observed[0];
     targetMs = isCritical ? Math.max(targetMs, historical) : historical;
   }
