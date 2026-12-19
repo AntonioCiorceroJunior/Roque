@@ -1,5 +1,6 @@
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
+import { teachPosition } from './stockfish-teacher.mjs';
 import { best } from './engine.mjs';
 import { portrait } from './portraits.mjs';
 import {
@@ -906,6 +907,12 @@ export async function openMentor(options = {}) {
   let deviation = null;
   let aiNote = '';
   let aiLoading = false;
+  let teacherAbort;
+  function resetExplanation() {
+    teacherAbort?.abort();
+    aiLoading = false;
+    aiNote = '';
+  }
   let lastEvent = { type: 'intro' };
   let activeTipTarget = null;
 
@@ -928,6 +935,7 @@ export async function openMentor(options = {}) {
       clearTimeout(autoMoveTimer);
       autoMoveTimer = null;
     }
+    resetExplanation();
     sessionToken++;
     analysisToken++;
     if (board) {
@@ -1008,7 +1016,7 @@ export async function openMentor(options = {}) {
         <div class="mentor-brand">
           <div id="mentorTopAvatar" class="mentor-top-avatar"></div>
           <div class="mentor-brand-copy">
-            <span class="eyebrow">Professores com IA · Offline + Ollama opcional</span>
+            <span class="eyebrow">Professores · Stockfish offline</span>
             <h2>Treino Guiado de Aberturas e Defesas</h2>
           </div>
         </div>
@@ -1112,7 +1120,7 @@ export async function openMentor(options = {}) {
             <button type="button" id="mentorHint">Dica (1/3)</button>
             <button type="button" id="mentorPlayFromHere" class="mentor-play-here-btn" title="Continuar jogando livremente com o professor a partir desta posição">Jogar daqui</button>
             <button type="button" id="mentorRestart">Reiniciar</button>
-            <button type="button" id="mentorAiExplain" title="Explicação opcional com IA local via Ollama">Explicar com IA</button>
+            <button type="button" id="mentorAiExplain" title="Compare a aula e sua tentativa com a análise do motor">Consultar Stockfish</button>
           </div>
         </div>
       </div>
@@ -1860,10 +1868,10 @@ export async function openMentor(options = {}) {
     aiBtn.disabled = aiLoading || (completed && !game.history().length);
     if (aiLoading) {
       aiBox.hidden = false;
-      aiBox.innerHTML = `<strong>IA local (Ollama) · ${esc(teacher.shortName)}:</strong> Consultando modelo local…`;
+      aiBox.innerHTML = `<strong>Stockfish</strong> · Calculando alternativas…`;
     } else if (aiNote) {
       aiBox.hidden = false;
-      aiBox.innerHTML = `<strong>Explicação IA (${esc(teacher.shortName)}):</strong> ${esc(aiNote)}`;
+      aiBox.innerHTML = `<strong>Stockfish · ${esc(teacher.shortName)}</strong><br>${esc(aiNote)}`;
     } else {
       aiBox.hidden = true;
     }
@@ -1881,6 +1889,7 @@ export async function openMentor(options = {}) {
     autoMoveTimer = setTimeout(() => {
       autoMoveTimer = null;
       if (closed || myToken !== sessionToken || !currentEntry || completed) return;
+      resetExplanation();
       const uci = currentEntry.moves[ply];
       const moved = game.move(uciToMoveObj(uci));
       if (!moved) {
@@ -1928,6 +1937,7 @@ export async function openMentor(options = {}) {
       ? (from + to === expectedUci.slice(0, 4) && expectedUci[4] ? expectedUci[4] : 'q')
       : undefined;
 
+    resetExplanation();
     const playedUci = from + to + (chosenPromotion || '');
 
     if (playedUci === expectedUci) {
@@ -2012,6 +2022,7 @@ export async function openMentor(options = {}) {
 
   function retryAfterDeviation() {
     if (!deviation) return;
+    resetExplanation();
     analysisToken++;
     deviation = null;
     aiNote = '';
@@ -2022,30 +2033,20 @@ export async function openMentor(options = {}) {
 
   async function requestAiExplanation() {
     if (closed || !currentEntry || aiLoading) return;
-    const myToken = sessionToken;
 
-    let targetFen = game.fen();
-    let targetUci = currentEntry.moves[ply];
-    let recentMoves = game.history().slice(-8).join(' ');
+    teacherAbort = new AbortController();
+    const controller = teacherAbort;
 
-    if (deviation) {
-      targetFen = deviation.fenBefore;
-      targetUci = deviation.expectedMove.lan || currentEntry.moves[ply];
-    } else if (completed) {
-      const hist = game.history({ verbose: true });
-      const last = hist.at(-1);
-      if (!last) return;
-      targetFen = last.before;
-      targetUci = last.lan;
-      recentMoves = hist.slice(-9, -1).map(m => m.san).join(' ');
-    }
+    let fen = deviation?.fenBefore ?? game.fen();
+    let target = deviation?.expectedMove?.lan ?? currentEntry.moves[ply] ?? '';
+    const played = deviation?.playedMove?.lan || '';
 
-    if (!targetUci) return;
-
-    if (!window.coach || typeof window.coach.explain !== 'function') {
-      aiNote = 'Ollama não está conectado neste ambiente. Todas as dicas, análises táticas e explicações didáticas continuam funcionando 100% offline.';
-      renderSessionUI();
-      return;
+    if (completed && !deviation) {
+      const last = game.history({ verbose: true }).at(-1);
+      if (last) {
+        fen = last.before;
+        target = last.lan;
+      }
     }
 
     aiLoading = true;
@@ -2053,14 +2054,21 @@ export async function openMentor(options = {}) {
     renderSessionUI();
 
     try {
-      const rawAnswer = await window.coach.explain(targetFen, recentMoves, targetUci);
-      if (closed || myToken !== sessionToken) return;
-      aiNote = String(rawAnswer || '').trim() || 'Explicação concluída pelo modelo local.';
+      const result = await teachPosition(fen, {
+        target,
+        played,
+        mode: notationMode,
+        signal: controller.signal
+      });
+      if (!closed && !controller.signal.aborted) {
+        aiNote = result.text;
+      }
     } catch {
-      if (closed || myToken !== sessionToken) return;
-      aiNote = 'Ollama local não está ativo agora. Você pode seguir treinando normalmente offline com as explicações do professor e do Stockfish.';
+      if (!closed && !controller.signal.aborted) {
+        aiNote = 'O Stockfish não concluiu a análise. Tente novamente.';
+      }
     } finally {
-      if (!closed && myToken === sessionToken) {
+      if (!closed && !controller.signal.aborted) {
         aiLoading = false;
         renderSessionUI();
       }

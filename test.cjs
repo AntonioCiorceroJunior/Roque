@@ -88,6 +88,9 @@ async function run(){
     for(let i=0;i<3;i++){await checkSquares(p);await p.click('#theme')}
     await p.click('#hint');
     await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('Sugestão'));
+    await p.click('#coach');
+    await p.waitForFunction(()=>document.querySelector('#message').textContent.includes('Stockfish · Treino sem pontos'));
+    assert.match(await p.innerText('#message'),/Sugestão.*[a-h][1-8]/);
     await p.click('#give');
     await p.waitForSelector('#grade');
     await p.click('#close');

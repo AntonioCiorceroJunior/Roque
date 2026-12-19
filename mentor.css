@@ -1899,3 +1899,5 @@ html:not([data-ui-theme="dark"]) #content #mentorApp .mentor-move-trail .trail-s
     width: min(100%, 340px);
   }
 }
+
+.mentor-ai-box, #message, #courseTeacherNote { white-space:pre-line }

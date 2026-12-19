@@ -4,15 +4,17 @@ import { courses } from './courses-data.mjs';
 import puzzles from './puzzles.json' with { type: 'json' };
 import { dayKey, streak, dailyPuzzle, mirrorLesson } from './course-core.mjs';
 import { playBoardSound } from './board-audio.mjs';
+import { teachPosition } from './stockfish-teacher.mjs';
 import { recordStudyActivity, didacticMoveHint } from './study.mjs';
 const $ = id => document.getElementById(id);
 const hub = $('courseHub'), content = $('courseContent');
 const storageKey = 'roque.courses.v1';
-let state = {}, board, timer;
+let state = {}, board, timer, teacher;
 try { state = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
 for (const key of ['days','done','echo']) if (!Array.isArray(state[key])) state[key] = [];
 
 function dispose() {
+  teacher?.abort();
   clearTimeout(timer);
   board?.destroy();
   board = null;
@@ -65,11 +67,26 @@ function start(course,index,echo=false,date=new Date()) {
       <p>${echo?'A posição mudou de cor. Encontre a mesma ideia do outro lado.':lesson.intro}</p>
       <strong>Você joga com as ${side}</strong>
       <p id="feedback" aria-live="polite"></p>
+      <button id="courseExplain">Consultar Stockfish</button>
+      <p id="courseTeacherNote" aria-live="polite"></p>
       <div id="courseActions"><button id="courseHint">Dica</button> <button id="restartUnit">Recomeçar</button></div>
     </div></div>`;
   $('libraryBack').onclick = library;
   $('restartUnit').onclick = () => start(course,index,echo,date);
   const feedback = $('feedback');
+  const explain = $('courseExplain'), note = $('courseTeacherNote');
+  let attempt = '';
+  explain.onclick = async () => {
+    const controller = teacher = new AbortController();
+    explain.disabled = true;
+    note.textContent = 'Stockfish está calculando…';
+    try {
+      const result = await teachPosition(game.fen(), {target:lesson.line[step],played:attempt,signal:controller.signal});
+      if (!controller.signal.aborted) note.textContent = result.text;
+    } catch {
+      if (!controller.signal.aborted) note.textContent = 'Stockfish indisponível. A dica da aula continua disponível.';
+    } finally { if (!controller.signal.aborted) explain.disabled = false; }
+  };
   $('courseHint').onclick = () => {
     if (busy) return;
     const u = lesson.line[step];
@@ -89,9 +106,13 @@ function start(course,index,echo=false,date=new Date()) {
       movable:{color:busy?undefined:color,dests}});
   }
   function advance() {
+    teacher?.abort();
+    attempt = note.textContent = '';
     const move = game.move(lesson.line[step++]);
     playBoardSound(move);
     busy = step===lesson.line.length || step%2===1;
+    explain.hidden = busy;
+    explain.disabled = false;
     sync(move);
     if (step===lesson.line.length) return complete();
     if (busy) {
@@ -121,6 +142,10 @@ function start(course,index,echo=false,date=new Date()) {
     movable:{free:false,events:{after:(from,to)=>{
       if (busy) return;
       if (from+to!==lesson.line[step].slice(0,4)) {
+        teacher?.abort();
+        attempt = from+to+(game.get(from)?.type==='p' && /[18]$/.test(to)?'q':'');
+        explain.disabled = false;
+        note.textContent = '';
         feedback.textContent='Essa jogada sai da linha proposta. Tente outra ou peça uma dica.';
         sync();
         return;

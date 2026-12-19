@@ -15,6 +15,8 @@ Ao retomar o projeto, confira a versão atual no [package.json](../package.json)
 
 Na versão de desenvolvimento, **Cursos** reúne 12 aulas interativas e um desafio diário offline com sequência local. O **Treino Espelho** troca as cores para praticar a mesma ideia de outra perspectiva. As referências são didáticas, sem afiliação com os mestres. A personalização inclui gravações reais de peças de xadrez e peças temáticas. A comparação abaixo mantém o recorte histórico da 3.9.
 
+**Professor Stockfish em desenvolvimento.** O jogo contra bots, os cursos e os professores compartilham a análise local do Stockfish. O tabuleiro valida os lances antes da explicação em português. O aluno pode comparar sua tentativa com a linha da aula e a principal continuação calculada. O motor faz uma busca limitada e pode mudar de preferência.
+
 - **Uma decisão de cada vez.** Na revisão, mostre primeiro o lance, a consequência e uma alternativa compreensível. Deixe as linhas extensas disponíveis sob demanda.
 - **Português para quem está começando.** Combine linguagem natural e notação. Por exemplo, “Peão para d4 (3.d4)” e “Cavalo para d4 (3.Cd4)” ensinam a diferença entre os dois lances.
 - **Liberdade para experimentar.** Permita jogar outra linha, voltar à posição de estudo ou acompanhar o duelo que continuou em segundo plano.

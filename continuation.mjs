@@ -1,5 +1,6 @@
 import { Chess } from './node_modules/chess.js/dist/esm/chess.js';
 import { Chessground } from './node_modules/@lichess-org/chessground/dist/chessground.js';
+import { teachPosition } from './stockfish-teacher.mjs';
 import { best } from './engine.mjs';
 import { markKings } from './marks.mjs';
 import {
@@ -94,6 +95,7 @@ export function mountContinuation(container, options = {}) {
   let lastFeedback = { kind: 'start', isBotTurn: game.turn() !== playerColor };
   let aiNote = '';
   let aiLoading = false;
+  let teacherAbort;
   let coachLog = [];
 
   const evalCache = new Map();
@@ -189,7 +191,7 @@ export function mountContinuation(container, options = {}) {
           <button type="button" id="mentorContHint">Dica (1/3)</button>
           <button type="button" id="mentorContUndo">Voltar lance</button>
           <button type="button" id="mentorContRestart">Reiniciar daqui</button>
-          <button type="button" id="mentorContAiExplain" title="Explicação opcional com IA local via Ollama">Explicar com IA</button>
+          <button type="button" id="mentorContAiExplain" title="Ver a sugestão do motor e uma continuação">Consultar Stockfish</button>
         </div>
       </div>
     </div>
@@ -206,6 +208,9 @@ export function mountContinuation(container, options = {}) {
 
   function invalidateAsync() {
     clearPendingTimer();
+    teacherAbort?.abort();
+    aiLoading = false;
+    aiNote = '';
     opToken++;
     return opToken;
   }
@@ -578,10 +583,10 @@ export function mountContinuation(container, options = {}) {
     if (aiBox) {
       if (aiLoading) {
         aiBox.hidden = false;
-        aiBox.innerHTML = `<strong>IA local (Ollama) · ${esc(teacherShort)}:</strong> Consultando explicação adicional…`;
+        aiBox.innerHTML = `<strong>Stockfish</strong> · Calculando alternativas…`;
       } else if (aiNote) {
         aiBox.hidden = false;
-        aiBox.innerHTML = `<strong>Explicação IA (${esc(teacherShort)}):</strong> ${esc(aiNote)}`;
+        aiBox.innerHTML = `<strong>Stockfish · ${esc(teacherShort)}</strong><br>${esc(aiNote)}`;
       } else {
         aiBox.hidden = true;
       }
@@ -1032,55 +1037,33 @@ export function mountContinuation(container, options = {}) {
     renderAll();
   }
 
-  async function requestOptionalOllama() {
-    if (destroyed || aiLoading) return;
-    const token = opToken;
-    let targetFen = game.fen();
-    let targetUci = '';
-    let recentMoves = game.history().slice(-8).join(' ');
+  async function requestStockfishExplanation() {
+    if (destroyed || aiLoading || (busy && !pendingReview)) return;
 
-    if (pendingReview) {
-      targetFen = pendingReview.fenBefore;
-      targetUci = pendingReview.analysis.bestMoveObj?.lan || pendingReview.playedMove.lan;
-    } else {
-      const hist = game.history({ verbose: true });
-      const last = hist.at(-1);
-      if (last) {
-        targetFen = last.before;
-        targetUci = last.lan;
-        recentMoves = hist.slice(-9, -1).map(m => m.san).join(' ');
-      } else {
-        const ev = await getObjectiveEval(targetFen);
-        if (destroyed || token !== opToken) return;
-        targetUci = ev?.move || '';
-      }
-    }
-
-    if (!window.coach || typeof window.coach.explain !== 'function') {
-      aiNote = 'Ollama local não está conectado neste ambiente. Todo o ensino ativo do professor e as avaliações do Stockfish funcionam 100% offline.';
-      renderControlsAndStatus();
-      return;
-    }
-
-    if (!targetUci) {
-      aiNote = 'Faça um lance ou peça uma dica para gerar contexto adicional para a IA local.';
-      renderControlsAndStatus();
-      return;
-    }
+    teacherAbort = new AbortController();
+    const controller = teacherAbort;
+    const fen = pendingReview?.fenBefore ?? game.fen();
+    const played = pendingReview?.playedMove?.lan || '';
 
     aiLoading = true;
     aiNote = '';
     renderControlsAndStatus();
 
     try {
-      const raw = await window.coach.explain(targetFen, recentMoves, targetUci);
-      if (destroyed || token !== opToken) return;
-      aiNote = String(raw || '').trim() || 'Explicação adicional concluída.';
+      const result = await teachPosition(fen, {
+        played,
+        mode: notationMode,
+        signal: controller.signal
+      });
+      if (!destroyed && !controller.signal.aborted) {
+        aiNote = result.text;
+      }
     } catch {
-      if (destroyed || token !== opToken) return;
-      aiNote = 'Ollama local não está ativo agora. O professor continua ensinando normalmente 100% offline.';
+      if (!destroyed && !controller.signal.aborted) {
+        aiNote = 'O Stockfish não concluiu a análise. Tente novamente.';
+      }
     } finally {
-      if (!destroyed && token === opToken) {
+      if (!destroyed && !controller.signal.aborted) {
         aiLoading = false;
         renderControlsAndStatus();
       }
@@ -1182,7 +1165,7 @@ export function mountContinuation(container, options = {}) {
   el('mentorContHint').onclick = requestProgressiveHint;
   el('mentorContUndo').onclick = undoToPreviousPlayerTurn;
   el('mentorContRestart').onclick = restartFromOpeningPosition;
-  el('mentorContAiExplain').onclick = requestOptionalOllama;
+  el('mentorContAiExplain').onclick = requestStockfishExplanation;
   el('mentorContPlayAgain').onclick = restartFromOpeningPosition;
   el('mentorContEndBack').onclick = () => {
     destroy();

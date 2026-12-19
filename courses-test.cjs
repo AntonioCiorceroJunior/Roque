@@ -51,6 +51,17 @@ async function run() {
     await p.locator('.unit').first().click();
     await p.click('#courseHint');
     await snap('roque-lesson');
+    const firstBox=await p.locator('#courseBoard cg-board').boundingBox();
+    for(const rank of [2,4]) await p.mouse.click(firstBox.x+firstBox.width*3.5/8,firstBox.y+firstBox.height*(8.5-rank)/8);
+    await p.waitForFunction(()=>document.querySelector('#feedback').textContent.includes('linha proposta'));
+    const start=Date.now();
+    await p.click('#courseExplain');
+    await p.waitForFunction(()=>document.querySelector('#courseTeacherNote').textContent.includes('Sua tentativa'));
+    const note=await p.innerText('#courseTeacherNote');
+    assert.match(note,/e4/);
+    assert.match(note,/d4/);
+    assert.match(note,/possível/);
+    console.log('Comparação na aula em',Date.now()-start,'ms',note);
     await solve(courses[0].lessons[0]);
     await p.click('#echoLesson');
     await solve(mirrorLesson(courses[0].lessons[0]),true);

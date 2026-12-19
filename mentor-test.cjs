@@ -411,9 +411,14 @@ async function run() {
     await clickSquare(p, '#mentorBoard', 'c6');
     await p.waitForFunction(() => (document.querySelector('#mentorMoveTrail')?.textContent || '').includes('Bc4'));
 
-    // Explicação opcional por IA (funciona offline ou com Ollama local sem erros)
+    // Aguarda a resposta efetiva do Stockfish offline
     await p.click('#mentorAiExplain');
     await p.waitForSelector('#mentorAiBox:not([hidden])');
+    await p.waitForFunction(() => !document.querySelector('#mentorAiExplain').disabled);
+    const teacherText = await p.innerText('#mentorAiBox');
+    assert.match(teacherText, /Stockfish/);
+    assert.doesNotMatch(teacherText, /Ollama|não concluiu|Calculando/i);
+    assert.match(teacherText, /[a-h][1-8]/);
 
     await clickSquare(p, '#mentorBoard', 'f8');
     await clickSquare(p, '#mentorBoard', 'c5');

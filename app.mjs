@@ -17,6 +17,7 @@ import { initHome } from './home.mjs';
 import { createLiveEval } from './live-eval.mjs';
 
 import { mountBoardAudio, playBoardSound } from './board-audio.mjs';
+import { teachPosition } from './stockfish-teacher.mjs';
 
 const $ = id => document.getElementById(id);
 
@@ -34,7 +35,9 @@ let announcedOpening = false, lastSpeechPly = -10, speechDismissed = false, last
 let ground = Chessground($('board'), { movable: { free: false, events: { after: human } }, premovable: { enabled: false } });
 const liveEval = createLiveEval({ root: $('liveEval'), valueEl: $('liveEvalValue') });
 
+let teacherAbort;
 function bumpEpoch() {
+  teacherAbort?.abort();
   epoch++;
   if (activeBotAbort) {
     try { activeBotAbort.abort(); } catch {}
@@ -456,21 +459,18 @@ for (const id of ['hint', 'coach']) $(id).onclick = async () => {
   assisted = true;
   render();
   msg.textContent = 'Calculando…';
-  let hint = '';
   try {
-    const move = await best(game.fen());
+    teacherAbort = new AbortController();
+    const explanation = id === 'coach' ? await teachPosition(game.fen(), {signal:teacherAbort.signal}) : null;
+    const move = explanation?.move ?? await best(game.fen());
     if (ticket !== epoch) return;
+    if (!move) { msg.textContent = explanation?.text || 'Posição encerrada.'; return; }
     const from = move.slice(0, 2), to = move.slice(2, 4);
     ground.setAutoShapes([{ orig: from, dest: to, brush: 'green' }]);
-    hint = 'Sugestão · ' + from + ' → ' + to;
-    msg.textContent = hint + ' · Treino sem pontos';
-    if (id === 'coach') {
-      msg.textContent = hint + ' · Consultando o Ollama…';
-      const explanation = await window.coach.explain(game.fen(), game.history().slice(-8).join(' '), move);
-      if (ticket === epoch) msg.textContent = hint + ' · ' + explanation;
-    }
+    msg.textContent = explanation ? 'Stockfish · Treino sem pontos\n' + explanation.text
+      : 'Sugestão · ' + from + ' → ' + to + ' · Treino sem pontos';
   } catch {
-    if (ticket === epoch) msg.textContent = hint ? hint + ' · Abra o Ollama com um modelo local para ler a explicação.' : 'Motor indisponível. Tente novamente.';
+    if (ticket === epoch) msg.textContent = 'Stockfish indisponível. Tente novamente.';
   }
 };
 

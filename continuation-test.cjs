@@ -328,9 +328,14 @@ async function run() {
     assert.match(sanMoves, /1\. e4 e5 2\. Nf3 Nc6 3\. Bc4 Bc5/);
     await p.click('#mentorNotBeginner');
 
-    // Testar explicação opcional por IA (funciona offline sem erro)
+    // Testar explicação calculada pelo Stockfish
     await p.click('#mentorContAiExplain');
     await p.waitForSelector('#mentorContAiBox:not([hidden])');
+    await p.waitForFunction(() => !document.querySelector('#mentorContAiExplain').disabled);
+    const teacherText = await p.innerText('#mentorContAiBox');
+    assert.match(teacherText, /Stockfish/);
+    assert.doesNotMatch(teacherText, /Ollama|não concluiu|Calculando/i);
+    assert.match(teacherText, /[a-h][1-8]/);
 
     // Testar Voltar lance (Undo) na continuação
     await p.click('#mentorContUndo');

@@ -50,7 +50,7 @@ npm start
 
 Execute os comandos na raiz do repositório.
 
-A primeira instalação precisa de internet para baixar dependências e o Electron. Com os arquivos instalados, bots, revisão e exercícios funcionam localmente. **Ollama é opcional.** Nenhuma chave de API é necessária para jogar.
+A primeira instalação precisa de internet para baixar dependências e o Electron. Com os arquivos instalados, bots, revisão e exercícios funcionam localmente. **As explicações usam o Stockfish local.** Nenhuma chave de API é necessária para jogar.
 
 Se você já recebeu um pacote pronto, abra `Roque.app` no Mac. No Windows, extraia a pasta inteira e abra `Roque.exe` mantendo os arquivos auxiliares ao lado dele. Os pacotes locais não têm assinatura comercial.
 
@@ -62,7 +62,7 @@ Na tela **Início** (ou na galeria de adversários), escolha o retrato de um bot
 1. Em **Jogar**, escolha **Pingo** para começar ou **Luna** para um desafio um pouco maior.
 2. Selecione **Brancas** e **Sem relógio**. Clique em **Nova partida**. Também há controles de 1, 3, 5, 10 e 15 minutos por jogador.
 3. Clique na peça e no destino ou arraste a peça. Experimente levar o peão de e2 para e4 e observe o nome da abertura.
-4. Use **Dica** se travar. **Voltar** desfaz a sequência até chegar à sua vez. **Explicar com Ollama** pede uma explicação curta sobre a sugestão do motor.
+4. Use **Dica** se travar. **Voltar** desfaz a sequência até chegar à sua vez. **Explicar lance** mostra uma sugestão do Stockfish e uma continuação possível. Pedir ajuda ativa o treino sem pontos.
 5. Ao terminar uma partida contra bot, a revisão abre automaticamente. Para voltar a ela, use **Revisar partida** ou o histórico. Depois da análise, vá a **Maior erro** e experimente **Refazer este lance**.
 
 Usar ajuda ou voltar uma jogada transforma a partida em **treino sem pontos**. O relógio continua correndo durante consultas. Iniciar outra partida após já ter jogado pede confirmação de desistência. O histórico guarda jogos encerrados. Fechar o aplicativo durante uma partida contra bot descarta o jogo em curso.
@@ -272,7 +272,7 @@ flowchart TD
     Jogo --> Historico["Histórico local"]
     Historico --> Analise["Stockfish · revisão"]
     Analise --> Treino["Meus erros"]
-    Jogo -. "Explicação opcional" .-> Ollama["Ollama local"]
+    Jogo -. "Explicar lance" .-> Professor["Stockfish e regras de xadrez"]
     App --> Sala["Amigos · servidor temporário"]
     Sala --> Regras
     Convidado["Navegador do convidado"] <-->|"HTTP na rede local"| Sala
@@ -280,7 +280,7 @@ flowchart TD
 
 | Arquivos | Responsabilidade |
 |---|---|
-| [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, comunicação com o Ollama, seleção de rede LAN, abertura da sala e IPC seguro do portal **Internet** (`ROQUE_ONLINE_URL` HTTPS / loopback `127.0.0.1:8787`). |
+| [main.cjs](main.cjs) e [preload.cjs](preload.cjs) | Janelas do Electron, seleção de rede LAN, abertura da sala e IPC seguro do portal **Internet** (`ROQUE_ONLINE_URL` HTTPS / loopback `127.0.0.1:8787`). |
 | [index.html](index.html), [style.css](style.css), [studio.css](studio.css), [v31.css](v31.css), [cafe.css](cafe.css), [cafe.mjs](cafe.mjs), `gallery.css` e [app.mjs](app.mjs) | Interface principal responsiva (940×720+), tema claro **Névoa** / **Escuro** alternativo, nova galeria de retratos, notação didática em 3 modos, partida, falas contextuais dos bots, controles, pontos, histórico, portal Internet e integração com roteiro e professores. |
 | [bots.mjs](bots.mjs), [clock.mjs](clock.mjs), [rivals.mjs](rivals.mjs), [human.mjs](human.mjs), `style-book.mjs` e [ai/](ai/) | Avatares SVG variados e originais, bots originais, perfis de mestres, Napoleão, opções diretas de Stockfish 17.1 Lite e Maia-3, fallback curado de estilos, falas contextuais, galeria interativa, relógio e inferência local do Maia-3 5M com ONNX Runtime Web. |
 | [engine.mjs](engine.mjs), [analysis.mjs](analysis.mjs), [metrics.mjs](metrics.mjs) e [replay.mjs](replay.mjs) | Comunicação com o Stockfish 17.1 Lite em Web Worker, classificação, precisão, gráfico, navegação, exploração livre de posição com retorno à partida, explicação de iniciante e ponte ao professor na revisão. |
@@ -299,11 +299,11 @@ flowchart TD
 
 **Dados pessoais.** O perfil do aplicativo usa `localStorage` para jogos encerrados, pontuações, lições, erros e preferências de som e tabuleiro. Não há sincronização de contas ou backup automático em nuvem. Limpar os dados do perfil pode apagar esse progresso. A sala de amigos mantém o estado apenas na memória do anfitrião.
 
-### Explicações opcionais com Ollama
+### Professor Stockfish offline
 
-Com o Ollama em execução e um modelo de texto instalado, use **Explicar com Ollama**. O app consulta `http://127.0.0.1:11434/api/`, prefere um modelo cujo nome comece com `qwen` e usa o primeiro disponível como alternativa. O Stockfish fornece a sugestão. O modelo de linguagem recebe a posição e o contexto dos lances para explicá-la em português.
+Em **Professores**, **Jogar daqui** e **Cursos**, use **Consultar Stockfish** para comparar uma jogada com a sugestão do motor. Em partidas contra bots, use **Explicar lance**. A análise não precisa de conta, rede ou modelo de linguagem.
 
-O texto pode conter erros. Confira a posição no tabuleiro. Se o serviço estiver desligado, as regras, os bots, a dica do motor e a revisão continuam disponíveis.
+O motor calcula a partir da posição atual ou da posição anterior à tentativa em revisão. O Roque confere os lances em uma cópia do tabuleiro e descreve o que acontece em português. A linha da aula tem um objetivo didático e pode diferir da primeira escolha do motor. A análise é curta e pode mudar com mais tempo de cálculo. Cada resposta mostrada é uma possibilidade.
 
 ## Desenvolvimento e testes
 
